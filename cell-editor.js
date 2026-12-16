@@ -39,7 +39,7 @@
     {id:'vesicles',name:'Transport vesicles',kind:'TRANSPORT',cost:1,desc:'Small packages that move materials around the cell.'},
     {id:'contractileVacuole',name:'Contractile vacuole',kind:'OSMOREGULATION',cost:2,desc:'Helps regulate internal water balance.'},
     {id:'eyespot',name:'Eyespot',kind:'SENSORY',cost:2,desc:'A light-sensitive patch for directional environmental response.'},
-    {id:'chromatophore',name:'Chromatophore',kind:'PIGMENT',cost:2,desc:'Pigment structures that alter the cell's visible coloration.'},
+    {id:'chromatophore',name:'Chromatophore',kind:'PIGMENT',cost:2,desc:"Pigment structures that alter the cell's visible coloration."},
     {id:'magnetosome',name:'Magnetosome',kind:'SENSORY',cost:3,desc:'Magnetic inclusions that help orient the organism.'},
     {id:'toxinGland',name:'Toxin gland',kind:'INTERACTION',cost:3,desc:'A specialized defensive secretion organelle (game effect only).'},
     {id:'adhesivePad',name:'Adhesive pad',kind:'ATTACHMENT',cost:2,desc:'A broad sticky pad for holding position near surfaces.'},
@@ -137,6 +137,7 @@
   }
   function moveGhost(event){if(ghost){ghost.style.left=event.clientX+'px';ghost.style.top=event.clientY+'px';}}
   function endDrag(event){
+    if(placingCell)return;
     if(!dragPart)return;
     const rect=blueprint.getBoundingClientRect();
     const droppedOnBlueprint=event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom;
@@ -159,8 +160,10 @@
     if(evoCost&&remaining<evoCost){$('editorMessage').textContent='You need '+evoCost+' DNA reserved for this evolution. Remove some structures or cancel.';return;}
     if(evolution==='mitochondria')save.mitochondria=true;
     if(evolution==='multicellular'){save.multicellular=true;if(bodyCells.length<2){$('editorMessage').textContent='Place at least one expansion cell to start your multicellular organism.';return;}}
+    if(save.pendingCell&&bodyCells.length<Number(save.cells?.length||1)+1){$('editorMessage').textContent='Place the new cell before applying mitosis.';return;}
     remaining-=evoCost;
-    save.dna=remaining;save.parts=counts();save.placements=placements;
+    save.dna=remaining;save.parts=counts();save.placements=placements;save.cells=bodyCells;
+    save.multicellular=!!save.multicellular;delete save.pendingCell;
     sessionStorage.setItem('mitosis-save',JSON.stringify(save));location.href=gameUrl;
   });
   $('partSearch')?.addEventListener('input',render);
