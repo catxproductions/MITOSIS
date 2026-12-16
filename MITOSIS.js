@@ -31,7 +31,7 @@
       const boost=this.species==='amoeba' && input.engulf ? .72 : 1;
       this.vx=input.x/length*this.speed*boost;this.vy=input.y/length*this.speed*boost;
       this.x+=this.vx*dt;this.y+=this.vy*dt;
-      this.energy=Math.max(0,this.energy-dt*(this.mitochondria ? .22 : .42));
+      const armorReduction=Math.min(.45,(this.parts.armor||0)*.08);\n      this.energy=Math.max(0,this.energy-dt*(this.mitochondria ? .22 : .42)*(1-armorReduction));
       if(this.species==='virus')this.energy=Math.max(0,this.energy-dt*.08);
       if(this.energy<=0)this.alive=false;
       const limit=world.boundary;this.x=Math.max(-limit,Math.min(limit,this.x));this.y=Math.max(-limit,Math.min(limit,this.y));
