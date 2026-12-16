@@ -16,8 +16,8 @@
     }
     applyParts(parts={}) {
       this.parts={...parts};
-      this.speed=SPECIES[this.species].speed*(1+(this.parts.flagellum||0)*.12+(this.parts.cilia||0)*.045+(this.parts.pseudopodia||0)*.025);
-      this.radius=SPECIES[this.species].size+(this.parts.armor||0)*.5;
+      this.speed=SPECIES[this.species].speed*(1+(this.parts.flagellum||0)*.12+(this.parts.cilia||0)*.045+(this.parts.pseudopodia||0)*.025+(this.parts.pili||0)*.02);
+      this.radius=SPECIES[this.species].size+(this.parts.armor||0)*.5+(this.species==='virus'?(this.parts.capsid||0)*.8:0);
     }
     collect(amount) {
       this.energy=Math.min(150,this.energy+amount*2.2);this.growth=Math.min(100,this.growth+amount*SPECIES[this.species].growthRate);
