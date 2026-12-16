@@ -8,17 +8,36 @@
   }
   function drawParts(ctx,p){
     const placements=p.placements||[],parts=p.parts||{};
-    const styles={pseudopodia:['#66d9bd',5],filopodia:['#9de8db',2],invadopodia:['#d79aff',4],spikes:['#e6c56e',5],flagellum:['#9de8db',3],cilia:['#a8e8b5',2],armor:['#d2e5e0',4]};
+    const styles={pseudopodia:['#66d9bd',5],filopodia:['#9de8db',2],invadopodia:['#d79aff',4],spikes:['#e6c56e',5],flagellum:['#9de8db',3],cilia:['#a8e8b5',2],armor:['#d2e5e0',4],pili:['#83c8d8',3],capsid:['#d79aff',5],tailTube:['#d9dfe8',5],contractileSheath:['#9daebc',7],baseplate:['#e6c56e',5],tailFibers:['#8dd9c7',2],genome:['#e9a8db',3],receptorProteins:['#a8e8b5',3],membranePores:['#7bbbd1',3],ribosomes:['#e6c56e',3],nucleus:['#d79aff',5],chloroplast:['#85c98a',4]};
     if(placements.length){
       ctx.save();ctx.translate(p.x,p.y);
       for(const item of placements){
         const style=styles[item.id];if(!style)continue;
         const [color,width]=style,tx=(Number(item.x)||0)*p.radius*2.5,ty=(Number(item.y)||0)*p.radius*2.5;
         const angle=Math.atan2(ty,tx),length=Math.hypot(tx,ty)||p.radius;
-        ctx.save();ctx.rotate(angle);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';
-        if(item.id==='spikes'||item.id==='invadopodia'){ctx.beginPath();ctx.moveTo(p.radius*.7,0);ctx.lineTo(Math.max(p.radius,length),0);ctx.stroke();}
-        else if(item.id==='cilia'){ctx.beginPath();ctx.moveTo(p.radius*.7,0);ctx.quadraticCurveTo(length*.65,-5,length,2);ctx.stroke();}
-        else{ctx.beginPath();ctx.moveTo(p.radius*.7,0);ctx.quadraticCurveTo(length*.7,-8,length,0);ctx.stroke();}
+        ctx.save();ctx.translate(tx,ty);ctx.rotate(angle);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineCap='round';
+        if(item.id==='capsid'||item.id==='nucleus'){
+          ctx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;const x=Math.cos(a)*(item.id==='capsid'?13:10),y=Math.sin(a)*(item.id==='capsid'?13:10);if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.fillStyle=item.id==='capsid'?'#8f68b8':'#9b77bd';ctx.fill();ctx.stroke();
+        }else if(item.id==='genome'){
+          ctx.beginPath();for(let k=0;k<36;k++){const a=k*.45,rad=2+k*.22;const x=Math.cos(a)*rad,y=Math.sin(a)*rad;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();
+        }else if(item.id==='baseplate'){
+          ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(12,0);ctx.lineTo(0,9);ctx.lineTo(-12,0);ctx.closePath();ctx.fill();ctx.stroke();
+        }else if(item.id==='tailFibers'||item.id==='receptorProteins'){
+          for(const branch of [-1,0,1]){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(12,branch*7);ctx.lineTo(24,branch*12);ctx.stroke();}
+        }else if(item.id==='contractileSheath'){
+          for(let k=0;k<5;k++){ctx.beginPath();ctx.moveTo(k*5,-5);ctx.lineTo(k*5,5);ctx.stroke();}
+        }else if(item.id==='ribosomes'){
+          for(let k=0;k<4;k++){ctx.beginPath();ctx.arc((k%2)*7-3.5,Math.floor(k/2)*7-3.5,2.2,0,Math.PI*2);ctx.fill();}
+        }else if(item.id==='chloroplast'){
+          ctx.beginPath();ctx.ellipse(0,0,12,6,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+          ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(7,0);ctx.stroke();
+        }else if(item.id==='spikes'||item.id==='invadopodia'||item.id==='tailTube'||item.id==='pili'||item.id==='membranePores'){
+          ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.max(18,length-p.radius),0);ctx.stroke();
+        }else if(item.id==='cilia'){
+          ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(10,-5,20,2);ctx.stroke();
+        }else{
+          ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(12,-8,24,0);ctx.stroke();
+        }
         ctx.restore();
       }
       ctx.restore();return;
