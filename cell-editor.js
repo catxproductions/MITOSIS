@@ -42,7 +42,7 @@
   }
   const counts=()=>placements.reduce((o,p)=>(o[p.id]=(o[p.id]||0)+1,o),{});
   const blueprint=$('cellBlueprint'),list=$('partsList');
-  let dragPart=null,ghost=null;
+  let dragPart=null,ghost=null,suppressCardClick=false;
   function addPart(id,x=0,y=0){
     const p=PARTS.find(item=>item.id===id);if(!p||remaining<p.cost)return false;
     remaining-=p.cost;placements.push({id,x,y});render();return true;
@@ -70,15 +70,15 @@
   function endDrag(event){
     if(!dragPart)return;
     const rect=blueprint.getBoundingClientRect();
-    if(event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom){
+    const droppedOnBlueprint=event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom;\n    if(droppedOnBlueprint){
       const x=Math.max(-.95,Math.min(.95,(event.clientX-(rect.left+rect.width/2))/(rect.width*.38)));
       const y=Math.max(-.95,Math.min(.95,(event.clientY-(rect.top+rect.height/2))/(rect.height*.38)));
       addPart(dragPart,x,y);$('editorMessage').textContent='Structure attached to your cell.';
     }
-    if(ghost)ghost.remove();ghost=null;dragPart=null;
+    suppressCardClick=droppedOnBlueprint;\n    if(ghost)ghost.remove();ghost=null;dragPart=null;
   }
   list.addEventListener('pointerdown',event=>{const card=event.target.closest('[data-part]');if(card)startDrag(card.dataset.part,event);});
-  list.addEventListener('click',event=>{if(event.detail===0)return;const card=event.target.closest('[data-part]');if(card&& !dragPart)addPart(card.dataset.part);});
+  list.addEventListener('click',event=>{if(event.detail===0)return;if(suppressCardClick){suppressCardClick=false;return;}const card=event.target.closest('[data-part]');if(card&&!dragPart)addPart(card.dataset.part);});
   window.addEventListener('pointermove',moveGhost);window.addEventListener('pointerup',endDrag);
   $('cancelEditor').addEventListener('click',()=>location.href=gameUrl);
   $('applyBuild').addEventListener('click',()=>{
