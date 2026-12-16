@@ -7,9 +7,11 @@
     ctx.fillStyle='#142b31';ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(r*.15,r*.05,r*.28,0,Math.PI*2);ctx.fill();ctx.restore();
   }
   function drawParts(ctx,p){
-    const placements=(p.placements||[]).filter(item=>(item.compartment||'external')==='external'),parts=p.parts||{};
+    const allPlacements=Array.isArray(p.placements)?p.placements:null;
+    const placements=(allPlacements||[]).filter(item=>(item.compartment||'external')==='external'),parts=p.parts||{};
     const styles={pseudopodia:['#66d9bd',5],filopodia:['#9de8db',2],invadopodia:['#d79aff',4],spikes:['#e6c56e',5],flagellum:['#9de8db',3],cilia:['#a8e8b5',2],armor:['#d2e5e0',4],pili:['#83c8d8',3],capsid:['#d79aff',5],tailTube:['#d9dfe8',5],contractileSheath:['#9daebc',7],baseplate:['#e6c56e',5],tailFibers:['#8dd9c7',2],genome:['#e9a8db',3],receptorProteins:['#a8e8b5',3],membranePores:['#7bbbd1',3],ribosomes:['#e6c56e',3],nucleus:['#d79aff',5],chloroplast:['#85c98a',4],cellWall:['#c9d6a1',5],capsule:['#b6c9b7',5],fimbriae:['#b8d8a0',2],endospore:['#d5bd78',5],plasmid:['#e9a8db',3],nucleoid:['#d79aff',4],mitochondrion:['#d78b70',4],roughER:['#7bbbd1',3],smoothER:['#78aebd',3],golgi:['#d5a7db',4],lysosome:['#e6c56e',4],vacuole:['#7bbbd1',4],peroxisome:['#c4d47c',4],cytoskeleton:['#9de8db',3],microtubules:['#a8c8d8',3],centrioles:['#e6c56e',4],vesicles:['#e6c56e',3],contractileVacuole:['#7bbbd1',4],eyespot:['#f0c76a',4],chromatophore:['#dc8b91',4],magnetosome:['#9aa8bd',4],toxinGland:['#c1a0d8',4],adhesivePad:['#8dd9c7',5],contractileFiber:['#9de8db',4],sporeCoat:['#b6c9b7',6],viralEnvelope:['#d79aff',4],viralSpikes:['#d79aff',3],portalProtein:['#e6c56e',4],tailPins:['#e6c56e',3],neckCollar:['#e6c56e',4],tailWhiskers:['#8dd9c7',2],genomeSpool:['#e9a8db',4],matrix:['#bd8fda',4],membraneReceptor:['#a8e8b5',3],ionChannels:['#7bbbd1',4],aquaporins:['#7bbbd1',4],photosystem:['#85c98a',4],thylakoids:['#85c98a',4],basalBody:['#b8c8d8',4],flagellarHook:['#9de8db',4],flagellarMotor:['#7bbbd1',4],flagellarRotor:['#a8c8d8',4],flagellarStator:['#d2e5e0',4],capsomere:['#d79aff',4],tailSpike:['#e6c56e',4],fiberHub:['#8dd9c7',4],tailBase:['#e6c56e',4],genomePackager:['#e9a8db',4],viralPolymerase:['#d5a7db',4],integrase:['#bd8fda',4],reverseTranscriptase:['#d79aff',4],viroplasm:['#9b77bd',4],porin:['#7bbbd1',4],effluxPump:['#78aebd',4],sLayer:['#c9d6a1',4],membraneAnchor:['#a8e8b5',4],extracellularMatrix:['#b8d8a0',4],collagen:['#c9d6a1',4],gapJunction:['#7bbbd1',4],desmosome:['#e6c56e',4],cellPlate:['#85c98a',4],contractileRing:['#d79aff',4],pyrenoid:['#85c98a',4]};
-    if(placements.length){
+    if(allPlacements&&allPlacements.length){
+      if(!placements.length)return;
       ctx.save();ctx.translate(p.x,p.y);
       for(const item of placements){
         const style=styles[item.id];if(!style)continue;
@@ -44,9 +46,13 @@
       }
       ctx.restore();return;
     }
-    let index=0,total=Object.values(parts).reduce((a,b)=>a+Number(b||0),0);
+    // Legacy saves without positional placements only render exterior structures here.
+    // Organelles and intracellular machinery are never drawn on the cell surface.
+    const INTERNAL_PARTS=new Set(['ribosomes','nucleus','chloroplast','endospore','plasmid','nucleoid','mitochondrion','roughER','smoothER','golgi','lysosome','vacuole','peroxisome','cytoskeleton','microtubules','centrioles','vesicles','contractileVacuole','chromatophore','magnetosome','toxinGland','contractileFiber','genome','genomeSpool','matrix','photosystem','thylakoids','viroplasm','genomePackager','viralPolymerase','integrase','reverseTranscriptase','pyrenoid']);
+    const exteriorParts=Object.fromEntries(Object.entries(parts).filter(([id])=>!INTERNAL_PARTS.has(id)));
+    let index=0,total=Object.values(exteriorParts).reduce((a,b)=>a+Number(b||0),0);
     ctx.save();ctx.translate(p.x,p.y);
-    for(const [id,[color,width]] of Object.entries(styles))for(let i=0;i<Number(parts[id]||0);i++){
+    for(const [id,[color,width]] of Object.entries(styles))for(let i=0;i<Number(exteriorParts[id]||0);i++){
       const angle=index*Math.PI*2/Math.max(1,total),len=p.radius+(id==='flagellum'?p.radius*2.8:id==='filopodia'?p.radius*1.8:p.radius*1.15);
       ctx.save();ctx.rotate(angle);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';
       ctx.beginPath();ctx.moveTo(p.radius*.78,0);ctx.lineTo(len,0);ctx.stroke();ctx.restore();index++;
