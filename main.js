@@ -22,6 +22,7 @@
   for(let i=0;i<95;i++)world.nutrients.push({...randomPoint(),r:2.5+Math.random()*2.5,energy:4+Math.random()*3,phase:Math.random()*6.28});
   world.npcs=window.MITOSIS_NPCS.createPopulation(18,randomPoint);
   $('organismName').textContent=organism.name;$('organismDescription').textContent=organism.description;
+  $('cellEditorButton').addEventListener('click',()=>openEditor(''));
   $('mitochondriaButton').addEventListener('click',()=>{if(!organism.mitochondria&&organism.dna>=4)openEditor('mitochondria');else showToast('Collect 4 DNA points before evolving.');});
   $('multicellularButton').addEventListener('click',()=>{if(organism.species!=='cell'){showToast('Only regular cells can evolve multicellularity.');return;}if(!organism.multicellular&&organism.dna>=8)openEditor('multicellular');else showToast('Collect 8 DNA points before evolving.');});
   $('pauseButton').addEventListener('click',()=>{paused=!paused;$('pauseButton').textContent=paused?'Resume':'Pause';});
