@@ -36,7 +36,7 @@
   $('devTeleport').addEventListener('click',()=>{organism.x=Number($('devX').value)||0;organism.y=Number($('devY').value)||0;showToast('Teleported.');});
   $('devInvincible').addEventListener('change',e=>{invincible=e.target.checked;showToast(invincible?'Invincibility enabled.':'Invincibility disabled.');});
   $('devNutrients').addEventListener('click',()=>{for(let i=0;i<30;i++){const p=randomPoint();world.nutrients.push({...p,r:3+Math.random()*3,energy:6,phase:Math.random()*6.28});}showToast('30 nutrients spawned.');});
-  $('devMitosis').addEventListener('click',()=>{organism.growth=100;organism.energy=150;const result=organism.divide();if(result?.type==='daughter'){world.daughters.push(result);showToast('Developer mitosis complete.');}else if(result?.type==='expansion'){showToast('Multicellular expansion still uses the Cell Editor.');}updateUI();});
+  $('devMitosis').addEventListener('click',()=>{organism.growth=100;organism.energy=150;const result=organism.divide();if(result?.type==='daughter'){world.daughters.push(result);showToast('Developer mitosis complete.');}else if(result?.type==='expansion'){saveState();const saved=JSON.parse(sessionStorage.getItem('mitosis-save')||'{}');saved.pendingCell=true;sessionStorage.setItem('mitosis-save',JSON.stringify(saved));location.href='cell-editor.html?evolution=place-cell';}updateUI();});
   $('devReplicate').addEventListener('click',()=>{if(organism.species!=='virus')devSwitchTo('virus');organism.parts={...organism.parts,tailTube:1,baseplate:1,tailFibers:1};organism.applyParts(organism.parts);const host=world.npcs.find(n=>n.species!=='virus');if(!host){showToast('Spawn a host organism first.');return;}world.npcs.splice(world.npcs.indexOf(host),1);world.infection={host,elapsed:0,duration:2,copies:1};showToast('Developer viral replication started.');updateUI();});
   $('devPause').addEventListener('click',()=>{paused=!paused;$('pauseButton').textContent=paused?'Resume':'Pause';$('devPause').textContent=paused?'Resume simulation':'Pause simulation';});
   $('devStep').addEventListener('click',()=>{if(paused){update(1/30);window.MITOSIS_RENDER.draw(ctx,canvas,world,organism);}});
@@ -60,6 +60,7 @@
     $('injectButton').textContent=world.infection?'REPLICATING…':'INJECT HOST';
     $('infectionHint').textContent=world.infection?'Replication inside host: '+Math.round(world.infection.elapsed/world.infection.duration*100)+'%':injectionReady?'Target a nearby organism and press E or Inject Host.':'Requires Tail Tube, Baseplate and Tail Fibers in your cell design.';
     if(organism.mitochondria)$('mitochondriaCard').classList.add('unlocked');if(organism.multicellular)$('multicellularCard').classList.add('unlocked');
+    const debug=$('devDebug');if(debug)debug.textContent='SPECIES: '+organism.species+'\nPOSITION: '+Math.round(organism.x)+', '+Math.round(organism.y)+'\nPARTS: '+Object.keys(organism.parts||{}).length+' types\nPOPULATION: '+world.npcs.length+' organisms\nNUTRIENTS: '+world.nutrients.length+'\nTIME: '+world.time.toFixed(1)+'s\nINVINCIBLE: '+(invincible?'YES':'NO')+'\nINFECTION: '+(world.infection?Math.round(world.infection.elapsed/world.infection.duration*100)+'%':'NONE');
   }
   function devSwitchTo(species){
     const base=MITOSIS.SPECIES[species];if(!base)return false;
