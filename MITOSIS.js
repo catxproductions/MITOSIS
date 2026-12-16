@@ -1,16 +1,16 @@
 /* MITOSIS — core simulation and evolution rules */
 (() => {
   const SPECIES = {
-    cell:{name:'Regular cell',description:'A balanced organism with room to adapt.',speed:175,size:15,energy:100,growthRate:1,color:'#66d9bd',ability:'adaptable'},
-    bacteria:{name:'Bacteria',description:'A compact organism built for efficient growth.',speed:205,size:12,energy:115,growthRate:1.2,color:'#e6c56e',ability:'efficient'},
-    virus:{name:'Virus',description:'A non-cellular life form that relies on hosts to replicate.',speed:190,size:10,energy:80,growthRate:.8,color:'#d79aff',ability:'host'},
-    amoeba:{name:'Amoeba',description:'A flexible organism that can engulf nearby nutrients.',speed:145,size:18,energy:100,growthRate:1.05,color:'#ff9e83',ability:'engulf'}
+    cell:{name:'Regular cell',description:'A balanced organism with room to adapt.',speed:175,size:30,energy:100,growthRate:1,color:'#66d9bd',ability:'adaptable'},
+    bacteria:{name:'Bacteria',description:'A compact organism built for efficient growth.',speed:205,size:32,energy:115,growthRate:1.2,color:'#e6c56e',ability:'efficient'},
+    virus:{name:'Virus',description:'A non-cellular life form that relies on hosts to replicate.',speed:190,size:5,energy:80,growthRate:.8,color:'#d79aff',ability:'host'},
+    amoeba:{name:'Amoeba',description:'A flexible organism that can engulf nearby nutrients.',speed:145,size:36,energy:100,growthRate:1.05,color:'#ff9e83',ability:'engulf'}
   };
   class Organism {
     constructor(species) {
       this.species=SPECIES[species]?species:'cell';const base=SPECIES[this.species];
       this.name=base.name;this.description=base.description;this.x=0;this.y=0;this.vx=0;this.vy=0;
-      this.radius=base.size;this.color=base.color;this.speed=base.speed;this.energy=base.energy;
+      this.sizeScale=1;this.radius=base.size;this.color=base.color;this.speed=base.speed;this.energy=base.energy;
       this.growth=0;this.dna=0;this.cells=[{x:0,y:0,angle:0}];this.parts={};
       this.mitochondria=false;this.multicellular=false;this.alive=true;this.divisionProgress=0;this.hostProgress=0;
     }
@@ -22,7 +22,7 @@
       this.contactResistance=Math.min(.7,(p.armor||0)*.08+(p.cellWall||0)*.06+(p.sLayer||0)*.05+(p.extracellularMatrix||0)*.025+(p.capsule||0)*.04+(p.sporeCoat||0)*.09);
       this.senseRange=1+(p.filopodia||0)*.12+(p.eyespot||0)*.1+(p.membraneReceptor||0)*.08+(p.receptorProteins||0)*.08+(p.porin||0)*.02;
       this.storageBonus=(p.vacuole||0)*3+(p.plasmid||0)*.5;
-      this.radius=SPECIES[this.species].size+(this.parts.armor||0)*.5+(this.species==='virus'?(this.parts.capsid||0)*.8:0);
+      this.radius=SPECIES[this.species].size*this.sizeScale+(this.parts.armor||0)*.5+(this.species==='virus'?(this.parts.capsid||0)*.8:0);
     }
     collect(amount) {
       const nutrientBonus=1+(this.parts.lysosome||0)*.08+(this.parts.vacuole||0)*.04+(this.parts.photosystem||0)*.12;

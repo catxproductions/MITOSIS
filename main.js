@@ -4,7 +4,7 @@
   try{
     const saved=JSON.parse(sessionStorage.getItem('mitosis-save')||'null');
     if(saved&&saved.species===organism.species){
-      ['x','y','energy','growth','dna','mitochondria','multicellular','alive'].forEach(k=>{if(saved[k]!==undefined)organism[k]=saved[k];});
+      ['x','y','energy','growth','dna','mitochondria','multicellular','alive','sizeScale'].forEach(k=>{if(saved[k]!==undefined)organism[k]=saved[k];});
       organism.parts=saved.parts||{};organism.placements=saved.placements||[];organism.applyParts(organism.parts);organism.placements=Array.isArray(saved.placements)?saved.placements:[];
       if(saved.multicellular){organism.multicellular=true;organism.cells=saved.cells||[{x:0,y:0,angle:0}];}
       sessionStorage.removeItem('mitosis-save');
@@ -14,7 +14,7 @@
   const input={x:0,y:0,engulf:false};let paused=false,lastTime=0,toastTimer=0;let infectionCooldown=0,devMode=false,invincible=false;
   const $=id=>document.getElementById(id),keys=new Set();
   const showToast=message=>{$('toast').textContent=message;$('toast').classList.add('visible');toastTimer=2.5;};
-  const saveState=()=>sessionStorage.setItem('mitosis-save',JSON.stringify({species:organism.species,x:organism.x,y:organism.y,energy:organism.energy,growth:organism.growth,dna:organism.dna,mitochondria:organism.mitochondria,multicellular:organism.multicellular,cells:organism.cells,parts:organism.parts,placements:organism.placements||[],alive:organism.alive}));
+  const saveState=()=>sessionStorage.setItem('mitosis-save',JSON.stringify({species:organism.species,x:organism.x,y:organism.y,energy:organism.energy,growth:organism.growth,dna:organism.dna,sizeScale:organism.sizeScale,mitochondria:organism.mitochondria,multicellular:organism.multicellular,cells:organism.cells,parts:organism.parts,placements:organism.placements||[],alive:organism.alive}));
   const openEditor=evolution=>{saveState();location.href='cell-editor.html?evolution='+encodeURIComponent(evolution);};
   const resize=()=>{const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);};
   window.addEventListener('resize',resize);resize();
@@ -33,6 +33,8 @@
   $('devSwitch').addEventListener('click',devSwitchSpecies);
   $('devApplyPart').addEventListener('click',devApplyPart);
   $('devSetStats').addEventListener('click',devSetStats);
+  $('devSetSize').addEventListener('click',devSetSize);
+  $('devSize').addEventListener('input',()=>{$('devSizeValue').textContent=Number($('devSize').value).toFixed(1)+'×';});
   $('devTeleport').addEventListener('click',()=>{organism.x=Number($('devX').value)||0;organism.y=Number($('devY').value)||0;showToast('Teleported.');});
   $('devInvincible').addEventListener('change',e=>{invincible=e.target.checked;showToast(invincible?'Invincibility enabled.':'Invincibility disabled.');});
   $('devNutrients').addEventListener('click',()=>{for(let i=0;i<30;i++){const p=randomPoint();world.nutrients.push({...p,r:3+Math.random()*3,energy:6,phase:Math.random()*6.28});}showToast('30 nutrients spawned.');});
@@ -64,7 +66,7 @@
   }
   function devSwitchTo(species){
     const base=MITOSIS.SPECIES[species];if(!base)return false;
-    organism.species=species;organism.name=base.name;organism.description=base.description;organism.color=base.color;organism.radius=base.size;organism.speed=base.speed;organism.energy=Math.max(organism.energy,base.energy);organism.alive=true;organism.parts={};organism.placements=[];organism.applyParts({});organism.placements=[];
+    organism.species=species;organism.sizeScale=1;organism.name=base.name;organism.description=base.description;organism.color=base.color;organism.radius=base.size;organism.speed=base.speed;organism.energy=Math.max(organism.energy,base.energy);organism.alive=true;organism.parts={};organism.placements=[];organism.applyParts({});organism.placements=[];
     $('organismName').textContent=organism.name;$('organismDescription').textContent=organism.description;updateUI();return true;
   }
   function devSwitchSpecies(){const species=$('devSpecies').value;devSwitchTo(species);showToast('Switched to '+MITOSIS.SPECIES[species].name+'.');}
@@ -81,6 +83,10 @@
     const internal=new Set(['ribosomes','nucleus','chloroplast','endospore','plasmid','nucleoid','mitochondrion','roughER','smoothER','golgi','lysosome','vacuole','peroxisome','cytoskeleton','microtubules','centrioles','vesicles','contractileVacuole','chromatophore','magnetosome','toxinGland','contractileFiber','genome','genomeSpool','matrix','photosystem','thylakoids','viroplasm','genomePackager','viralPolymerase','integrase','reverseTranscriptase','pyrenoid']);
     for(let i=0;i<amount;i++)organism.placements.push({uid:'dev-'+id+'-'+i+'-'+Date.now(),id,x:0,y:0,rotation:0,compartment:internal.has(id)?'cell':'external'});
     organism.parts[id]=amount;if(!amount)delete organism.parts[id];organism.applyParts(organism.parts);organism.placements=organism.placements;showToast('Updated '+id+' count to '+amount+'.');
+  }
+  function devSetSize(){
+    organism.sizeScale=Math.max(.5,Math.min(4,Number($('devSize').value)||1));
+    organism.applyParts(organism.parts);updateUI();showToast('Cell size set to '+organism.sizeScale.toFixed(1)+'×.');
   }
   function devSetStats(){
     organism.energy=Math.max(0,Math.min(999,Number($('devEnergy').value)||0));organism.growth=Math.max(0,Math.min(100,Number($('devGrowth').value)||0));organism.dna=Math.max(0,Math.min(999,Number($('devDNA').value)||0));organism.alive=true;updateUI();showToast('Organism stats updated.');
