@@ -10,7 +10,7 @@
       sessionStorage.removeItem('mitosis-save');
     }
   }catch(e){console.warn('Could not restore cell design',e);}
-  const canvas=document.getElementById('world'),ctx=canvas.getContext('2d'),world={boundary:1050,nutrients:[],npcs:[],time:0};
+  const canvas=document.getElementById('world'),ctx=canvas.getContext('2d'),world={boundary:1050,nutrients:[],npcs:[],daughters:[],time:0};
   const input={x:0,y:0,engulf:false};let paused=false,lastTime=0,toastTimer=0;
   const $=id=>document.getElementById(id),keys=new Set();
   const showToast=message=>{$('toast').textContent=message;$('toast').classList.add('visible');toastTimer=2.5;};
@@ -23,6 +23,7 @@
   world.npcs=window.MITOSIS_NPCS.createPopulation(18,randomPoint);
   $('organismName').textContent=organism.name;$('organismDescription').textContent=organism.description;
   $('cellEditorButton').addEventListener('click',()=>openEditor(''));
+  $('mitosisButton').addEventListener('click',()=>{const result=organism.divide();if(!result){showToast(organism.growth<100?'Reach 100% growth before mitosis.':'You need at least 45 energy to divide.');return;}if(result.type==='daughter'){world.daughters.push(result);showToast('Mitosis complete: a daughter cell has separated.');}else showToast('Mitosis complete: a new cell has joined your organism.');updateUI();});
   $('mitochondriaButton').addEventListener('click',()=>{if(!organism.mitochondria&&organism.dna>=4)openEditor('mitochondria');else showToast('Collect 4 DNA points before evolving.');});
   $('multicellularButton').addEventListener('click',()=>{if(organism.species!=='cell'){showToast('Only regular cells can evolve multicellularity.');return;}if(!organism.multicellular&&organism.dna>=8)openEditor('multicellular');else showToast('Collect 8 DNA points before evolving.');});
   $('pauseButton').addEventListener('click',()=>{paused=!paused;$('pauseButton').textContent=paused?'Resume':'Pause';});
@@ -32,6 +33,8 @@
   function updateUI(){
     $('energyValue').textContent=Math.round(organism.energy);$('energyBar').style.width=organism.energy/150*100+'%';
     $('growthValue').textContent=Math.round(organism.growth)+'%';$('growthBar').style.width=organism.growth+'%';
+    $('mitosisButton').disabled=organism.growth<100||organism.energy<45||!organism.alive;
+    $('mitosisButton').textContent=organism.multicellular?'ADD CELL':'MITOSIS';
     $('dnaValue').textContent=organism.dna;$('cellCount').textContent=organism.cellCount+' CELL'+(organism.cellCount===1?'':'S');
     $('mitochondriaButton').textContent=organism.mitochondria?'DESIGNED':'4 DNA';$('mitochondriaButton').disabled=organism.mitochondria||organism.dna<4;
     $('multicellularButton').textContent=organism.multicellular?'DESIGNED':organism.species!=='cell'?'CELL ONLY':'8 DNA';
@@ -41,7 +44,7 @@
     if(organism.mitochondria)$('mitochondriaCard').classList.add('unlocked');if(organism.multicellular)$('multicellularCard').classList.add('unlocked');
   }
   function update(dt){
-    updateInput();organism.update(dt,input,world);window.MITOSIS_NPCS.update(world.npcs,dt,organism);world.time+=dt;
+    updateInput();organism.update(dt,input,world);window.MITOSIS_NPCS.update(world.npcs,dt,organism);world.daughters.forEach(d=>{d.age+=dt;d.x+=Math.sin(d.age*1.7)*dt*5;d.y+=Math.cos(d.age*1.3)*dt*4;});world.time+=dt;
     for(let i=world.nutrients.length-1;i>=0;i--){const n=world.nutrients[i];if(Math.hypot(n.x-organism.x,n.y-organism.y)<organism.radius+n.r+5+(organism.parts.pseudopodia||0)*4){
       if(organism.species==='virus'){showToast('Viruses need a host to replicate. Find a host cell.');organism.energy=Math.min(150,organism.energy+1);}
       else{organism.collect(n.energy);if((organism.parts.filopodia||0)>0&&Math.random()<.12)organism.collect(1);}
