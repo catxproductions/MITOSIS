@@ -64,7 +64,7 @@
   }
   function update(dt){
     updateInput();organism.update(dt,input,world);window.MITOSIS_NPCS.update(world.npcs,dt,organism);resolveCellCollisions();world.daughters.forEach(d=>{d.age+=dt;d.x+=Math.sin(d.age*1.7)*dt*5;d.y+=Math.cos(d.age*1.3)*dt*4;});world.time+=dt;
-    for(let i=world.nutrients.length-1;i>=0;i--){const n=world.nutrients[i];if(Math.hypot(n.x-organism.x,n.y-organism.y)<organism.radius+n.r+5+(organism.parts.pseudopodia||0)*4){
+    for(let i=world.nutrients.length-1;i>=0;i--){const n=world.nutrients[i];if(Math.hypot(n.x-organism.x,n.y-organism.y)<organism.radius+n.r+5+(organism.parts.pseudopodia||0)*4*(organism.senseRange||1)){
       if(organism.species==='virus'){showToast('Viruses need a host to replicate. Find a host cell.');organism.energy=Math.min(150,organism.energy+1);}
       else{organism.collect(n.energy);if((organism.parts.filopodia||0)>0&&Math.random()<.12)organism.collect(1);}
       world.nutrients.splice(i,1);
@@ -79,7 +79,7 @@
           if(npc.contactCooldown<=0){npc.health-=organism.parts.spikes;npc.contactCooldown=.9;if(npc.health<=0){world.npcs.splice(i,1);organism.dna+=1;showToast('A cell structure interaction earned 1 DNA.');}}
         }else if((organism.parts.invadopodia||0)>0){
           npc.contactCooldown=(npc.contactCooldown||0)-dt;
-          if(npc.contactCooldown<=0){npc.contactCooldown=1.2;organism.energy=Math.min(150,organism.energy+2*organism.parts.invadopodia);}
+          if(npc.contactCooldown<=0){npc.contactCooldown=1.2;organism.energy=Math.min(150+(organism.storageBonus||0),organism.energy+2*organism.parts.invadopodia+(organism.parts.lysosome||0)*.5);}
         }
       }
     }
