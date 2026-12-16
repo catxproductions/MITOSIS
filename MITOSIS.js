@@ -25,7 +25,8 @@
       this.radius=SPECIES[this.species].size+(this.parts.armor||0)*.5+(this.species==='virus'?(this.parts.capsid||0)*.8:0);
     }
     collect(amount) {
-      this.energy=Math.min(150,this.energy+amount*2.2);this.growth=Math.min(100,this.growth+amount*SPECIES[this.species].growthRate);
+      const nutrientBonus=1+(this.parts.lysosome||0)*.08+(this.parts.vacuole||0)*.04+(this.parts.photosystem||0)*.12;
+      this.energy=Math.min(150+(this.storageBonus||0),this.energy+amount*2.2*nutrientBonus);this.growth=Math.min(100,this.growth+amount*SPECIES[this.species].growthRate);
       this.divisionProgress+=amount;if(this.species==='virus')this.hostProgress+=amount;
       if(this.divisionProgress>=8){const earned=Math.floor(this.divisionProgress/8);this.dna+=earned;this.divisionProgress%=8;}
       if(this.growth>100)this.growth=100;
@@ -39,6 +40,8 @@
       const armorReduction=Math.min(.45,(this.parts.armor||0)*.08);
       this.energy=Math.max(0,this.energy-dt*(this.mitochondria ? .22 : .42)*(1-armorReduction));
       if(this.species==='virus')this.energy=Math.max(0,this.energy-dt*.08);
+      if((this.parts.photosystem||0)>0)this.energy=Math.min(150+(this.storageBonus||0),this.energy+dt*(this.parts.photosystem||0)*.12);
+      if((this.parts.contractileVacuole||0)>0)this.energy=Math.min(150+(this.storageBonus||0),this.energy+dt*(this.parts.contractileVacuole||0)*.025);
       if(this.energy<=0)this.alive=false;
       const limit=world.boundary;this.x=Math.max(-limit,Math.min(limit,this.x));this.y=Math.max(-limit,Math.min(limit,this.y));
       if(this.multicellular)this.cells.forEach((cell,i)=>{if(i===0)return;const a=cell.angle;cell.x+=(Math.cos(a)*(this.radius*1.45)-cell.x)*Math.min(1,dt*4);cell.y+=(Math.sin(a)*(this.radius*1.45)-cell.y)*Math.min(1,dt*4);});
