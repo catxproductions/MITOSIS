@@ -119,3 +119,7 @@
 .cell-blueprint .blueprint-part{opacity:.015;background:transparent!important;border-color:transparent!important;box-shadow:none!important;outline-color:transparent!important}
 .cell-blueprint .blueprint-part.selected{opacity:.08;outline:2px solid rgba(255,255,255,.7);outline-offset:3px}
 #internalContainerSelect{max-width:220px;color:var(--text);background:#0a2228}
+
+
+/* Organism-specific ability controls */
+.ability-section{padding:14px 0;border-top:1px solid var(--line)}.ability-button{width:100%;padding:12px;background:#432b58;border:1px solid #9b77bd;border-radius:4px;color:#f0dcff;font:10px 'DM Mono',monospace;letter-spacing:.08em;cursor:pointer}.ability-button:disabled{opacity:.45;cursor:default}.ability-hint{font-size:10px;line-height:1.6;color:var(--muted);margin:8px 0 0}.ability-button[hidden]{display:none}
