@@ -67,9 +67,16 @@
     for(let y=Math.floor((cy-h/2)/grid)*grid;y<cy+h/2+grid;y+=grid){ctx.beginPath();ctx.moveTo(cx-w/2-100,y);ctx.lineTo(cx+w/2+100,y);ctx.stroke();}
     for(const n of world.nutrients){ctx.save();ctx.shadowColor='#a8e8b5';ctx.shadowBlur=12;ctx.fillStyle='#a8e8b5';ctx.globalAlpha=.75+.25*Math.sin(world.time*2+n.phase);ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();ctx.restore();}
     for(const npc of world.npcs){cell(ctx,npc.x,npc.y,npc.radius,npc.hosted?'#8a718f':npc.color,false);if(npc.multicellular)(npc.cells||[]).slice(1).forEach(c=>cell(ctx,npc.x+c.x,npc.y+c.y,npc.radius*.72,npc.color,false));drawParts(ctx,npc);}
+    if(world.infection){
+      const infection=world.infection,host=infection.host;cell(ctx,host.x,host.y,host.radius,host.color,false);
+      ctx.save();ctx.strokeStyle='#d79aff';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(host.x,host.y,host.radius+7,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      const visible=Math.min(infection.copies,28),mini=Math.max(2,player.radius*.28);
+      for(let i=0;i<visible;i++){const a=i*2.3999632297+infection.elapsed*.55,d=i===0?0:Math.min(host.radius*.7,8+Math.sqrt(i)*host.radius*.12);cell(ctx,host.x+Math.cos(a)*d,host.y+Math.sin(a)*d,mini,player.color,false);}
+      ctx.fillStyle='#f0dcff';ctx.font='10px sans-serif';ctx.fillText('REPLICATION '+infection.copies,host.x-host.radius,host.y-host.radius-14);ctx.restore();
+    }
     for(const daughter of (world.daughters||[])){cell(ctx,daughter.x,daughter.y,daughter.radius,daughter.color,true);drawParts(ctx,daughter);}
     if(player.multicellular)player.cells.forEach((c,i)=>{if(i>0)cell(ctx,player.x+c.x*player.radius*2.5,player.y+c.y*player.radius*2.5,player.radius*.72,player.color);});
-    cell(ctx,player.x,player.y,player.radius,player.color);drawParts(ctx,player);ctx.restore();
+    if(!world.infection){cell(ctx,player.x,player.y,player.radius,player.color);drawParts(ctx,player);}ctx.restore();
     ctx.fillStyle='rgba(190,225,218,.55)';ctx.font='11px sans-serif';ctx.fillText('MICROSCOPIC ENVIRONMENT',18,24);
   }
   window.MITOSIS_RENDER={draw};
