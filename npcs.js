@@ -10,7 +10,8 @@
     });
   }
   function update(npcs,dt,player,nutrients=[]){
-    for(let index=0;index<npcs.length;index++){
+    const populationAtFrameStart=npcs.length;
+    for(let index=0;index<populationAtFrameStart;index++){
       const npc=npcs[index];
       npc.age+=dt;npc.turnTimer-=dt;
       if(npc.turnTimer<=0){npc.angle+=(Math.random()-.5)*2.2;npc.turnTimer=1+Math.random()*3;}
