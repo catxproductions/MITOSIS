@@ -19,7 +19,45 @@
     {id:'membranePores',name:'Membrane pores',kind:'TRANSPORT',cost:2,desc:'Channels that allow materials to pass through the membrane.'},
     {id:'ribosomes',name:'Ribosomes',kind:'CELLULAR',cost:2,desc:'Protein-building structures for cellular organisms.'},
     {id:'nucleus',name:'Nucleus',kind:'CELLULAR',cost:4,desc:'A central compartment for genetic material in eukaryotic-style cells.'},
-    {id:'chloroplast',name:'Chloroplast',kind:'CELLULAR',cost:3,desc:'A photosynthetic organelle for plant-like cell designs.'}
+    {id:'chloroplast',name:'Chloroplast',kind:'CELLULAR',cost:3,desc:'A photosynthetic organelle for plant-like cell designs.'},
+    {id:'cellWall',name:'Cell wall',kind:'SUPPORT',cost:2,desc:'A rigid outer layer that improves structural protection.'},
+    {id:'capsule',name:'Protective capsule',kind:'DEFENSE',cost:2,desc:'A slippery outer coating that reduces harmful contact.'},
+    {id:'fimbriae',name:'Fimbriae',kind:'ATTACHMENT',cost:1,desc:'Short bristles that help bacteria adhere to surfaces.'},
+    {id:'endospore',name:'Endospore',kind:'SURVIVAL',cost:4,desc:'A dormant survival structure that slows energy loss.'},
+    {id:'plasmid',name:'Plasmid',kind:'GENETIC',cost:2,desc:'A small independent DNA loop carried inside the cell.'},
+    {id:'nucleoid',name:'Nucleoid',kind:'GENETIC',cost:2,desc:'A concentrated region containing bacterial DNA.'},
+    {id:'mitochondrion',name:'Mitochondrion',kind:'ENERGY',cost:4,desc:'An energy-producing organelle that improves energy efficiency.'},
+    {id:'roughER',name:'Rough endoplasmic reticulum',kind:'PROTEIN PROCESSING',cost:3,desc:'Membrane network studded with ribosomes.'},
+    {id:'smoothER',name:'Smooth endoplasmic reticulum',kind:'TRANSPORT',cost:3,desc:'A membrane network for lipid processing and internal transport.'},
+    {id:'golgi',name:'Golgi apparatus',kind:'TRANSPORT',cost:3,desc:'Packages and sorts materials into vesicles.'},
+    {id:'lysosome',name:'Lysosome',kind:'DIGESTION',cost:2,desc:'A digestive compartment for breaking down materials.'},
+    {id:'vacuole',name:'Vacuole',kind:'STORAGE',cost:2,desc:'A storage compartment for water and nutrients.'},
+    {id:'peroxisome',name:'Peroxisome',kind:'METABOLISM',cost:2,desc:'A compartment for processing metabolic byproducts.'},
+    {id:'cytoskeleton',name:'Cytoskeleton',kind:'SUPPORT',cost:3,desc:'Internal fibers that support shape and movement.'},
+    {id:'microtubules',name:'Microtubules',kind:'SUPPORT',cost:2,desc:'Structural tracks that help organize the cell interior.'},
+    {id:'centrioles',name:'Centrioles',kind:'DIVISION',cost:3,desc:'Organizing structures associated with cell division.'},
+    {id:'vesicles',name:'Transport vesicles',kind:'TRANSPORT',cost:1,desc:'Small packages that move materials around the cell.'},
+    {id:'contractileVacuole',name:'Contractile vacuole',kind:'OSMOREGULATION',cost:2,desc:'Helps regulate internal water balance.'},
+    {id:'eyespot',name:'Eyespot',kind:'SENSORY',cost:2,desc:'A light-sensitive patch for directional environmental response.'},
+    {id:'chromatophore',name:'Chromatophore',kind:'PIGMENT',cost:2,desc:'Pigment structures that alter the cell's visible coloration.'},
+    {id:'magnetosome',name:'Magnetosome',kind:'SENSORY',cost:3,desc:'Magnetic inclusions that help orient the organism.'},
+    {id:'toxinGland',name:'Toxin gland',kind:'INTERACTION',cost:3,desc:'A specialized defensive secretion organelle (game effect only).'},
+    {id:'adhesivePad',name:'Adhesive pad',kind:'ATTACHMENT',cost:2,desc:'A broad sticky pad for holding position near surfaces.'},
+    {id:'contractileFiber',name:'Contractile fibers',kind:'MOVEMENT',cost:3,desc:'Internal fibers that help the cell change shape.'},
+    {id:'sporeCoat',name:'Spore coat',kind:'DEFENSE',cost:3,desc:'A dense outer layer that improves survival.'},
+    {id:'viralEnvelope',name:'Viral envelope',kind:'VIRAL ASSEMBLY',cost:3,desc:'A membrane-like outer layer around a virus particle.'},
+    {id:'viralSpikes',name:'Viral surface spikes',kind:'VIRAL ASSEMBLY',cost:2,desc:'Surface projections used for host recognition.'},
+    {id:'portalProtein',name:'Portal protein',kind:'VIRAL ASSEMBLY',cost:2,desc:'A specialized opening in a phage-like capsid.'},
+    {id:'tailPins',name:'Tail pins',kind:'VIRAL ASSEMBLY',cost:2,desc:'Short anchoring structures near the phage baseplate.'},
+    {id:'neckCollar',name:'Neck collar',kind:'VIRAL ASSEMBLY',cost:1,desc:'A connector between a capsid and tail assembly.'},
+    {id:'tailWhiskers',name:'Tail whiskers',kind:'VIRAL ASSEMBLY',cost:1,desc:'Fine recognition fibers around the tail assembly.'},
+    {id:'genomeSpool',name:'Genome spool',kind:'VIRAL ASSEMBLY',cost:2,desc:'A compact internal genome-storage core.'},
+    {id:'matrix',name:'Viral matrix',kind:'VIRAL ASSEMBLY',cost:2,desc:'A supporting layer between viral envelope and core.'},
+    {id:'membraneReceptor',name:'Membrane receptors',kind:'RECOGNITION',cost:2,desc:'Specialized binding sites for compatible environmental signals.'},
+    {id:'ionChannels',name:'Ion channels',kind:'TRANSPORT',cost:2,desc:'Selective channels for charged particles.'},
+    {id:'aquaporins',name:'Aquaporins',kind:'TRANSPORT',cost:2,desc:'Water-channel proteins for fluid exchange.'},
+    {id:'photosystem',name:'Photosystems',kind:'ENERGY',cost:3,desc:'Light-harvesting complexes that support photosynthesis.'},
+    {id:'thylakoids',name:'Thylakoid stacks',kind:'ENERGY',cost:2,desc:'Internal membrane stacks in photosynthetic organelles.'}
   ];
   const $=id=>document.getElementById(id);
   let save;
@@ -54,7 +92,9 @@
   function render(){
     const byId=counts(),total=placements.length;
     $('dnaAvailable').textContent=remaining;$('partCount').textContent=total+' STRUCTURES';
-    list.innerHTML=PARTS.map(p=>'<article class="part-card" data-part="'+p.id+'" tabindex="0" role="button" aria-label="Drag or tap to place '+p.name+'"><div class="part-info"><span class="part-kind">'+p.kind+'</span><strong>'+p.name+'</strong><p>'+p.desc+'</p><small>'+p.cost+' DNA EACH · DRAG TO PLACE</small></div><div class="part-controls"><b>'+Number(byId[p.id]||0)+'</b><span class="drag-grip" aria-hidden="true">⠿</span></div></article>').join('');
+    const query=($('partSearch')?.value||'').toLowerCase();
+    const visibleParts=PARTS.filter(p=>(p.name+' '+p.kind+' '+p.desc).toLowerCase().includes(query));
+    list.innerHTML=visibleParts.map(p=>'<article class="part-card" data-part="'+p.id+'" tabindex="0" role="button" aria-label="Drag or tap to place '+p.name+'"><div class="part-info"><span class="part-kind">'+p.kind+'</span><strong>'+p.name+'</strong><p>'+p.desc+'</p><small>'+p.cost+' DNA EACH · DRAG TO PLACE</small></div><div class="part-controls"><b>'+Number(byId[p.id]||0)+'</b><span class="drag-grip" aria-hidden="true">⠿</span></div></article>').join('');
     blueprint.querySelectorAll('.blueprint-part').forEach(node=>node.remove());
     placements.forEach((p,index)=>{
       const node=document.createElement('button');node.type='button';node.className='blueprint-part part-'+p.id;node.style.left=(50+p.x*38)+'%';node.style.top=(50+p.y*38)+'%';node.title='Remove '+p.id+' (tap/click)';node.setAttribute('aria-label','Remove '+p.id);node.addEventListener('click',()=>removePart(index));blueprint.appendChild(node);
@@ -91,5 +131,6 @@
     save.dna=remaining;save.parts=counts();save.placements=placements;
     sessionStorage.setItem('mitosis-save',JSON.stringify(save));location.href=gameUrl;
   });
+  $('partSearch')?.addEventListener('input',render);
   render();
 })();
