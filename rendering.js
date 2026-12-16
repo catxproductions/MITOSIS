@@ -18,9 +18,11 @@
         ctx.save();ctx.translate(tx,ty);ctx.rotate(angle);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineCap='round';
         if(item.id==='capsid'||item.id==='nucleus'||item.id==='endospore'||item.id==='mitochondrion'||item.id==='lysosome'||item.id==='peroxisome'||item.id==='vacuole'||item.id==='contractileVacuole'||item.id==='eyespot'||item.id==='chromatophore'||item.id==='magnetosome'||item.id==='toxinGland'||item.id==='vesicles'||item.id==='plasmid'||item.id==='nucleoid'||item.id==='genomeSpool'){
           ctx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;const x=Math.cos(a)*(item.id==='capsid'?13:10),y=Math.sin(a)*(item.id==='capsid'?13:10);if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.fillStyle=item.id==='capsid'?'#8f68b8':color;ctx.fill();ctx.stroke();
-        }else if(item.id==='mitochondrion'){ctx.beginPath();ctx.ellipse(0,0,15,8,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(-10,0);ctx.quadraticCurveTo(-5,-7,0,0);ctx.quadraticCurveTo(6,7,11,0);ctx.strokeStyle='#fff0d0';ctx.stroke();\n        }else if(item.id==='genome'||item.id==='plasmid'||item.id==='nucleoid'||item.id==='genomeSpool'){
+        }else if(item.id==='mitochondrion'){ctx.beginPath();ctx.ellipse(0,0,15,8,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(-10,0);ctx.quadraticCurveTo(-5,-7,0,0);ctx.quadraticCurveTo(6,7,11,0);ctx.strokeStyle='#fff0d0';ctx.stroke();
+        }else if(item.id==='genome'||item.id==='plasmid'||item.id==='nucleoid'||item.id==='genomeSpool'){
           ctx.beginPath();for(let k=0;k<36;k++){const a=k*.45,rad=2+k*.22;const x=Math.cos(a)*rad,y=Math.sin(a)*rad;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();
-        }else if(item.id==='golgi'||item.id==='roughER'||item.id==='smoothER'||item.id==='thylakoids'){for(let k=0;k<4;k++){ctx.beginPath();ctx.ellipse(0,(k-1.5)*4,13,3,0,0,Math.PI*2);ctx.stroke();}\n        }else if(item.id==='baseplate'){
+        }else if(item.id==='golgi'||item.id==='roughER'||item.id==='smoothER'||item.id==='thylakoids'){for(let k=0;k<4;k++){ctx.beginPath();ctx.ellipse(0,(k-1.5)*4,13,3,0,0,Math.PI*2);ctx.stroke();}
+        }else if(item.id==='baseplate'){
           ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(12,0);ctx.lineTo(0,9);ctx.lineTo(-12,0);ctx.closePath();ctx.fill();ctx.stroke();
         }else if(item.id==='tailFibers'||item.id==='receptorProteins'){
           for(const branch of [-1,0,1]){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(12,branch*7);ctx.lineTo(24,branch*12);ctx.stroke();}
