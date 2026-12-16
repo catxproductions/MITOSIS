@@ -45,3 +45,33 @@
 .blueprint-part.part-ribosomes{width:15px;height:15px;background:#e6c56e;border-radius:50%}
 .blueprint-part.part-nucleus{width:26px;height:26px;background:#9b77bd;border-radius:50%}
 .blueprint-part.part-chloroplast{width:26px;height:13px;background:#85c98a;border-radius:50%}
+
+/* Expanded structure library */
+.part-search{width:100%;margin:0 0 13px;padding:12px 13px;border:1px solid var(--line);border-radius:4px;background:#081f25;color:var(--text);font:12px 'DM Mono',monospace;outline:none}
+.part-search:focus{border-color:var(--teal)}
+.parts-list{max-height:65vh;overflow:auto;padding-right:4px}
+.part-card{min-height:92px}
+.blueprint-part.part-cellWall{width:36px;height:36px;border:5px double #c9d6a1;border-radius:50%;background:transparent}
+.blueprint-part.part-capsule,.blueprint-part.part-sporeCoat{width:40px;height:40px;border:5px solid #b6c9b7;border-radius:50%;background:transparent}
+.blueprint-part.part-fimbriae{width:55px;height:4px;background:#b8d8a0}
+.blueprint-part.part-endospore{width:28px;height:16px;border-radius:50%;background:#d5bd78}
+.blueprint-part.part-plasmid,.blueprint-part.part-nucleoid,.blueprint-part.part-genomeSpool{width:22px;height:22px;border:3px solid #e9a8db;border-radius:50%;background:transparent}
+.blueprint-part.part-mitochondrion{width:32px;height:17px;border-radius:50%;background:#d78b70}
+.blueprint-part.part-roughER,.blueprint-part.part-smoothER{width:38px;height:17px;border-radius:8px;background:repeating-linear-gradient(0deg,#7bbbd1 0 3px,#183e49 3px 5px)}
+.blueprint-part.part-golgi{width:34px;height:23px;border-radius:50%;background:repeating-linear-gradient(0deg,#d5a7db 0 3px,#634c76 3px 5px)}
+.blueprint-part.part-lysosome,.blueprint-part.part-peroxisome,.blueprint-part.part-vesicles{width:17px;height:17px;border-radius:50%;background:#e6c56e}
+.blueprint-part.part-vacuole,.blueprint-part.part-contractileVacuole{width:28px;height:28px;border:3px solid #7bbbd1;border-radius:50%;background:#7bbbd144}
+.blueprint-part.part-cytoskeleton,.blueprint-part.part-microtubules,.blueprint-part.part-contractileFiber{width:65px;height:4px;background:#9de8db}
+.blueprint-part.part-centrioles{width:28px;height:12px;background:repeating-linear-gradient(90deg,#e6c56e 0 3px,transparent 3px 5px)}
+.blueprint-part.part-eyespot{width:17px;height:17px;border-radius:50%;background:#f0c76a;border:3px solid #fff0b8}
+.blueprint-part.part-chromatophore{width:22px;height:22px;border-radius:50%;background:#dc8b91}
+.blueprint-part.part-magnetosome{width:17px;height:17px;border-radius:50%;background:#9aa8bd}
+.blueprint-part.part-toxinGland{width:18px;height:18px;border-radius:50%;background:#c1a0d8}
+.blueprint-part.part-adhesivePad{width:28px;height:14px;border-radius:40%;background:#8dd9c7}
+.blueprint-part.part-viralEnvelope,.blueprint-part.part-matrix{width:38px;height:38px;border:4px dashed #d79aff;border-radius:50%;background:transparent}
+.blueprint-part.part-viralSpikes,.blueprint-part.part-tailPins,.blueprint-part.part-tailWhiskers{width:46px;height:4px;background:#d79aff}
+.blueprint-part.part-portalProtein,.blueprint-part.part-neckCollar{width:18px;height:10px;border-radius:4px;background:#e6c56e}
+.blueprint-part.part-membraneReceptor{width:18px;height:20px;border-radius:8px 8px 2px 2px;background:#a8e8b5}
+.blueprint-part.part-ionChannels,.blueprint-part.part-aquaporins{width:12px;height:20px;border-radius:5px;background:#7bbbd1}
+.blueprint-part.part-photosystem{width:22px;height:15px;border-radius:5px;background:#85c98a}
+.blueprint-part.part-thylakoids{width:30px;height:15px;border-radius:4px;background:repeating-linear-gradient(0deg,#85c98a 0 3px,#356f48 3px 5px)}
