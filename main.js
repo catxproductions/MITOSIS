@@ -53,10 +53,27 @@
   }
   function resolveCellCollisions(){
     // Cells occupy physical space: the player, ambient cells, and other ambient cells cannot overlap.
-    for(let i=0;i<world.npcs.length;i++){
-      const npc=world.npcs[i];
-      resolveCollision(organism,npc,organism.radius+npc.radius,0.28);
-      for(let j=i+1;j<world.npcs.length;j++)resolveCollision(npc,world.npcs[j],npc.radius+world.npcs[j].radius,0.5);
+    for(let pass=0;pass<3;pass++){
+      for(let i=0;i<world.npcs.length;i++){
+        const npc=world.npcs[i];
+        resolveCollision(organism,npc,organism.radius+npc.radius,0.28);
+        for(let j=i+1;j<world.npcs.length;j++)resolveCollision(npc,world.npcs[j],npc.radius+world.npcs[j].radius,0.5);
+      }
+      if(organism.multicellular){
+        for(let i=1;i<organism.cells.length;i++){
+          const c=organism.cells[i],body={x:organism.x+c.x,y:organism.y+c.y};
+          for(const npc of world.npcs){
+            const other={x:npc.x,y:npc.y};
+            resolveCollision(body,other,organism.radius*.72+npc.radius,.5);
+            npc.x=other.x;npc.y=other.y;c.x=body.x-organism.x;c.y=body.y-organism.y;
+          }
+        }
+      }
+      for(const daughter of world.daughters){
+        const body={x:daughter.x,y:daughter.y},parent={x:organism.x,y:organism.y};
+        resolveCollision(parent,body,organism.radius+daughter.radius,.5);
+        daughter.x=body.x;
+      }
     }
     const limit=world.boundary;
     organism.x=Math.max(-limit,Math.min(limit,organism.x));organism.y=Math.max(-limit,Math.min(limit,organism.y));
