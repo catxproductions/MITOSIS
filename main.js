@@ -51,9 +51,24 @@
     a.x-=nx*overlap*shareA;a.y-=ny*overlap*shareA;
     b.x+=nx*overlap*(1-shareA);b.y+=ny*overlap*(1-shareA);
   }
+  function resolveAttachedCellCollisions(){
+    // Attached cells keep a minimum physical separation from their parent and siblings.
+    const cells=organism.cells||[],rootMin=.69,siblingMin=.58;
+    for(let pass=0;pass<6;pass++){
+      for(let i=1;i<cells.length;i++){
+        const c=cells[i];let rootDistance=Math.hypot(c.x,c.y);
+        if(rootDistance<rootMin){if(rootDistance<.001){const angle=i*2.3999632297;c.x=Math.cos(angle)*rootMin;c.y=Math.sin(angle)*rootMin;}else{c.x=c.x/rootDistance*rootMin;c.y=c.y/rootDistance*rootMin;}}
+        for(let j=1;j<i;j++){
+          const other=cells[j];let dx=c.x-other.x,dy=c.y-other.y,dist=Math.hypot(dx,dy);
+          if(dist<siblingMin){if(dist<.001){const angle=(i+j)*2.3999632297;dx=Math.cos(angle);dy=Math.sin(angle);dist=1;}const push=(siblingMin-dist)/2,nx=dx/dist,ny=dy/dist;c.x+=nx*push;c.y+=ny*push;other.x-=nx*push;other.y-=ny*push;}
+        }
+      }
+    }
+  }
   function resolveCellCollisions(){
-    // Cells occupy physical space: the player, ambient cells, and other ambient cells cannot overlap.
+    // Cells occupy physical space: the player, attached cells, ambient cells, and daughters cannot overlap.
     for(let pass=0;pass<3;pass++){
+      if(organism.multicellular)resolveAttachedCellCollisions();
       for(let i=0;i<world.npcs.length;i++){
         const npc=world.npcs[i];
         resolveCollision(organism,npc,organism.radius+npc.radius,0.28);
