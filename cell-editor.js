@@ -7,7 +7,19 @@
     {id:'spikes',name:'Surface spikes',kind:'DEFENSE / OFFENSE',cost:2,desc:'Protective projections that make close contact hazardous.'},
     {id:'flagellum',name:'Flagellum',kind:'PROPULSION',cost:3,desc:'A whip-like structure that provides stronger directional movement.'},
     {id:'cilia',name:'Cilia',kind:'PROPULSION',cost:2,desc:'Short coordinated hairs that assist movement through fluid.'},
-    {id:'armor',name:'Reinforced membrane',kind:'DEFENSE',cost:3,desc:'A tougher outer membrane that improves protection.'}
+    {id:'armor',name:'Reinforced membrane',kind:'DEFENSE',cost:3,desc:'A tougher outer membrane that improves protection.'},
+    {id:'pili',name:'Pili',kind:'ATTACHMENT',cost:2,desc:'Short attachment structures for gripping nearby surfaces and cells.'},
+    {id:'capsid',name:'Capsid head',kind:'VIRAL ASSEMBLY',cost:3,desc:'A protective protein shell; a key component of bacteriophage-like builds.'},
+    {id:'tailTube',name:'Tail tube',kind:'VIRAL ASSEMBLY',cost:2,desc:'A central tail structure that connects the head to the baseplate.'},
+    {id:'contractileSheath',name:'Contractile sheath',kind:'VIRAL ASSEMBLY',cost:3,desc:'A segmented outer tail sleeve for a bacteriophage-style silhouette.'},
+    {id:'baseplate',name:'Baseplate',kind:'VIRAL ASSEMBLY',cost:2,desc:'A hub at the end of the tail that anchors the tail fibers.'},
+    {id:'tailFibers',name:'Tail fibers',kind:'RECOGNITION',cost:2,desc:'Long fibers that help a phage-like particle recognize and contact host cells.'},
+    {id:'genome',name:'Genome core',kind:'GENETIC MATERIAL',cost:2,desc:'A visible genetic payload housed inside a capsid.'},
+    {id:'receptorProteins',name:'Receptor proteins',kind:'RECOGNITION',cost:2,desc:'Surface proteins for recognizing compatible cells.'},
+    {id:'membranePores',name:'Membrane pores',kind:'TRANSPORT',cost:2,desc:'Channels that allow materials to pass through the membrane.'},
+    {id:'ribosomes',name:'Ribosomes',kind:'CELLULAR',cost:2,desc:'Protein-building structures for cellular organisms.'},
+    {id:'nucleus',name:'Nucleus',kind:'CELLULAR',cost:4,desc:'A central compartment for genetic material in eukaryotic-style cells.'},
+    {id:'chloroplast',name:'Chloroplast',kind:'CELLULAR',cost:3,desc:'A photosynthetic organelle for plant-like cell designs.'}
   ];
   const $=id=>document.getElementById(id);
   let save;
