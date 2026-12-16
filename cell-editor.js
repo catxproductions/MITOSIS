@@ -70,12 +70,14 @@
   function endDrag(event){
     if(!dragPart)return;
     const rect=blueprint.getBoundingClientRect();
-    const droppedOnBlueprint=event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom;\n    if(droppedOnBlueprint){
+    const droppedOnBlueprint=event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom;
+    if(droppedOnBlueprint){
       const x=Math.max(-.95,Math.min(.95,(event.clientX-(rect.left+rect.width/2))/(rect.width*.38)));
       const y=Math.max(-.95,Math.min(.95,(event.clientY-(rect.top+rect.height/2))/(rect.height*.38)));
       addPart(dragPart,x,y);$('editorMessage').textContent='Structure attached to your cell.';
     }
-    suppressCardClick=droppedOnBlueprint;\n    if(ghost)ghost.remove();ghost=null;dragPart=null;
+    suppressCardClick=droppedOnBlueprint;
+    if(ghost)ghost.remove();ghost=null;dragPart=null;
   }
   list.addEventListener('pointerdown',event=>{const card=event.target.closest('[data-part]');if(card)startDrag(card.dataset.part,event);});
   list.addEventListener('click',event=>{if(event.detail===0)return;if(suppressCardClick){suppressCardClick=false;return;}const card=event.target.closest('[data-part]');if(card&&!dragPart)addPart(card.dataset.part);});
