@@ -43,8 +43,27 @@
     $('evolutionNote').textContent='Evolution opens the Cell Editor. Spend DNA to customize your organism before applying the design.';
     if(organism.mitochondria)$('mitochondriaCard').classList.add('unlocked');if(organism.multicellular)$('multicellularCard').classList.add('unlocked');
   }
+  function resolveCollision(a,b,minimum,shareA=.5){
+    let dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy);
+    if(dist===0){dx=.001;dy=0;dist=.001;}
+    if(dist>=minimum)return;
+    const overlap=minimum-dist,nx=dx/dist,ny=dy/dist;
+    a.x-=nx*overlap*shareA;a.y-=ny*overlap*shareA;
+    b.x+=nx*overlap*(1-shareA);b.y+=ny*overlap*(1-shareA);
+  }
+  function resolveCellCollisions(){
+    // Cells occupy physical space: the player, ambient cells, and other ambient cells cannot overlap.
+    for(let i=0;i<world.npcs.length;i++){
+      const npc=world.npcs[i];
+      resolveCollision(organism,npc,organism.radius+npc.radius,0.28);
+      for(let j=i+1;j<world.npcs.length;j++)resolveCollision(npc,world.npcs[j],npc.radius+world.npcs[j].radius,0.5);
+    }
+    const limit=world.boundary;
+    organism.x=Math.max(-limit,Math.min(limit,organism.x));organism.y=Math.max(-limit,Math.min(limit,organism.y));
+    for(const npc of world.npcs){npc.x=Math.max(-limit,Math.min(limit,npc.x));npc.y=Math.max(-limit,Math.min(limit,npc.y));}
+  }
   function update(dt){
-    updateInput();organism.update(dt,input,world);window.MITOSIS_NPCS.update(world.npcs,dt,organism);world.daughters.forEach(d=>{d.age+=dt;d.x+=Math.sin(d.age*1.7)*dt*5;d.y+=Math.cos(d.age*1.3)*dt*4;});world.time+=dt;
+    updateInput();organism.update(dt,input,world);window.MITOSIS_NPCS.update(world.npcs,dt,organism);resolveCellCollisions();world.daughters.forEach(d=>{d.age+=dt;d.x+=Math.sin(d.age*1.7)*dt*5;d.y+=Math.cos(d.age*1.3)*dt*4;});world.time+=dt;
     for(let i=world.nutrients.length-1;i>=0;i--){const n=world.nutrients[i];if(Math.hypot(n.x-organism.x,n.y-organism.y)<organism.radius+n.r+5+(organism.parts.pseudopodia||0)*4){
       if(organism.species==='virus'){showToast('Viruses need a host to replicate. Find a host cell.');organism.energy=Math.min(150,organism.energy+1);}
       else{organism.collect(n.energy);if((organism.parts.filopodia||0)>0&&Math.random()<.12)organism.collect(1);}
@@ -52,7 +71,7 @@
     }}
     for(let i=world.npcs.length-1;i>=0;i--){
       const npc=world.npcs[i],distance=Math.hypot(npc.x-organism.x,npc.y-organism.y);
-      if(distance<npc.radius+organism.radius+(organism.parts.invadopodia||0)*5){
+      if(distance<npc.radius+organism.radius+(organism.parts.invadopodia||0)*5+(organism.parts.tailFibers||0)*8){
         if(organism.species==='virus'&&!npc.hosted){npc.hosted=true;organism.collect(8);showToast('Host reached. Viral replication resources acquired.');}
         else if((organism.parts.spikes||0)>0){
           npc.health=npc.health===undefined?3:npc.health;
