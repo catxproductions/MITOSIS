@@ -16,11 +16,17 @@
     }
     applyParts(parts={}) {
       this.parts={...parts};
-      this.speed=SPECIES[this.species].speed*(1+(this.parts.flagellum||0)*.12+(this.parts.cilia||0)*.045+(this.parts.pseudopodia||0)*.025);
-      this.radius=SPECIES[this.species].size+(this.parts.armor||0)*.5;
+      const p=this.parts;
+      this.speed=SPECIES[this.species].speed*(1+(p.flagellum||0)*.12+(p.cilia||0)*.045+(p.pseudopodia||0)*.025+(p.pili||0)*.02+(p.fimbriae||0)*.01+(p.contractileFiber||0)*.025+(p.flagellarMotor||0)*.07+(p.flagellarRotor||0)*.04+(p.flagellarHook||0)*.015+(p.eyespot||0)*.015+(p.magnetosome||0)*.02);
+      this.energyEfficiency=Math.min(.5,(p.mitochondrion||0)*.055+(p.peroxisome||0)*.015+(p.endospore||0)*.04);
+      this.contactResistance=Math.min(.7,(p.armor||0)*.08+(p.cellWall||0)*.06+(p.sLayer||0)*.05+(p.extracellularMatrix||0)*.025+(p.capsule||0)*.04+(p.sporeCoat||0)*.09);
+      this.senseRange=1+(p.filopodia||0)*.12+(p.eyespot||0)*.1+(p.membraneReceptor||0)*.08+(p.receptorProteins||0)*.08+(p.porin||0)*.02;
+      this.storageBonus=(p.vacuole||0)*3+(p.plasmid||0)*.5;
+      this.radius=SPECIES[this.species].size+(this.parts.armor||0)*.5+(this.species==='virus'?(this.parts.capsid||0)*.8:0);
     }
     collect(amount) {
-      this.energy=Math.min(150,this.energy+amount*2.2);this.growth=Math.min(100,this.growth+amount*SPECIES[this.species].growthRate);
+      const nutrientBonus=1+(this.parts.lysosome||0)*.08+(this.parts.vacuole||0)*.04+(this.parts.photosystem||0)*.12;
+      this.energy=Math.min(150+(this.storageBonus||0),this.energy+amount*2.2*nutrientBonus);this.growth=Math.min(100,this.growth+amount*SPECIES[this.species].growthRate);
       this.divisionProgress+=amount;if(this.species==='virus')this.hostProgress+=amount;
       if(this.divisionProgress>=8){const earned=Math.floor(this.divisionProgress/8);this.dna+=earned;this.divisionProgress%=8;}
       if(this.growth>100)this.growth=100;
@@ -34,22 +40,22 @@
       const armorReduction=Math.min(.45,(this.parts.armor||0)*.08);
       this.energy=Math.max(0,this.energy-dt*(this.mitochondria ? .22 : .42)*(1-armorReduction));
       if(this.species==='virus')this.energy=Math.max(0,this.energy-dt*.08);
+      if((this.parts.photosystem||0)>0)this.energy=Math.min(150+(this.storageBonus||0),this.energy+dt*(this.parts.photosystem||0)*.12);
+      if((this.parts.contractileVacuole||0)>0)this.energy=Math.min(150+(this.storageBonus||0),this.energy+dt*(this.parts.contractileVacuole||0)*.025);
       if(this.energy<=0)this.alive=false;
       const limit=world.boundary;this.x=Math.max(-limit,Math.min(limit,this.x));this.y=Math.max(-limit,Math.min(limit,this.y));
-      if(this.multicellular)this.cells.forEach((cell,i)=>{if(i===0)return;const a=cell.angle;cell.x+=(Math.cos(a)*(this.radius*1.45)-cell.x)*Math.min(1,dt*4);cell.y+=(Math.sin(a)*(this.radius*1.45)-cell.y)*Math.min(1,dt*4);});
+      
     }
     divide(){
       if(!this.alive||this.growth<100||this.energy<45)return null;
       this.growth=0;this.energy-=35;this.dna+=2;
       if(this.multicellular){
-        const angle=(this.cells.length-1)*2.399963229728653;
-        this.cells.push({x:0,y:0,angle});
-        return {type:'attached',count:this.cells.length};
+        return {type:'expansion',count:this.cells.length+1};
       }
       return {type:'daughter',x:this.x+this.radius*3,y:this.y,radius:Math.max(7,this.radius*.82),color:this.color,age:0};
     }
     unlockMitochondria(){if(this.mitochondria||this.dna<4)return false;this.dna-=4;this.mitochondria=true;return true;}
-    unlockMulticellular(){if(this.species!=='cell'||this.multicellular||this.dna<8)return false;this.dna-=8;this.multicellular=true;for(let i=0;i<3;i++)this.cells.push({x:0,y:0,angle:Math.PI*2*i/3});return true;}
+    unlockMulticellular(){if(this.species!=='cell'||this.multicellular||this.dna<8)return false;this.dna-=8;this.multicellular=true;return true;}
     get cellCount(){return this.cells.length;}
   }
   window.MITOSIS={Organism,SPECIES};

@@ -9,7 +9,7 @@
   <main class="editor-layout">
     <section class="editor-preview">
       <div><div class="eyebrow">LIVE BLUEPRINT</div><h1>Build your <span>cell.</span></h1><p class="section-copy" id="editorIntro">Drag structures from the library onto your cell. You can reposition them before applying your design.</p></div>
-      <div class="cell-blueprint" id="cellBlueprint"><div class="blueprint-core"><span></span></div></div>
+      <div class="cell-blueprint" id="cellBlueprint"><div class="blueprint-core"><span></span></div></div><button id="placeCellButton" class="secondary-button" type="button">Place expansion cell</button><p class="parts-help">For multicellular organisms, place every additional body cell yourself on the blueprint. Dragging parts still attaches organelles to the main cell.</p>
       <div class="editor-summary"><span id="partCount">0 STRUCTURES</span><span>DNA AVAILABLE: <strong id="dnaAvailable">0</strong></span></div>
       <div class="editor-actions"><button id="cancelEditor" class="secondary-button">Cancel</button><button id="applyBuild" class="primary-button">Apply design →</button></div>
       <p id="editorMessage" class="evolution-note" role="status"></p>
@@ -17,7 +17,7 @@
     <section class="parts-panel">
       <div class="eyebrow">STRUCTURE LIBRARY</div><h2>Choose your parts</h2><p class="parts-help">Drag a structure onto the blueprint to place it. Tap a structure card to add it automatically. Tap a placed structure to remove it.</p>
       <div id="evolutionChoice" class="evolution-choice"></div>
-      <div id="partsList" class="parts-list"></div>
+      <input id="partSearch" class="part-search" type="search" placeholder="Search structures, organelles, viral parts..." aria-label="Search structures"><div id="partsList" class="parts-list"></div>
     </section>
   </main>
   <script src="cell-editor.js"></script>

@@ -8,17 +8,38 @@
   }
   function drawParts(ctx,p){
     const placements=p.placements||[],parts=p.parts||{};
-    const styles={pseudopodia:['#66d9bd',5],filopodia:['#9de8db',2],invadopodia:['#d79aff',4],spikes:['#e6c56e',5],flagellum:['#9de8db',3],cilia:['#a8e8b5',2],armor:['#d2e5e0',4]};
+    const styles={pseudopodia:['#66d9bd',5],filopodia:['#9de8db',2],invadopodia:['#d79aff',4],spikes:['#e6c56e',5],flagellum:['#9de8db',3],cilia:['#a8e8b5',2],armor:['#d2e5e0',4],pili:['#83c8d8',3],capsid:['#d79aff',5],tailTube:['#d9dfe8',5],contractileSheath:['#9daebc',7],baseplate:['#e6c56e',5],tailFibers:['#8dd9c7',2],genome:['#e9a8db',3],receptorProteins:['#a8e8b5',3],membranePores:['#7bbbd1',3],ribosomes:['#e6c56e',3],nucleus:['#d79aff',5],chloroplast:['#85c98a',4],cellWall:['#c9d6a1',5],capsule:['#b6c9b7',5],fimbriae:['#b8d8a0',2],endospore:['#d5bd78',5],plasmid:['#e9a8db',3],nucleoid:['#d79aff',4],mitochondrion:['#d78b70',4],roughER:['#7bbbd1',3],smoothER:['#78aebd',3],golgi:['#d5a7db',4],lysosome:['#e6c56e',4],vacuole:['#7bbbd1',4],peroxisome:['#c4d47c',4],cytoskeleton:['#9de8db',3],microtubules:['#a8c8d8',3],centrioles:['#e6c56e',4],vesicles:['#e6c56e',3],contractileVacuole:['#7bbbd1',4],eyespot:['#f0c76a',4],chromatophore:['#dc8b91',4],magnetosome:['#9aa8bd',4],toxinGland:['#c1a0d8',4],adhesivePad:['#8dd9c7',5],contractileFiber:['#9de8db',4],sporeCoat:['#b6c9b7',6],viralEnvelope:['#d79aff',4],viralSpikes:['#d79aff',3],portalProtein:['#e6c56e',4],tailPins:['#e6c56e',3],neckCollar:['#e6c56e',4],tailWhiskers:['#8dd9c7',2],genomeSpool:['#e9a8db',4],matrix:['#bd8fda',4],membraneReceptor:['#a8e8b5',3],ionChannels:['#7bbbd1',4],aquaporins:['#7bbbd1',4],photosystem:['#85c98a',4],thylakoids:['#85c98a',4],basalBody:['#b8c8d8',4],flagellarHook:['#9de8db',4],flagellarMotor:['#7bbbd1',4],flagellarRotor:['#a8c8d8',4],flagellarStator:['#d2e5e0',4],capsomere:['#d79aff',4],tailSpike:['#e6c56e',4],fiberHub:['#8dd9c7',4],tailBase:['#e6c56e',4],genomePackager:['#e9a8db',4],viralPolymerase:['#d5a7db',4],integrase:['#bd8fda',4],reverseTranscriptase:['#d79aff',4],viroplasm:['#9b77bd',4],porin:['#7bbbd1',4],effluxPump:['#78aebd',4],sLayer:['#c9d6a1',4],membraneAnchor:['#a8e8b5',4],extracellularMatrix:['#b8d8a0',4],collagen:['#c9d6a1',4],gapJunction:['#7bbbd1',4],desmosome:['#e6c56e',4],cellPlate:['#85c98a',4],contractileRing:['#d79aff',4],pyrenoid:['#85c98a',4]};
     if(placements.length){
       ctx.save();ctx.translate(p.x,p.y);
       for(const item of placements){
         const style=styles[item.id];if(!style)continue;
         const [color,width]=style,tx=(Number(item.x)||0)*p.radius*2.5,ty=(Number(item.y)||0)*p.radius*2.5;
         const angle=Math.atan2(ty,tx),length=Math.hypot(tx,ty)||p.radius;
-        ctx.save();ctx.rotate(angle);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';
-        if(item.id==='spikes'||item.id==='invadopodia'){ctx.beginPath();ctx.moveTo(p.radius*.7,0);ctx.lineTo(Math.max(p.radius,length),0);ctx.stroke();}
-        else if(item.id==='cilia'){ctx.beginPath();ctx.moveTo(p.radius*.7,0);ctx.quadraticCurveTo(length*.65,-5,length,2);ctx.stroke();}
-        else{ctx.beginPath();ctx.moveTo(p.radius*.7,0);ctx.quadraticCurveTo(length*.7,-8,length,0);ctx.stroke();}
+        ctx.save();ctx.translate(tx,ty);ctx.rotate(angle);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineCap='round';
+        if(item.id==='capsid'||item.id==='nucleus'||item.id==='endospore'||item.id==='lysosome'||item.id==='peroxisome'||item.id==='vacuole'||item.id==='contractileVacuole'||item.id==='eyespot'||item.id==='chromatophore'||item.id==='magnetosome'||item.id==='toxinGland'||item.id==='vesicles'){
+          ctx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;const x=Math.cos(a)*(item.id==='capsid'?13:10),y=Math.sin(a)*(item.id==='capsid'?13:10);if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.fillStyle=item.id==='capsid'?'#8f68b8':color;ctx.fill();ctx.stroke();
+        }else if(item.id==='mitochondrion'){ctx.beginPath();ctx.ellipse(0,0,15,8,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(-10,0);ctx.quadraticCurveTo(-5,-7,0,0);ctx.quadraticCurveTo(6,7,11,0);ctx.strokeStyle='#fff0d0';ctx.stroke();
+        }else if(item.id==='genome'){
+          ctx.beginPath();for(let k=0;k<36;k++){const a=k*.45,rad=2+k*.22;const x=Math.cos(a)*rad,y=Math.sin(a)*rad;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();
+        }else if(item.id==='golgi'||item.id==='roughER'||item.id==='smoothER'||item.id==='thylakoids'){for(let k=0;k<4;k++){ctx.beginPath();ctx.ellipse(0,(k-1.5)*4,13,3,0,0,Math.PI*2);ctx.stroke();}
+        }else if(item.id==='baseplate'){
+          ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(12,0);ctx.lineTo(0,9);ctx.lineTo(-12,0);ctx.closePath();ctx.fill();ctx.stroke();
+        }else if(item.id==='tailFibers'||item.id==='receptorProteins'){
+          for(const branch of [-1,0,1]){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(12,branch*7);ctx.lineTo(24,branch*12);ctx.stroke();}
+        }else if(item.id==='contractileSheath'||item.id==='centrioles'){
+          for(let k=0;k<5;k++){ctx.beginPath();ctx.moveTo(k*5,-5);ctx.lineTo(k*5,5);ctx.stroke();}
+        }else if(item.id==='ribosomes'){
+          for(let k=0;k<4;k++){ctx.beginPath();ctx.arc((k%2)*7-3.5,Math.floor(k/2)*7-3.5,2.2,0,Math.PI*2);ctx.fill();}
+        }else if(item.id==='chloroplast'||item.id==='photosystem'){
+          ctx.beginPath();ctx.ellipse(0,0,12,6,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+          ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(7,0);ctx.stroke();
+        }else if(item.id==='spikes'||item.id==='invadopodia'||item.id==='tailTube'||item.id==='pili'||item.id==='membranePores'||item.id==='fimbriae'||item.id==='viralSpikes'||item.id==='tailPins'||item.id==='tailWhiskers'||item.id==='portalProtein'||item.id==='neckCollar'||item.id==='ionChannels'||item.id==='aquaporins'||item.id==='membraneReceptor'||item.id==='adhesivePad'||item.id==='cellWall'||item.id==='capsule'||item.id==='sporeCoat'||item.id==='viralEnvelope'||item.id==='matrix'||item.id==='cytoskeleton'||item.id==='microtubules'||item.id==='contractileFiber'){
+          ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.max(18,length-p.radius),0);ctx.stroke();
+        }else if(item.id==='cilia'||item.id==='vesicles'){
+          ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(10,-5,20,2);ctx.stroke();
+        }else{
+          ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(12,-8,24,0);ctx.stroke();
+        }
         ctx.restore();
       }
       ctx.restore();return;
@@ -39,10 +60,10 @@
     for(let x=Math.floor((cx-w/2)/grid)*grid;x<cx+w/2+grid;x+=grid){ctx.beginPath();ctx.moveTo(x,cy-h/2-100);ctx.lineTo(x,cy+h/2+100);ctx.stroke();}
     for(let y=Math.floor((cy-h/2)/grid)*grid;y<cy+h/2+grid;y+=grid){ctx.beginPath();ctx.moveTo(cx-w/2-100,y);ctx.lineTo(cx+w/2+100,y);ctx.stroke();}
     for(const n of world.nutrients){ctx.save();ctx.shadowColor='#a8e8b5';ctx.shadowBlur=12;ctx.fillStyle='#a8e8b5';ctx.globalAlpha=.75+.25*Math.sin(world.time*2+n.phase);ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();ctx.restore();}
-    for(const npc of world.npcs)cell(ctx,npc.x,npc.y,npc.radius,npc.hosted?'#8a718f':npc.color,false);
+    for(const npc of world.npcs){cell(ctx,npc.x,npc.y,npc.radius,npc.hosted?'#8a718f':npc.color,false);if(npc.multicellular)(npc.cells||[]).slice(1).forEach(c=>cell(ctx,npc.x+c.x,npc.y+c.y,npc.radius*.72,npc.color,false));}
     for(const daughter of (world.daughters||[]))cell(ctx,daughter.x,daughter.y,daughter.radius,daughter.color,true);
-    if(player.multicellular)player.cells.forEach((c,i)=>{if(i>0)cell(ctx,player.x+c.x,player.y+c.y,player.radius*.72,player.color);});
-    drawParts(ctx,player);cell(ctx,player.x,player.y,player.radius,player.color);ctx.restore();
+    if(player.multicellular)player.cells.forEach((c,i)=>{if(i>0)cell(ctx,player.x+c.x*player.radius*2.5,player.y+c.y*player.radius*2.5,player.radius*.72,player.color);});
+    cell(ctx,player.x,player.y,player.radius,player.color);drawParts(ctx,player);ctx.restore();
     ctx.fillStyle='rgba(190,225,218,.55)';ctx.font='11px sans-serif';ctx.fillText('MICROSCOPIC ENVIRONMENT',18,24);
   }
   window.MITOSIS_RENDER={draw};
