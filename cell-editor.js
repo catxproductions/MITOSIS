@@ -112,7 +112,7 @@
   }
   const counts=()=>placements.reduce((o,p)=>(o[p.id]=(o[p.id]||0)+1,o),{});
   const blueprint=$('cellBlueprint'),list=$('partsList');
-  let dragPart=null,ghost=null,suppressCardClick=false,selectedPlacement=-1;
+  let dragPart=null,ghost=null,suppressCardClick=false,selectedPlacement=-1,movingPlacement=-1;
   let placementView='external',activeContainer='cell';
   const INTERNAL_CONTAINERS=new Set(['nucleus','mitochondrion','chloroplast','vacuole','lysosome','peroxisome','capsid','endospore','contractileVacuole','viroplasm']);
   function internalTargets(){return [{value:'cell',label:'Cell interior'},...placements.filter(p=>INTERNAL_CONTAINERS.has(p.id)).map(p=>({value:'inside:'+p.uid,label:'Inside '+p.id+' · '+p.uid}))];}
@@ -179,8 +179,22 @@
     event.preventDefault();dragPart=id;
     ghost=document.createElement('div');ghost.className='drag-ghost';ghost.textContent=p.name;document.body.appendChild(ghost);moveGhost(event);
   }
-  function moveGhost(event){if(ghost){ghost.style.left=event.clientX+'px';ghost.style.top=event.clientY+'px';}}
+  function blueprintPosition(event){const rect=blueprint.getBoundingClientRect();return {x:Math.max(-.95,Math.min(.95,(event.clientX-(rect.left+rect.width/2))/(rect.width*.38))),y:Math.max(-.95,Math.min(.95,(event.clientY-(rect.top+rect.height/2))/(rect.height*.38))),inside:event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom};}
+  function moveGhost(event){
+    if(ghost){ghost.style.left=event.clientX+'px';ghost.style.top=event.clientY+'px';}
+    if(movingPlacement>=0&&placements[movingPlacement]){
+      const pos=blueprintPosition(event);if(pos.inside){placements[movingPlacement].x=pos.x;placements[movingPlacement].y=pos.y;render();}
+    }
+  }
+  blueprint.addEventListener('pointerdown',event=>{
+    const node=event.target.closest('.blueprint-part');if(!node)return;
+    const index=Array.from(blueprint.querySelectorAll('.blueprint-part')).indexOf(node);if(index<0)return;
+    event.preventDefault();event.stopPropagation();movingPlacement=index;selectedPlacement=index;
+    node.setPointerCapture?.(event.pointerId);
+    $('editorMessage').textContent='Moving '+placements[index].id+'. Drag it to its new position.';
+  });
   function endDrag(event){
+    if(movingPlacement>=0){const pos=blueprintPosition(event);if(pos.inside&&placements[movingPlacement]){placements[movingPlacement].x=pos.x;placements[movingPlacement].y=pos.y;selectedPlacement=movingPlacement;$('editorMessage').textContent='Structure repositioned.';}movingPlacement=-1;render();return;}
     if(placingCell)return;
     if(!dragPart)return;
     const rect=blueprint.getBoundingClientRect();
