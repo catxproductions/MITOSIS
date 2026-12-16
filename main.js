@@ -6,7 +6,7 @@
     if(saved&&saved.species===organism.species){
       ['x','y','energy','growth','dna','mitochondria','multicellular','alive'].forEach(k=>{if(saved[k]!==undefined)organism[k]=saved[k];});
       organism.parts=saved.parts||{};organism.placements=saved.placements||[];organism.applyParts(organism.parts);
-      if(saved.multicellular){organism.multicellular=true;organism.cells=saved.cells||[{x:0,y:0,angle:0},{x:0,y:0,angle:0},{x:0,y:2.094},{x:0,y:4.189}];}
+      if(saved.multicellular){organism.multicellular=true;organism.cells=saved.cells||[{x:0,y:0,angle:0}];}
       sessionStorage.removeItem('mitosis-save');
     }
   }catch(e){console.warn('Could not restore cell design',e);}
@@ -23,7 +23,7 @@
   world.npcs=window.MITOSIS_NPCS.createPopulation(18,randomPoint);
   $('organismName').textContent=organism.name;$('organismDescription').textContent=organism.description;
   $('cellEditorButton').addEventListener('click',()=>openEditor(''));
-  $('mitosisButton').addEventListener('click',()=>{const result=organism.divide();if(!result){showToast(organism.growth<100?'Reach 100% growth before mitosis.':'You need at least 45 energy to divide.');return;}if(result.type==='daughter'){world.daughters.push(result);showToast('Mitosis complete: a daughter cell has separated.');}else showToast('Mitosis complete: a new cell has joined your organism.');updateUI();});
+  $('mitosisButton').addEventListener('click',()=>{const result=organism.divide();if(!result){showToast(organism.growth<100?'Reach 100% growth before mitosis.':'You need at least 45 energy to divide.');return;}if(result.type==='daughter'){world.daughters.push(result);showToast('Mitosis complete: a daughter cell has separated.');updateUI();}else{saveState();const saved=JSON.parse(sessionStorage.getItem('mitosis-save')||'{}');saved.pendingCell=true;sessionStorage.setItem('mitosis-save',JSON.stringify(saved));location.href='cell-editor.html?evolution=place-cell';}});
   $('mitochondriaButton').addEventListener('click',()=>{if(!organism.mitochondria&&organism.dna>=4)openEditor('mitochondria');else showToast('Collect 4 DNA points before evolving.');});
   $('multicellularButton').addEventListener('click',()=>{if(organism.species!=='cell'){showToast('Only regular cells can evolve multicellularity.');return;}if(!organism.multicellular&&organism.dna>=8)openEditor('multicellular');else showToast('Collect 8 DNA points before evolving.');});
   $('pauseButton').addEventListener('click',()=>{paused=!paused;$('pauseButton').textContent=paused?'Resume':'Pause';});
@@ -61,11 +61,11 @@
       }
       if(organism.multicellular){
         for(let i=1;i<organism.cells.length;i++){
-          const c=organism.cells[i],body={x:organism.x+c.x,y:organism.y+c.y};
+          const c=organism.cells[i],body={x:organism.x+c.x*organism.radius*2.5,y:organism.y+c.y*organism.radius*2.5};
           for(const npc of world.npcs){
             const other={x:npc.x,y:npc.y};
             resolveCollision(body,other,organism.radius*.72+npc.radius,.5);
-            npc.x=other.x;npc.y=other.y;c.x=body.x-organism.x;c.y=body.y-organism.y;
+            npc.x=other.x;npc.y=other.y;c.x=(body.x-organism.x)/(organism.radius*2.5);c.y=(body.y-organism.y)/(organism.radius*2.5);
           }
         }
       }
