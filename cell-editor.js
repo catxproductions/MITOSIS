@@ -107,7 +107,7 @@
     let index=0;
     for(const p of PARTS)for(let i=0;i<Number((save.parts||{})[p.id]||0);i++){
       const angle=index++*Math.PI*2/Math.max(1,Object.values(save.parts||{}).reduce((a,b)=>a+Number(b||0),0));
-      placements.push({id:p.id,x:Math.cos(angle)*.58,y:Math.sin(angle)*.58});
+      placements.push({uid:'part-'+index,id:p.id,x:Math.cos(angle)*.58,y:Math.sin(angle)*.58,compartment:'external'});
     }
   }
   const counts=()=>placements.reduce((o,p)=>(o[p.id]=(o[p.id]||0)+1,o),{});
