@@ -15,7 +15,7 @@
         const style=styles[item.id];if(!style)continue;
         const [color,width]=style,tx=(Number(item.x)||0)*p.radius*2.5,ty=(Number(item.y)||0)*p.radius*2.5;
         const angle=Math.atan2(ty,tx),length=Math.hypot(tx,ty)||p.radius;
-        ctx.save();ctx.translate(tx,ty);ctx.rotate(angle);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineCap='round';
+        ctx.save();ctx.translate(tx,ty);ctx.rotate(angle+(Number(item.rotation)||0)*Math.PI/180);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineCap='round';
         if(item.id==='capsid'||item.id==='nucleus'||item.id==='endospore'||item.id==='lysosome'||item.id==='peroxisome'||item.id==='vacuole'||item.id==='contractileVacuole'||item.id==='eyespot'||item.id==='chromatophore'||item.id==='magnetosome'||item.id==='toxinGland'||item.id==='vesicles'){
           ctx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;const x=Math.cos(a)*(item.id==='capsid'?13:10),y=Math.sin(a)*(item.id==='capsid'?13:10);if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.fillStyle=item.id==='capsid'?'#8f68b8':color;ctx.fill();ctx.stroke();
         }else if(item.id==='mitochondrion'){ctx.beginPath();ctx.ellipse(0,0,15,8,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(-10,0);ctx.quadraticCurveTo(-5,-7,0,0);ctx.quadraticCurveTo(6,7,11,0);ctx.strokeStyle='#fff0d0';ctx.stroke();
@@ -60,7 +60,7 @@
     for(let x=Math.floor((cx-w/2)/grid)*grid;x<cx+w/2+grid;x+=grid){ctx.beginPath();ctx.moveTo(x,cy-h/2-100);ctx.lineTo(x,cy+h/2+100);ctx.stroke();}
     for(let y=Math.floor((cy-h/2)/grid)*grid;y<cy+h/2+grid;y+=grid){ctx.beginPath();ctx.moveTo(cx-w/2-100,y);ctx.lineTo(cx+w/2+100,y);ctx.stroke();}
     for(const n of world.nutrients){ctx.save();ctx.shadowColor='#a8e8b5';ctx.shadowBlur=12;ctx.fillStyle='#a8e8b5';ctx.globalAlpha=.75+.25*Math.sin(world.time*2+n.phase);ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();ctx.restore();}
-    for(const npc of world.npcs){cell(ctx,npc.x,npc.y,npc.radius,npc.hosted?'#8a718f':npc.color,false);if(npc.multicellular)(npc.cells||[]).slice(1).forEach(c=>cell(ctx,npc.x+c.x,npc.y+c.y,npc.radius*.72,npc.color,false));}
+    for(const npc of world.npcs){cell(ctx,npc.x,npc.y,npc.radius,npc.hosted?'#8a718f':npc.color,false);if(npc.multicellular)(npc.cells||[]).slice(1).forEach(c=>cell(ctx,npc.x+c.x,npc.y+c.y,npc.radius*.72,npc.color,false));drawParts(ctx,npc);}
     for(const daughter of (world.daughters||[]))cell(ctx,daughter.x,daughter.y,daughter.radius,daughter.color,true);
     if(player.multicellular)player.cells.forEach((c,i)=>{if(i>0)cell(ctx,player.x+c.x*player.radius*2.5,player.y+c.y*player.radius*2.5,player.radius*.72,player.color);});
     cell(ctx,player.x,player.y,player.radius,player.color);drawParts(ctx,player);ctx.restore();
