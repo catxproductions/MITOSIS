@@ -31,3 +31,17 @@
 .part-card{cursor:grab;touch-action:none;user-select:none}.part-card:active{cursor:grabbing}.drag-grip{font-size:22px;color:var(--teal);padding:0 7px}
 .drag-ghost{position:fixed;z-index:1000;transform:translate(-50%,-50%);pointer-events:none;background:#16474a;border:1px solid var(--teal);border-radius:5px;padding:9px 13px;color:#e5f0ed;font-size:11px;box-shadow:0 8px 24px #0008}
 .organism-footer{gap:6px;flex-wrap:wrap}.organism-footer .pause-button{font-size:9px;padding:7px 8px}
+
+/* Advanced organelle and bacteriophage assembly parts */
+.blueprint-part.part-capsid{width:30px;height:30px;border-radius:8px;background:#9b77bd;border:2px solid #e9d5ff}
+.blueprint-part.part-tailTube{width:12px;height:82px;border-radius:5px;background:#d9dfe8}
+.blueprint-part.part-contractileSheath{width:24px;height:60px;border-radius:6px;background:repeating-linear-gradient(0deg,#9daebc 0 5px,#d9dfe8 5px 8px)}
+.blueprint-part.part-baseplate{width:24px;height:18px;border-radius:3px;background:#e6c56e}
+.blueprint-part.part-tailFibers{width:58px;height:8px;background:#8dd9c7;border-radius:50%}
+.blueprint-part.part-genome{width:22px;height:22px;border-radius:50%;background:repeating-radial-gradient(circle,#e9a8db 0 2px,#633d70 3px 4px)}
+.blueprint-part.part-pili{width:58px;height:4px;background:#83c8d8}
+.blueprint-part.part-receptorProteins{width:28px;height:12px;background:#a8e8b5}
+.blueprint-part.part-membranePores{width:12px;height:12px;background:#7bbbd1;border-radius:50%}
+.blueprint-part.part-ribosomes{width:15px;height:15px;background:#e6c56e;border-radius:50%}
+.blueprint-part.part-nucleus{width:26px;height:26px;background:#9b77bd;border-radius:50%}
+.blueprint-part.part-chloroplast{width:26px;height:13px;background:#85c98a;border-radius:50%}
