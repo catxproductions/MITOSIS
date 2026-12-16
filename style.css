@@ -17,3 +17,17 @@
 .parts-panel h2{font-size:27px;margin:9px 0}.parts-help{font-size:12px;color:var(--muted);line-height:1.7}.evolution-choice{display:flex;flex-direction:column;gap:5px;padding:13px;margin:18px 0;background:#14363b;border:1px solid #31645d;font:10px 'DM Mono',monospace;color:var(--teal)}.evolution-choice span{color:var(--muted)}
 .parts-list{display:flex;flex-direction:column;gap:9px}.part-card{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;background:#0a2228;border:1px solid var(--line);border-radius:4px}.part-info{min-width:0}.part-kind{display:block;font:9px 'DM Mono',monospace;letter-spacing:.1em;color:var(--teal);margin-bottom:5px}.part-info strong{font-size:13px}.part-info p{font-size:10px;line-height:1.5;color:var(--muted);margin:4px 0}.part-info small{font:9px 'DM Mono',monospace;color:#d8c58e}.part-controls{display:flex;align-items:center;gap:8px}.part-controls button{width:27px;height:27px;background:#1a4849;border:1px solid #38796f;border-radius:3px;color:var(--teal);cursor:pointer}.part-controls button:disabled{opacity:.3;cursor:default}.part-controls b{font:11px 'DM Mono',monospace;min-width:12px;text-align:center}
 @media(max-width:850px){.editor-layout{grid-template-columns:1fr;padding:16px}.parts-panel{order:2}.cell-blueprint{height:300px}}
+
+/* Drag-and-drop editor placement */
+.cell-blueprint{touch-action:none}
+.blueprint-part{position:absolute;z-index:3;left:50%;top:50%;width:52px;height:9px;padding:0;border:2px solid #d4fff4;border-radius:20px;cursor:grab;transform:translate(-50%,-50%);box-shadow:0 0 12px currentColor;touch-action:none}
+.blueprint-part:active{cursor:grabbing}
+.blueprint-part.part-spikes{width:34px;height:13px;background:#e6c56e;border-color:#fff0b8;clip-path:polygon(0 50%,20% 0,38% 50%,58% 0,78% 50%,100% 0,100% 100%,0 100%)}
+.blueprint-part.part-invadopodia{background:#d79aff;border-color:#f2d5ff;width:48px}
+.blueprint-part.part-filopodia{height:4px;width:64px;background:#9de8db}
+.blueprint-part.part-flagellum{height:5px;width:85px;background:#9de8db}
+.blueprint-part.part-cilia{height:6px;width:30px;background:#a8e8b5}
+.blueprint-part.part-armor{height:14px;width:24px;background:#d2e5e0;border-color:#fff}
+.part-card{cursor:grab;touch-action:none;user-select:none}.part-card:active{cursor:grabbing}.drag-grip{font-size:22px;color:var(--teal);padding:0 7px}
+.drag-ghost{position:fixed;z-index:1000;transform:translate(-50%,-50%);pointer-events:none;background:#16474a;border:1px solid var(--teal);border-radius:5px;padding:9px 13px;color:#e5f0ed;font-size:11px;box-shadow:0 8px 24px #0008}
+.organism-footer{gap:6px;flex-wrap:wrap}.organism-footer .pause-button{font-size:9px;padding:7px 8px}
