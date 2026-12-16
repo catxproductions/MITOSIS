@@ -97,8 +97,12 @@
   $('editorIntro').textContent=(evolution==='mitochondria'?'Design your mitochondria-era cell':evolution==='multicellular'?'Prepare your organism for multicellularity':'Shape your organism')+'. Drag parts onto the cell blueprint to decide exactly where they attach.';
   let remaining=Number(save.dna||0);
   let placements=Array.isArray(save.placements)?save.placements:[];
+  placements=placements.map((p,i)=>({...p,uid:p.uid||('part-'+i),compartment:p.compartment==='internal'?'cell':(p.compartment||'external')}));
   let bodyCells=Array.isArray(save.cells)&&save.cells.length?save.cells.map(c=>({x:Number(c.x)||0,y:Number(c.y)||0})): [{x:0,y:0}];
   let placingCell=false;
+  function validCellPosition(x,y){for(let i=0;i<bodyCells.length;i++){const c=bodyCells[i],minimum=i===0?.69:.58;if(Math.hypot(x-c.x,y-c.y)<minimum)return false;}return true;}
+  function separateSavedCells(){for(let pass=0;pass<8;pass++)for(let i=1;i<bodyCells.length;i++){const c=bodyCells[i],d=Math.hypot(c.x,c.y)||.001;if(d<.69){c.x=c.x/d*.69;c.y=c.y/d*.69;}for(let j=1;j<i;j++){const other=bodyCells[j],dx=c.x-other.x,dy=c.y-other.y,dist=Math.hypot(dx,dy)||.001;if(dist<.58){const push=(.58-dist)/2,nx=dx/dist,ny=dy/dist;c.x+=nx*push;c.y+=ny*push;other.x-=nx*push;other.y-=ny*push;}}}}
+  separateSavedCells();
   if(!placements.length){
     let index=0;
     for(const p of PARTS)for(let i=0;i<Number((save.parts||{})[p.id]||0);i++){
@@ -109,32 +113,55 @@
   const counts=()=>placements.reduce((o,p)=>(o[p.id]=(o[p.id]||0)+1,o),{});
   const blueprint=$('cellBlueprint'),list=$('partsList');
   let dragPart=null,ghost=null,suppressCardClick=false,selectedPlacement=-1;
-  let placementView='external';
+  let placementView='external',activeContainer='cell';
+  const INTERNAL_CONTAINERS=new Set(['nucleus','mitochondrion','chloroplast','vacuole','lysosome','peroxisome','capsid','endospore','contractileVacuole','viroplasm']);
+  function internalTargets(){return [{value:'cell',label:'Cell interior'},...placements.filter(p=>INTERNAL_CONTAINERS.has(p.id)).map(p=>({value:'inside:'+p.uid,label:'Inside '+p.id+' · '+p.uid}))];}
+  function refreshInternalTargets(){const select=$('internalContainerSelect');if(!select)return;const targets=internalTargets();if(!targets.some(t=>t.value===activeContainer))activeContainer='cell';select.innerHTML=targets.map(t=>'<option value="'+t.value+'">'+t.label+'</option>').join('');select.value=activeContainer;select.hidden=placementView!=='internal';}
   const preview=$('gamePreview'),previewCtx=preview.getContext('2d');
   function drawPreview(){
     const rect=blueprint.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
     if(!rect.width||!rect.height)return;
     preview.width=Math.round(rect.width*dpr);preview.height=Math.round(rect.height*dpr);preview.style.width=rect.width+'px';preview.style.height=rect.height+'px';
     previewCtx.setTransform(dpr,0,0,dpr,0,0);
-    const shown=placementView==='internal'?placements.filter(p=>p.compartment==='internal'):placements.filter(p=>p.compartment!=='internal');
-    const player={x:0,y:0,radius:save.radius||15,color:save.color||({cell:'#66d9bd',bacteria:'#e6c56e',virus:'#d79aff',amoeba:'#ff9e83'}[save.species]||'#66d9bd'),parts:save.parts||{},placements:shown,multicellular:false,cells:[]};
-    const world={nutrients:[],npcs:[],daughters:[],time:0};
-    if(placementView==='internal'){previewCtx.fillStyle='#071a20';previewCtx.fillRect(0,0,rect.width,rect.height);previewCtx.save();previewCtx.translate(rect.width/2,rect.height/2);const r=Math.min(rect.width,rect.height)*.31;const g=previewCtx.createRadialGradient(-r*.3,-r*.35,2,0,0,r);g.addColorStop(0,'#d4fff4');g.addColorStop(.18,'#4eaa9c');g.addColorStop(1,'rgba(28,89,91,.38)');previewCtx.fillStyle=g;previewCtx.strokeStyle='#9de8db';previewCtx.lineWidth=3;previewCtx.beginPath();previewCtx.arc(0,0,r,0,Math.PI*2);previewCtx.fill();previewCtx.stroke();previewCtx.restore();
-      for(const p of shown){const x=rect.width/2+p.x*r*1.9,y=rect.height/2+p.y*r*1.9;previewCtx.save();previewCtx.translate(x,y);previewCtx.rotate((Number(p.rotation)||0)*Math.PI/180);previewCtx.fillStyle=({nucleus:'#d79aff',mitochondrion:'#d78b70',chloroplast:'#85c98a',ribosomes:'#e6c56e',golgi:'#d5a7db',lysosome:'#e6c56e',vacuole:'#7bbbd1'}[p.id]||'#9de8db');previewCtx.strokeStyle='#eafff8';previewCtx.lineWidth=1.5;previewCtx.beginPath();previewCtx.ellipse(0,0, p.id==='mitochondrion'?16:10,p.id==='mitochondrion'?8:7,0,0,Math.PI*2);previewCtx.fill();previewCtx.stroke();previewCtx.restore();}
-    }else{window.MITOSIS_RENDER.draw(previewCtx,preview,world,player);}
+    if(placementView==='external'){
+      const player={x:0,y:0,radius:save.radius||15,color:save.color||({cell:'#66d9bd',bacteria:'#e6c56e',virus:'#d79aff',amoeba:'#ff9e83'}[save.species]||'#66d9bd'),parts:save.parts||{},placements:placements.filter(p=>(p.compartment||'external')==='external'),multicellular:false,cells:[]};
+      window.MITOSIS_RENDER.draw(previewCtx,preview,{nutrients:[],npcs:[],daughters:[],time:0},player);
+      return;
+    }
+    previewCtx.clearRect(0,0,rect.width,rect.height);previewCtx.fillStyle='#071a20';previewCtx.fillRect(0,0,rect.width,rect.height);
+    const parentUid=activeContainer.startsWith('inside:')?activeContainer.slice(7):null;
+    const parent=parentUid?placements.find(p=>p.uid===parentUid):null;
+    const cx=rect.width/2,cy=rect.height/2,r=Math.min(rect.width,rect.height)*.31;
+    previewCtx.save();previewCtx.translate(cx,cy);
+    if(parent){
+      previewCtx.rotate((Number(parent.rotation)||0)*Math.PI/180);
+      previewCtx.fillStyle=({nucleus:'#76539a',mitochondrion:'#985b49',chloroplast:'#4f8c5d',vacuole:'#477f98',lysosome:'#a1843e',peroxisome:'#84934a',capsid:'#79549a',endospore:'#a18b4d',contractileVacuole:'#477f98',viroplasm:'#76539a'}[parent.id]||'#4eaa9c');
+      previewCtx.strokeStyle='#d8fff2';previewCtx.lineWidth=3;previewCtx.beginPath();previewCtx.ellipse(0,0,r*.78,r*.55,0,0,Math.PI*2);previewCtx.fill();previewCtx.stroke();
+    }else{
+      const g=previewCtx.createRadialGradient(-r*.3,-r*.35,2,0,0,r);g.addColorStop(0,'#d4fff4');g.addColorStop(.18,'#4eaa9c');g.addColorStop(1,'rgba(28,89,91,.38)');previewCtx.fillStyle=g;previewCtx.strokeStyle='#9de8db';previewCtx.lineWidth=3;previewCtx.beginPath();previewCtx.arc(0,0,r,0,Math.PI*2);previewCtx.fill();previewCtx.stroke();
+    }
+    previewCtx.restore();
+    const shown=placements.filter(p=>p.compartment===(parent?'inside:'+parent.uid:'cell'));
+    for(const p of shown){
+      const x=cx+p.x*r*1.45,y=cy+p.y*r*1.45;
+      previewCtx.save();previewCtx.translate(x,y);previewCtx.rotate((Number(p.rotation)||0)*Math.PI/180);
+      previewCtx.fillStyle=({nucleus:'#d79aff',mitochondrion:'#d78b70',chloroplast:'#85c98a',ribosomes:'#e6c56e',golgi:'#d5a7db',lysosome:'#e6c56e',vacuole:'#7bbbd1',peroxisome:'#c4d47c'}[p.id]||'#9de8db');
+      previewCtx.strokeStyle='#eafff8';previewCtx.lineWidth=1.5;previewCtx.beginPath();previewCtx.ellipse(0,0,p.id==='mitochondrion'?16:10,p.id==='mitochondrion'?8:7,0,0,Math.PI*2);previewCtx.fill();previewCtx.stroke();previewCtx.restore();
+    }
   }
-  function setPlacementView(view){placementView=view;blueprint.classList.toggle('internal-mode',view==='internal');$('externalView').classList.toggle('active',view==='external');$('internalView').classList.toggle('active',view==='internal');$('viewHelp').textContent=view==='internal'?'Internal view: place organelles within the cell cross-section. Switch back to in-game view for surface structures.':'In-game view: the preview uses the same cell renderer as gameplay. Drag surface structures onto the membrane.';render();}
+  function setPlacementView(view){placementView=view;blueprint.classList.toggle('internal-mode',view==='internal');$('externalView').classList.toggle('active',view==='external');$('internalView').classList.toggle('active',view==='internal');$('viewHelp').textContent=view==='internal'?'Internal view: choose a compartment, then place structures inside it. Select an organelle with internal space from the compartment menu.':'In-game view: only surface structures are shown; internal structures remain contained inside their cell or organelle.';refreshInternalTargets();render();}
   function addPart(id,x=0,y=0){
     const p=PARTS.find(item=>item.id===id);if(!p||remaining<p.cost)return false;
-    remaining-=p.cost;placements.push({id,x,y,rotation:0,compartment:placementView});selectedPlacement=placements.length-1;render();return true;
+    remaining-=p.cost;placements.push({uid:'part-'+Date.now()+'-'+placements.length,id,x,y,rotation:0,compartment:placementView==='external'?'external':(activeContainer==='cell'?'cell':activeContainer)});selectedPlacement=placements.length-1;refreshInternalTargets();render();return true;
   }
   function removePart(index){
     const placed=placements[index],part=PARTS.find(p=>p.id===placed.id);if(!part)return;
-    remaining+=part.cost;placements.splice(index,1);if(selectedPlacement>=placements.length)selectedPlacement=placements.length-1;render();
+    const removed=placements[index];remaining+=part.cost;placements.splice(index,1);placements=placements.map(p=>p.compartment==='inside:'+removed.uid?{...p,compartment:'cell'}:p);if(selectedPlacement>=placements.length)selectedPlacement=placements.length-1;refreshInternalTargets();render();
   }
   function rotateSelected(degrees){if(selectedPlacement<0||!placements[selectedPlacement]){$('editorMessage').textContent='Select a placed structure first.';return;}const item=placements[selectedPlacement];item.rotation=((Number(item.rotation)||0)+degrees+360)%360;render();$('editorMessage').textContent='Structure rotated to '+item.rotation+'°.';}
   function render(){
     const byId=counts(),total=placements.length;
+    refreshInternalTargets();
     $('dnaAvailable').textContent=remaining;$('partCount').textContent=total+' STRUCTURES';
     const query=($('partSearch')?.value||'').toLowerCase();
     const visibleParts=PARTS.filter(p=>(p.name+' '+p.kind+' '+p.desc).toLowerCase().includes(query));
@@ -171,9 +198,10 @@
   window.addEventListener('pointermove',moveGhost);window.addEventListener('pointerup',endDrag);
   $('placeCellButton').hidden=!(save.multicellular||evolution==='multicellular'||save.pendingCell);
   $('placeCellButton').addEventListener('click',()=>{placingCell=!placingCell;$('placeCellButton').textContent=placingCell?'Tap blueprint to place cell…':'Place expansion cell';$('editorMessage').textContent=placingCell?'Choose the position of the new body cell.':'Cell placement cancelled.';});
-  blueprint.addEventListener('click',event=>{if(!placingCell||event.target.closest('.blueprint-part,.blueprint-body-cell'))return;if(save.pendingCell&&bodyCells.length>=(Number(save.cells?.length||1)+1))return;const rect=blueprint.getBoundingClientRect();const x=Math.max(-.95,Math.min(.95,(event.clientX-(rect.left+rect.width/2))/(rect.width*.38)));const y=Math.max(-.95,Math.min(.95,(event.clientY-(rect.top+rect.height/2))/(rect.height*.38)));bodyCells.push({x,y});placingCell=false;$('placeCellButton').textContent='Place expansion cell';$('editorMessage').textContent='Expansion cell placed. You control its exact position.';render();});
+  blueprint.addEventListener('click',event=>{if(!placingCell||event.target.closest('.blueprint-part,.blueprint-body-cell'))return;if(save.pendingCell&&bodyCells.length>=(Number(save.cells?.length||1)+1))return;const rect=blueprint.getBoundingClientRect();const x=Math.max(-.95,Math.min(.95,(event.clientX-(rect.left+rect.width/2))/(rect.width*.38)));const y=Math.max(-.95,Math.min(.95,(event.clientY-(rect.top+rect.height/2))/(rect.height*.38)));if(!validCellPosition(x,y)){ $('editorMessage').textContent='That position overlaps another cell. Place it farther away.';return;}bodyCells.push({x,y});placingCell=false;$('placeCellButton').textContent='Place expansion cell';$('editorMessage').textContent='Expansion cell placed. You control its exact position.';render();});
   $('externalView').addEventListener('click',()=>setPlacementView('external'));
   $('internalView').addEventListener('click',()=>setPlacementView('internal'));
+  $('internalContainerSelect')?.addEventListener('change',event=>{activeContainer=event.target.value;render();});
   window.addEventListener('resize',drawPreview);
   $('rotateLeft').addEventListener('click',()=>rotateSelected(-15));
   $('rotateRight').addEventListener('click',()=>rotateSelected(15));
