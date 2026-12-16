@@ -14,7 +14,8 @@
   try { save=JSON.parse(sessionStorage.getItem('mitosis-save')||'null'); } catch { save=null; }
   if(!save || !save.species) { location.href='game-screen.html'; return; }
   save.parts=save.parts||{};
-  const gameUrl='game-screen.html?species='+encodeURIComponent(save.species);\n  document.getElementById('returnGame').href=gameUrl;
+  const gameUrl='game-screen.html?species='+encodeURIComponent(save.species);
+  document.getElementById('returnGame').href=gameUrl;
   const params=new URLSearchParams(location.search), evolution=params.get('evolution');
   const evolutionCosts={mitochondria:4,multicellular:8};
   if(evolution==='multicellular' && save.species!=='cell') { location.href=gameUrl; return; }
@@ -40,7 +41,7 @@
     if(add){const p=PARTS.find(x=>x.id===add.dataset.add);if(p&&remaining>=p.cost){remaining-=p.cost;selected[p.id]=(selected[p.id]||0)+1;render();}}
     if(remove){const p=PARTS.find(x=>x.id===remove.dataset.remove);if(p&&selected[p.id]>0){selected[p.id]--;remaining+=p.cost;if(!selected[p.id])delete selected[p.id];render();}}
   });
-  $('cancelEditor').addEventListener('click',()=>location.href='game-screen.html');
+  $('cancelEditor').addEventListener('click',()=>location.href=gameUrl);
   $('applyBuild').addEventListener('click',()=>{
     if(evoCost && remaining<evoCost){$('editorMessage').textContent='You need '+evoCost+' DNA reserved for this evolution. Remove some parts or cancel.';return;}
     if(evolution==='mitochondria'){save.mitochondria=true;remaining-=evoCost;}
