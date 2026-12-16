@@ -92,10 +92,13 @@
   $('returnGame').href=gameUrl;
   const params=new URLSearchParams(location.search),evolution=params.get('evolution');
   const costs={mitochondria:4,multicellular:8},evoCost=costs[evolution]||0;
-  if(evolution==='multicellular'&&save.species!=='cell'){location.href=gameUrl;return;}\n  if(evolution==='place-cell'&&!save.multicellular){location.href=gameUrl;return;}
+  if(evolution==='multicellular'&&save.species!=='cell'){location.href=gameUrl;return;}
+  if(evolution==='place-cell'&&!save.multicellular){location.href=gameUrl;return;}
   $('editorIntro').textContent=(evolution==='mitochondria'?'Design your mitochondria-era cell':evolution==='multicellular'?'Prepare your organism for multicellularity':'Shape your organism')+'. Drag parts onto the cell blueprint to decide exactly where they attach.';
   let remaining=Number(save.dna||0);
-  let placements=Array.isArray(save.placements)?save.placements:[];\n  let bodyCells=Array.isArray(save.cells)&&save.cells.length?save.cells.map(c=>({x:Number(c.x)||0,y:Number(c.y)||0})): [{x:0,y:0}];\n  let placingCell=false;
+  let placements=Array.isArray(save.placements)?save.placements:[];
+  let bodyCells=Array.isArray(save.cells)&&save.cells.length?save.cells.map(c=>({x:Number(c.x)||0,y:Number(c.y)||0})): [{x:0,y:0}];
+  let placingCell=false;
   if(!placements.length){
     let index=0;
     for(const p of PARTS)for(let i=0;i<Number((save.parts||{})[p.id]||0);i++){
@@ -120,7 +123,8 @@
     const query=($('partSearch')?.value||'').toLowerCase();
     const visibleParts=PARTS.filter(p=>(p.name+' '+p.kind+' '+p.desc).toLowerCase().includes(query));
     list.innerHTML=visibleParts.map(p=>'<article class="part-card" data-part="'+p.id+'" tabindex="0" role="button" aria-label="Drag or tap to place '+p.name+'"><div class="part-info"><span class="part-kind">'+p.kind+'</span><strong>'+p.name+'</strong><p>'+p.desc+'</p><small>'+p.cost+' DNA EACH · DRAG TO PLACE</small></div><div class="part-controls"><b>'+Number(byId[p.id]||0)+'</b><span class="drag-grip" aria-hidden="true">⠿</span></div></article>').join('');
-    blueprint.querySelectorAll('.blueprint-part,.blueprint-body-cell').forEach(node=>node.remove());\n    bodyCells.forEach((c,index)=>{if(index===0)return;const node=document.createElement('button');node.type='button';node.className='blueprint-body-cell';node.style.left=(50+c.x*38)+'%';node.style.top=(50+c.y*38)+'%';node.title='Remove expansion cell';node.setAttribute('aria-label','Remove expansion cell');node.textContent='+';node.addEventListener('click',()=>{if(save.pendingCell&&bodyCells.length<=Number(save.cells?.length||1))return;bodyCells.splice(index,1);render();});blueprint.appendChild(node);});
+    blueprint.querySelectorAll('.blueprint-part,.blueprint-body-cell').forEach(node=>node.remove());
+    bodyCells.forEach((c,index)=>{if(index===0)return;const node=document.createElement('button');node.type='button';node.className='blueprint-body-cell';node.style.left=(50+c.x*38)+'%';node.style.top=(50+c.y*38)+'%';node.title='Remove expansion cell';node.setAttribute('aria-label','Remove expansion cell');node.textContent='+';node.addEventListener('click',()=>{if(save.pendingCell&&bodyCells.length<=Number(save.cells?.length||1))return;bodyCells.splice(index,1);render();});blueprint.appendChild(node);});
     placements.forEach((p,index)=>{
       const node=document.createElement('button');node.type='button';node.className='blueprint-part part-'+p.id;node.style.left=(50+p.x*38)+'%';node.style.top=(50+p.y*38)+'%';node.title='Remove '+p.id+' (tap/click)';node.setAttribute('aria-label','Remove '+p.id);node.addEventListener('click',()=>removePart(index));blueprint.appendChild(node);
     });
@@ -147,7 +151,10 @@
   list.addEventListener('pointerdown',event=>{const card=event.target.closest('[data-part]');if(card)startDrag(card.dataset.part,event);});
   list.addEventListener('click',event=>{if(event.detail===0)return;if(suppressCardClick){suppressCardClick=false;return;}const card=event.target.closest('[data-part]');if(card&&!dragPart)addPart(card.dataset.part);});
   window.addEventListener('pointermove',moveGhost);window.addEventListener('pointerup',endDrag);
-  $('placeCellButton').hidden=!(save.multicellular||evolution==='multicellular'||save.pendingCell);\n  $('placeCellButton').addEventListener('click',()=>{placingCell=!placingCell;$('placeCellButton').textContent=placingCell?'Tap blueprint to place cell…':'Place expansion cell';$('editorMessage').textContent=placingCell?'Choose the position of the new body cell.':'Cell placement cancelled.';});\n  blueprint.addEventListener('click',event=>{if(!placingCell)return;if(save.pendingCell&&bodyCells.length>=(Number(save.cells?.length||1)+1))return;const rect=blueprint.getBoundingClientRect();const x=Math.max(-.95,Math.min(.95,(event.clientX-(rect.left+rect.width/2))/(rect.width*.38)));const y=Math.max(-.95,Math.min(.95,(event.clientY-(rect.top+rect.height/2))/(rect.height*.38)));bodyCells.push({x,y});placingCell=false;$('placeCellButton').textContent='Place expansion cell';$('editorMessage').textContent='Expansion cell placed. You control its exact position.';render();});\n  $('cancelEditor').addEventListener('click',()=>location.href=gameUrl);
+  $('placeCellButton').hidden=!(save.multicellular||evolution==='multicellular'||save.pendingCell);
+  $('placeCellButton').addEventListener('click',()=>{placingCell=!placingCell;$('placeCellButton').textContent=placingCell?'Tap blueprint to place cell…':'Place expansion cell';$('editorMessage').textContent=placingCell?'Choose the position of the new body cell.':'Cell placement cancelled.';});
+  blueprint.addEventListener('click',event=>{if(!placingCell||event.target.closest('.blueprint-part,.blueprint-body-cell'))return;if(save.pendingCell&&bodyCells.length>=(Number(save.cells?.length||1)+1))return;const rect=blueprint.getBoundingClientRect();const x=Math.max(-.95,Math.min(.95,(event.clientX-(rect.left+rect.width/2))/(rect.width*.38)));const y=Math.max(-.95,Math.min(.95,(event.clientY-(rect.top+rect.height/2))/(rect.height*.38)));bodyCells.push({x,y});placingCell=false;$('placeCellButton').textContent='Place expansion cell';$('editorMessage').textContent='Expansion cell placed. You control its exact position.';render();});
+  $('cancelEditor').addEventListener('click',()=>location.href=gameUrl);
   $('applyBuild').addEventListener('click',()=>{
     if(evoCost&&remaining<evoCost){$('editorMessage').textContent='You need '+evoCost+' DNA reserved for this evolution. Remove some structures or cancel.';return;}
     if(evolution==='mitochondria')save.mitochondria=true;
