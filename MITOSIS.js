@@ -56,7 +56,8 @@
       this.dna -= 4; this.mitochondria = true; this.speed *= 1.04; return true;
     }
     unlockMulticellular() {
-      if (this.multicellular || this.dna < 8) return false;
+      // Multicellularity is exclusive to the regular-cell origin.
+      if (this.species !== 'cell' || this.multicellular || this.dna < 8) return false;
       this.dna -= 8; this.multicellular = true;
       for (let i = 0; i < 3; i++) this.cells.push({x:0,y:0,angle:(Math.PI * 2 * i) / 3});
       return true;
