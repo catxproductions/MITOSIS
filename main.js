@@ -27,7 +27,7 @@
   });
   $('multicellularButton').addEventListener('click', () => {
     if (organism.unlockMulticellular()) { showToast('Multicellularity unlocked. Your organism has grown new cells!'); updateUI(); }
-    else showToast('You need 8 DNA points for multicellularity.');
+    else showToast(organism.species !== 'cell' ? 'Only regular cells can evolve multicellularity.' : 'You need 8 DNA points for multicellularity.');
   });
   $('pauseButton').addEventListener('click', () => { paused = !paused; $('pauseButton').textContent = paused ? 'Resume' : 'Pause'; });
   window.addEventListener('keydown', e => {
@@ -49,8 +49,9 @@
     $('cellCount').textContent = organism.cellCount+' CELL'+(organism.cellCount===1?'':'S');
     $('mitochondriaButton').textContent = organism.mitochondria ? 'UNLOCKED' : '4 DNA';
     $('mitochondriaButton').disabled = organism.mitochondria || organism.dna < 4;
-    $('multicellularButton').textContent = organism.multicellular ? 'UNLOCKED' : '8 DNA';
-    $('multicellularButton').disabled = organism.multicellular || organism.dna < 8;
+    $('multicellularButton').textContent = organism.multicellular ? 'UNLOCKED' : organism.species !== 'cell' ? 'CELL ONLY' : '8 DNA';
+    $('multicellularButton').disabled = organism.species !== 'cell' || organism.multicellular || organism.dna < 8;
+    $('multicellularCard').classList.toggle('locked', organism.species !== 'cell');
     if (organism.mitochondria) $('mitochondriaCard').classList.add('unlocked');
     if (organism.multicellular) $('multicellularCard').classList.add('unlocked');
   }
