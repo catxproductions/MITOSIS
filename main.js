@@ -11,7 +11,7 @@
     }
   }catch(e){console.warn('Could not restore cell design',e);}
   const canvas=document.getElementById('world'),ctx=canvas.getContext('2d'),world={boundary:1050,nutrients:[],npcs:[],daughters:[],time:0};
-  const input={x:0,y:0,engulf:false};let paused=false,lastTime=0,toastTimer=0;let infectionCooldown=0;
+  const input={x:0,y:0,engulf:false};let paused=false,lastTime=0,toastTimer=0;let infectionCooldown=0,devMode=false,invincible=false;
   const $=id=>document.getElementById(id),keys=new Set();
   const showToast=message=>{$('toast').textContent=message;$('toast').classList.add('visible');toastTimer=2.5;};
   const saveState=()=>sessionStorage.setItem('mitosis-save',JSON.stringify({species:organism.species,x:organism.x,y:organism.y,energy:organism.energy,growth:organism.growth,dna:organism.dna,mitochondria:organism.mitochondria,multicellular:organism.multicellular,cells:organism.cells,parts:organism.parts,placements:organism.placements||[],alive:organism.alive}));
@@ -28,6 +28,18 @@
   $('mitochondriaButton').addEventListener('click',()=>{if(!organism.mitochondria&&organism.dna>=4)openEditor('mitochondria');else showToast('Collect 4 DNA points before evolving.');});
   $('multicellularButton').addEventListener('click',()=>{if(organism.species!=='cell'){showToast('Only regular cells can evolve multicellularity.');return;}if(!organism.multicellular&&organism.dna>=8)openEditor('multicellular');else showToast('Collect 8 DNA points before evolving.');});
   $('pauseButton').addEventListener('click',()=>{paused=!paused;$('pauseButton').textContent=paused?'Resume':'Pause';});
+  $('devToggle').addEventListener('click',()=>{devMode=!devMode;$('devPanel').hidden=!devMode;$('devToggle').textContent=devMode?'CLOSE DEV MODE':'DEV MODE';});
+  $('devSpawn').addEventListener('click',devSpawnOrganism);
+  $('devSwitch').addEventListener('click',devSwitchSpecies);
+  $('devApplyPart').addEventListener('click',devApplyPart);
+  $('devSetStats').addEventListener('click',devSetStats);
+  $('devTeleport').addEventListener('click',()=>{organism.x=Number($('devX').value)||0;organism.y=Number($('devY').value)||0;showToast('Teleported.');});
+  $('devInvincible').addEventListener('change',e=>{invincible=e.target.checked;showToast(invincible?'Invincibility enabled.':'Invincibility disabled.');});
+  $('devNutrients').addEventListener('click',()=>{for(let i=0;i<30;i++){const p=randomPoint();world.nutrients.push({...p,r:3+Math.random()*3,energy:6,phase:Math.random()*6.28});}showToast('30 nutrients spawned.');});
+  $('devMitosis').addEventListener('click',()=>{organism.growth=100;organism.energy=150;const result=organism.divide();if(result?.type==='daughter'){world.daughters.push(result);showToast('Developer mitosis complete.');}else if(result?.type==='expansion'){showToast('Multicellular expansion still uses the Cell Editor.');}updateUI();});
+  $('devReplicate').addEventListener('click',()=>{if(organism.species!=='virus')devSwitchTo('virus');organism.parts={...organism.parts,tailTube:1,baseplate:1,tailFibers:1};organism.applyParts(organism.parts);const host=world.npcs.find(n=>n.species!=='virus');if(!host){showToast('Spawn a host organism first.');return;}world.npcs.splice(world.npcs.indexOf(host),1);world.infection={host,elapsed:0,duration:2,copies:1};showToast('Developer viral replication started.');updateUI();});
+  $('devPause').addEventListener('click',()=>{paused=!paused;$('pauseButton').textContent=paused?'Resume':'Pause';$('devPause').textContent=paused?'Resume simulation':'Pause simulation';});
+  $('devStep').addEventListener('click',()=>{if(paused){update(1/30);window.MITOSIS_RENDER.draw(ctx,canvas,world,organism);}});
   window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&!e.repeat){e.preventDefault();injectHost();}});
   window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys.add(e.key.toLowerCase());});
   window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -48,6 +60,29 @@
     $('injectButton').textContent=world.infection?'REPLICATING…':'INJECT HOST';
     $('infectionHint').textContent=world.infection?'Replication inside host: '+Math.round(world.infection.elapsed/world.infection.duration*100)+'%':injectionReady?'Target a nearby organism and press E or Inject Host.':'Requires Tail Tube, Baseplate and Tail Fibers in your cell design.';
     if(organism.mitochondria)$('mitochondriaCard').classList.add('unlocked');if(organism.multicellular)$('multicellularCard').classList.add('unlocked');
+  }
+  function devSwitchTo(species){
+    const base=MITOSIS.SPECIES[species];if(!base)return false;
+    organism.species=species;organism.name=base.name;organism.description=base.description;organism.color=base.color;organism.radius=base.size;organism.speed=base.speed;organism.energy=Math.max(organism.energy,base.energy);organism.alive=true;organism.parts={};organism.placements=[];organism.applyParts({});organism.placements=[];
+    $('organismName').textContent=organism.name;$('organismDescription').textContent=organism.description;updateUI();return true;
+  }
+  function devSwitchSpecies(){const species=$('devSpecies').value;devSwitchTo(species);showToast('Switched to '+MITOSIS.SPECIES[species].name+'.');}
+  function devSpawnOrganism(){
+    const species=$('devSpawnSpecies').value,base=MITOSIS.SPECIES[species],p={x:organism.x+(Math.random()-.5)*180,y:organism.y+(Math.random()-.5)*180};
+    const spawned=new MITOSIS.Organism(species);
+    world.npcs.push({x:p.x,y:p.y,radius:spawned.radius,speed:spawned.speed,angle:Math.random()*Math.PI*2,turnTimer:1,color:spawned.color,species,energy:base.energy,growth:0,dna:0,cells:[{x:0,y:0}],parts:{},placements:[],multicellular:false,age:0,health:3,hosted:false,forageTimer:0,evolutionTier:0});
+    showToast(base.name+' spawned.');
+  }
+  function devApplyPart(){
+    const id=$('devPart').value.trim(),amount=Math.max(0,Math.min(20,Number($('devPartCount').value)||0));if(!id){showToast('Enter a part ID.');return;}
+    organism.placements=Array.isArray(organism.placements)?organism.placements:[];
+    const old=organism.placements.filter(p=>p.id===id);organism.placements=organism.placements.filter(p=>p.id!==id);
+    const internal=new Set(['ribosomes','nucleus','chloroplast','endospore','plasmid','nucleoid','mitochondrion','roughER','smoothER','golgi','lysosome','vacuole','peroxisome','cytoskeleton','microtubules','centrioles','vesicles','contractileVacuole','chromatophore','magnetosome','toxinGland','contractileFiber','genome','genomeSpool','matrix','photosystem','thylakoids','viroplasm','genomePackager','viralPolymerase','integrase','reverseTranscriptase','pyrenoid']);
+    for(let i=0;i<amount;i++)organism.placements.push({uid:'dev-'+id+'-'+i+'-'+Date.now(),id,x:0,y:0,rotation:0,compartment:internal.has(id)?'cell':'external'});
+    organism.parts[id]=amount;if(!amount)delete organism.parts[id];organism.applyParts(organism.parts);organism.placements=organism.placements;showToast('Updated '+id+' count to '+amount+'.');
+  }
+  function devSetStats(){
+    organism.energy=Math.max(0,Math.min(999,Number($('devEnergy').value)||0));organism.growth=Math.max(0,Math.min(100,Number($('devGrowth').value)||0));organism.dna=Math.max(0,Math.min(999,Number($('devDNA').value)||0));organism.alive=true;updateUI();showToast('Organism stats updated.');
   }
   function injectionReady(){return organism.species==='virus'&&(organism.parts.tailTube||0)>0&&(organism.parts.baseplate||0)>0&&(organism.parts.tailFibers||0)>0;}
   function injectHost(){
@@ -130,6 +165,7 @@
       organism.x=world.infection.host.x;organism.y=world.infection.host.y;
       if(world.infection.elapsed>=world.infection.duration)burstHost();
     }else{organism.update(dt,input,world);}
+    if(invincible){organism.energy=Math.max(organism.energy,100);organism.alive=true;}
     window.MITOSIS_NPCS.update(world.npcs,dt,organism,world.nutrients);resolveCellCollisions();world.daughters.forEach(d=>{d.age+=dt;d.x+=Math.sin(d.age*1.7)*dt*5;d.y+=Math.cos(d.age*1.3)*dt*4;});world.time+=dt;
     for(let i=world.nutrients.length-1;i>=0;i--){const n=world.nutrients[i];if(Math.hypot(n.x-organism.x,n.y-organism.y)<organism.radius+n.r+5+(organism.parts.pseudopodia||0)*4*(organism.senseRange||1)){
       if(organism.species==='virus'){showToast('Viruses need a host to replicate. Find a host cell.');organism.energy=Math.min(150,organism.energy+1);}
