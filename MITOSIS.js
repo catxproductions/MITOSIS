@@ -44,20 +44,18 @@
       if((this.parts.contractileVacuole||0)>0)this.energy=Math.min(150+(this.storageBonus||0),this.energy+dt*(this.parts.contractileVacuole||0)*.025);
       if(this.energy<=0)this.alive=false;
       const limit=world.boundary;this.x=Math.max(-limit,Math.min(limit,this.x));this.y=Math.max(-limit,Math.min(limit,this.y));
-      if(this.multicellular)this.cells.forEach((cell,i)=>{if(i===0)return;const a=cell.angle;cell.x+=(Math.cos(a)*(this.radius*1.45)-cell.x)*Math.min(1,dt*4);cell.y+=(Math.sin(a)*(this.radius*1.45)-cell.y)*Math.min(1,dt*4);});
+      
     }
     divide(){
       if(!this.alive||this.growth<100||this.energy<45)return null;
       this.growth=0;this.energy-=35;this.dna+=2;
       if(this.multicellular){
-        const angle=(this.cells.length-1)*2.399963229728653;
-        this.cells.push({x:0,y:0,angle});
-        return {type:'attached',count:this.cells.length};
+        return {type:'expansion',count:this.cells.length+1};
       }
       return {type:'daughter',x:this.x+this.radius*3,y:this.y,radius:Math.max(7,this.radius*.82),color:this.color,age:0};
     }
     unlockMitochondria(){if(this.mitochondria||this.dna<4)return false;this.dna-=4;this.mitochondria=true;return true;}
-    unlockMulticellular(){if(this.species!=='cell'||this.multicellular||this.dna<8)return false;this.dna-=8;this.multicellular=true;for(let i=0;i<3;i++)this.cells.push({x:0,y:0,angle:Math.PI*2*i/3});return true;}
+    unlockMulticellular(){if(this.species!=='cell'||this.multicellular||this.dna<8)return false;this.dna-=8;this.multicellular=true;return true;}
     get cellCount(){return this.cells.length;}
   }
   window.MITOSIS={Organism,SPECIES};
