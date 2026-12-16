@@ -101,7 +101,7 @@
   let bodyCells=Array.isArray(save.cells)&&save.cells.length?save.cells.map(c=>({x:Number(c.x)||0,y:Number(c.y)||0})): [{x:0,y:0}];
   let placingCell=false;
   function validCellPosition(x,y){for(let i=0;i<bodyCells.length;i++){const c=bodyCells[i],minimum=i===0?.69:.58;if(Math.hypot(x-c.x,y-c.y)<minimum)return false;}return true;}
-  function separateSavedCells(){for(let pass=0;pass<8;pass++)for(let i=1;i<bodyCells.length;i++){const c=bodyCells[i],d=Math.hypot(c.x,c.y)||.001;if(d<.69){c.x=c.x/d*.69;c.y=c.y/d*.69;}for(let j=1;j<i;j++){const other=bodyCells[j],dx=c.x-other.x,dy=c.y-other.y,dist=Math.hypot(dx,dy)||.001;if(dist<.58){const push=(.58-dist)/2,nx=dx/dist,ny=dy/dist;c.x+=nx*push;c.y+=ny*push;other.x-=nx*push;other.y-=ny*push;}}}}
+  function separateSavedCells(){for(let pass=0;pass<8;pass++)for(let i=1;i<bodyCells.length;i++){const c=bodyCells[i];let d=Math.hypot(c.x,c.y);if(d<.69){if(d<.001){const angle=i*2.3999632297;c.x=Math.cos(angle)*.69;c.y=Math.sin(angle)*.69;}else{c.x=c.x/d*.69;c.y=c.y/d*.69;}}for(let j=1;j<i;j++){const other=bodyCells[j];let dx=c.x-other.x,dy=c.y-other.y,dist=Math.hypot(dx,dy);if(dist<.58){if(dist<.001){const angle=(i+j)*2.3999632297;dx=Math.cos(angle);dy=Math.sin(angle);dist=1;}const push=(.58-dist)/2,nx=dx/dist,ny=dy/dist;c.x+=nx*push;c.y+=ny*push;other.x-=nx*push;other.y-=ny*push;}}}}
   separateSavedCells();
   if(!placements.length){
     let index=0;
