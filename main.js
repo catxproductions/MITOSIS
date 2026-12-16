@@ -71,7 +71,7 @@
     }}
     for(let i=world.npcs.length-1;i>=0;i--){
       const npc=world.npcs[i],distance=Math.hypot(npc.x-organism.x,npc.y-organism.y);
-      if(distance<npc.radius+organism.radius+(organism.parts.invadopodia||0)*5+(organism.parts.tailFibers||0)*8){
+      if(distance<npc.radius+organism.radius+(organism.parts.invadopodia||0)*5+(organism.parts.tailFibers||0)*8+(organism.parts.viralSpikes||0)*3){
         if(organism.species==='virus'&&!npc.hosted){npc.hosted=true;organism.collect(8);showToast('Host reached. Viral replication resources acquired.');}
         else if((organism.parts.spikes||0)>0){
           npc.health=npc.health===undefined?3:npc.health;
