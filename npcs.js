@@ -54,7 +54,7 @@
           npcs.push({...npc,x:npc.x+Math.cos(angle)*offset,y:npc.y+Math.sin(angle)*offset,
             radius:npc.radius*.88,energy:Math.max(30,npc.energy*.72),growth:0,dna:0,
             cells:[{x:0,y:0}],parts:{...npc.parts},placements:(npc.placements||[]).map(p=>({...p})),
-            multicellular:false,age:0,evolutionTier:0,turnTimer:Math.random()*2});
+            multicellular:false,age:0,evolutionTier:npc.evolutionTier||0,turnTimer:Math.random()*2});
         }
       }
       if(npc.energy<=0){npc.energy=24;npc.growth=Math.max(npc.growth,55);}
