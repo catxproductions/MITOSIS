@@ -108,15 +108,16 @@
   }
   const counts=()=>placements.reduce((o,p)=>(o[p.id]=(o[p.id]||0)+1,o),{});
   const blueprint=$('cellBlueprint'),list=$('partsList');
-  let dragPart=null,ghost=null,suppressCardClick=false;
+  let dragPart=null,ghost=null,suppressCardClick=false,selectedPlacement=-1;
   function addPart(id,x=0,y=0){
     const p=PARTS.find(item=>item.id===id);if(!p||remaining<p.cost)return false;
-    remaining-=p.cost;placements.push({id,x,y});render();return true;
+    remaining-=p.cost;placements.push({id,x,y,rotation:0});selectedPlacement=placements.length-1;render();return true;
   }
   function removePart(index){
     const placed=placements[index],part=PARTS.find(p=>p.id===placed.id);if(!part)return;
-    remaining+=part.cost;placements.splice(index,1);render();
+    remaining+=part.cost;placements.splice(index,1);if(selectedPlacement>=placements.length)selectedPlacement=placements.length-1;render();
   }
+  function rotateSelected(degrees){if(selectedPlacement<0||!placements[selectedPlacement]){$('editorMessage').textContent='Select a placed structure first.';return;}const item=placements[selectedPlacement];item.rotation=((Number(item.rotation)||0)+degrees+360)%360;render();$('editorMessage').textContent='Structure rotated to '+item.rotation+'°.';}
   function render(){
     const byId=counts(),total=placements.length;
     $('dnaAvailable').textContent=remaining;$('partCount').textContent=total+' STRUCTURES';
@@ -126,7 +127,7 @@
     blueprint.querySelectorAll('.blueprint-part,.blueprint-body-cell').forEach(node=>node.remove());
     bodyCells.forEach((c,index)=>{if(index===0)return;const node=document.createElement('button');node.type='button';node.className='blueprint-body-cell';node.style.left=(50+c.x*38)+'%';node.style.top=(50+c.y*38)+'%';node.title='Remove expansion cell';node.setAttribute('aria-label','Remove expansion cell');node.textContent='+';node.addEventListener('click',()=>{if(save.pendingCell&&bodyCells.length<=Number(save.cells?.length||1))return;bodyCells.splice(index,1);render();});blueprint.appendChild(node);});
     placements.forEach((p,index)=>{
-      const node=document.createElement('button');node.type='button';node.className='blueprint-part part-'+p.id;node.style.left=(50+p.x*38)+'%';node.style.top=(50+p.y*38)+'%';node.title='Remove '+p.id+' (tap/click)';node.setAttribute('aria-label','Remove '+p.id);node.addEventListener('click',()=>removePart(index));blueprint.appendChild(node);
+      const node=document.createElement('button');node.type='button';node.className='blueprint-part part-'+p.id;node.style.left=(50+p.x*38)+'%';node.style.top=(50+p.y*38)+'%';node.style.transform='translate(-50%,-50%) rotate('+(Number(p.rotation)||0)+'deg)';node.title='Select '+p.id+' · '+Math.round(Number(p.rotation)||0)+'°';node.setAttribute('aria-label','Select '+p.id);if(index===selectedPlacement)node.classList.add('selected');node.addEventListener('click',event=>{event.stopPropagation();selectedPlacement=index;render();$('editorMessage').textContent='Selected '+p.id+'. Rotate it with the controls below the blueprint.';});blueprint.appendChild(node);
     });
     $('evolutionChoice').innerHTML=evolution?'<strong>EVOLUTION: '+evolution.toUpperCase()+'</strong><span>Required DNA: '+evoCost+' · Available: '+remaining+'</span>':'<strong>STRUCTURE RECONFIGURATION</strong><span>Build with your available DNA</span>';
   }
@@ -155,6 +156,9 @@
   $('placeCellButton').hidden=!(save.multicellular||evolution==='multicellular'||save.pendingCell);
   $('placeCellButton').addEventListener('click',()=>{placingCell=!placingCell;$('placeCellButton').textContent=placingCell?'Tap blueprint to place cell…':'Place expansion cell';$('editorMessage').textContent=placingCell?'Choose the position of the new body cell.':'Cell placement cancelled.';});
   blueprint.addEventListener('click',event=>{if(!placingCell||event.target.closest('.blueprint-part,.blueprint-body-cell'))return;if(save.pendingCell&&bodyCells.length>=(Number(save.cells?.length||1)+1))return;const rect=blueprint.getBoundingClientRect();const x=Math.max(-.95,Math.min(.95,(event.clientX-(rect.left+rect.width/2))/(rect.width*.38)));const y=Math.max(-.95,Math.min(.95,(event.clientY-(rect.top+rect.height/2))/(rect.height*.38)));bodyCells.push({x,y});placingCell=false;$('placeCellButton').textContent='Place expansion cell';$('editorMessage').textContent='Expansion cell placed. You control its exact position.';render();});
+  $('rotateLeft').addEventListener('click',()=>rotateSelected(-15));
+  $('rotateRight').addEventListener('click',()=>rotateSelected(15));
+  $('removeSelected').addEventListener('click',()=>{if(selectedPlacement>=0)removePart(selectedPlacement);});
   $('cancelEditor').addEventListener('click',()=>location.href=gameUrl);
   $('applyBuild').addEventListener('click',()=>{
     if(evoCost&&remaining<evoCost){$('editorMessage').textContent='You need '+evoCost+' DNA reserved for this evolution. Remove some structures or cancel.';return;}
