@@ -1,49 +1,63 @@
-/* MITOSIS — autonomous ambient organisms with growth, evolution and reproduction */
+/* MITOSIS — autonomous ambient organisms: foraging, adaptation and reproduction */
 (() => {
   const colors=['#8db5a6','#b5a4cf','#d1ad78','#7eabb9','#d18f83','#8ca9d4'];
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   function createPopulation(count,randomPoint){
     return Array.from({length:count},(_,i)=>{
       const p=randomPoint(),species=['cell','bacteria','amoeba'][i%3],radius=8+Math.random()*7;
-      return {x:p.x,y:p.y,radius,speed:12+Math.random()*22,angle:Math.random()*Math.PI*2,turnTimer:Math.random()*3,
-        color:colors[i%colors.length],species,energy:65+Math.random()*35,growth:Math.random()*45,dna:0,
-        divisionProgress:0,cells:[{x:0,y:0}],parts:{},multicellular:false,age:0,health:3,hosted:false};
+      return {x:p.x,y:p.y,radius,speed:12+Math.random()*22,angle:Math.random()*Math.PI*2,turnTimer:Math.random()*2,
+        color:colors[i%colors.length],species,energy:75+Math.random()*35,growth:Math.random()*35,dna:0,
+        cells:[{x:0,y:0}],parts:{},placements:[],multicellular:false,age:0,health:3,hosted:false,
+        forageTimer:0,evolutionTier:0};
     });
   }
+  function forage(npc,nutrients,dt){
+    let target=null,best=Infinity;
+    for(const n of nutrients){const d=(n.x-npc.x)**2+(n.y-npc.y)**2;if(d<best){best=d;target=n;}}
+    if(target&&best<520**2){const desired=Math.atan2(target.y-npc.y,target.x-npc.x);let diff=Math.atan2(Math.sin(desired-npc.angle),Math.cos(desired-npc.angle));npc.angle+=clamp(diff,-2.8*dt,2.8*dt);}
+  }
+  function evolve(npc){
+    const tier=npc.evolutionTier||0;
+    if(npc.dna>=2&&tier<1){npc.parts.flagellum=1;npc.speed*=1.18;npc.evolutionTier=1;return 'propulsion';}
+    if(npc.dna>=4&&tier<2){npc.parts.cellWall=1;npc.radius=Math.min(22,npc.radius+.8);npc.evolutionTier=2;return 'protection';}
+    if(npc.dna>=6&&tier<3){npc.parts.filopodia=2;npc.evolutionTier=3;return 'sensing';}
+    if(npc.dna>=8&&tier<4&&npc.species==='cell'){npc.multicellular=true;npc.cells.push({x:npc.radius*2.05,y:0});npc.evolutionTier=4;return 'multicellularity';}
+    return null;
+  }
   function update(npcs,dt,player,nutrients=[]){
-    const populationAtFrameStart=npcs.length;
-    for(let index=0;index<populationAtFrameStart;index++){
-      const npc=npcs[index];
-      npc.age+=dt;npc.turnTimer-=dt;
-      if(npc.turnTimer<=0){npc.angle+=(Math.random()-.5)*2.2;npc.turnTimer=1+Math.random()*3;}
+    const frameCount=npcs.length;
+    for(let index=0;index<frameCount;index++){
+      const npc=npcs[index];npc.age+=dt;npc.turnTimer-=dt;
+      npc.forageTimer=(npc.forageTimer||0)-dt;
+      if(npc.forageTimer<=0){forage(npc,nutrients,dt);npc.forageTimer=.35;}
+      if(npc.turnTimer<=0){npc.angle+=(Math.random()-.5)*1.2;npc.turnTimer=1.5+Math.random()*2.5;}
       const dx=player.x-npc.x,dy=player.y-npc.y,dist=Math.hypot(dx,dy);
-      if(dist<125&&dist>0&&Math.random()<.012)npc.angle=Math.atan2(-dy,-dx);
-      npc.x+=Math.cos(npc.angle)*npc.speed*dt;npc.y+=Math.sin(npc.angle)*npc.speed*dt;
+      if(dist<145&&dist>0){const away=Math.atan2(-dy,-dx);let diff=Math.atan2(Math.sin(away-npc.angle),Math.cos(away-npc.angle));npc.angle+=clamp(diff,-1.8*dt,1.8*dt);}
+      const propulsion=npc.parts.flagellum?1.2:1;
+      npc.x+=Math.cos(npc.angle)*npc.speed*propulsion*dt;npc.y+=Math.sin(npc.angle)*npc.speed*propulsion*dt;
       if(Math.abs(npc.x)>950||Math.abs(npc.y)>950)npc.angle=Math.atan2(-npc.y,-npc.x);
-      npc.energy=Math.max(0,npc.energy-dt*.16);
-      npc.growth=Math.min(100,npc.growth+dt*(npc.species==='bacteria'?2.1:1.45));
-      for(let i=nutrients.length-1;i>=0;i--){
-        const n=nutrients[i];
-        if(Math.hypot(n.x-npc.x,n.y-npc.y)<npc.radius+n.r+4){
-          npc.energy=Math.min(120,npc.energy+n.energy*1.5);npc.growth=Math.min(100,npc.growth+n.energy*.45);
-          nutrients.splice(i,1);break;
-        }
-      }
-      if(npc.growth>=100&&npc.energy>=28&&npc.age>12){
-        npc.growth=0;npc.energy-=20;npc.dna++;
+      npc.energy=Math.max(0,npc.energy-dt*.075);
+      npc.growth=Math.min(100,npc.growth+dt*(npc.species==='bacteria'?1.5:1.1));
+      for(let i=nutrients.length-1;i>=0;i--){const n=nutrients[i];if(Math.hypot(n.x-npc.x,n.y-npc.y)<npc.radius+n.r+7){
+        npc.energy=Math.min(140,npc.energy+n.energy*2.1);npc.growth=Math.min(100,npc.growth+n.energy*1.35);nutrients.splice(i,1);break;
+      }}
+      if(npc.energy<28&&npc.growth<100)npc.growth=Math.min(100,npc.growth+dt*.8);
+      if(npc.growth>=100&&npc.energy>=24&&npc.age>8){
+        npc.growth=0;npc.energy-=22;npc.dna=(npc.dna||0)+2;
+        const adaptation=evolve(npc);if(adaptation)npc.lastEvolution=adaptation;
         if(npc.multicellular){
-          const angle=Math.random()*Math.PI*2,d=npc.radius*2.2;
+          const angle=Math.random()*Math.PI*2,d=npc.radius*2.05;
           npc.cells.push({x:Math.cos(angle)*d,y:Math.sin(angle)*d});
-          npc.radius=Math.min(25,npc.radius+.35);
-        }else if(npcs.length<36){
-          const angle=Math.random()*Math.PI*2,offset=npc.radius*2.2;
+          if(npc.cells.length>5)npc.cells.splice(1,1);
+        }else if(npcs.length<42){
+          const angle=Math.random()*Math.PI*2,offset=npc.radius*2.1;
           npcs.push({...npc,x:npc.x+Math.cos(angle)*offset,y:npc.y+Math.sin(angle)*offset,
-            radius:npc.radius*.86,energy:Math.max(25,npc.energy*.72),growth:0,dna:0,
-            divisionProgress:0,cells:[{x:0,y:0}],parts:{...npc.parts},multicellular:false,
-            age:0,daughters:0,turnTimer:Math.random()*2});
+            radius:npc.radius*.88,energy:Math.max(30,npc.energy*.72),growth:0,dna:0,
+            cells:[{x:0,y:0}],parts:{...npc.parts},placements:(npc.placements||[]).map(p=>({...p})),
+            multicellular:false,age:0,evolutionTier:npc.evolutionTier||0,turnTimer:Math.random()*2});
         }
       }
-      if(npc.dna>=2&&!npc.parts.flagellum&&Math.random()<dt*.025){npc.parts.flagellum=1;npc.speed*=1.12;}
-      if(npc.dna>=4&&!npc.parts.cellWall&&Math.random()<dt*.02)npc.parts.cellWall=1;
+      if(npc.energy<=0){npc.energy=24;npc.growth=Math.max(npc.growth,55);}
     }
   }
   window.MITOSIS_NPCS={createPopulation,update};

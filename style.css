@@ -97,3 +97,10 @@
 .blueprint-body-cell{position:absolute;z-index:4;width:25px;height:25px;border:2px solid #9de8db;border-radius:50%;background:rgba(102,217,189,.28);color:#eafff8;font-weight:700;transform:translate(-50%,-50%);cursor:pointer;box-shadow:0 0 12px rgba(102,217,189,.35)}
 .blueprint-body-cell:hover{background:rgba(102,217,189,.55);transform:translate(-50%,-50%) scale(1.12)}
 #placeCellButton{margin-top:12px}
+
+
+/* Selection and precision rotation controls for the cell editor */
+.editor-tool-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.editor-tool-row button{padding:10px 12px;font-size:11px}.blueprint-part.selected{outline:2px solid #fff;outline-offset:5px;filter:brightness(1.35);z-index:6}.blueprint-part{transition:filter .12s,outline .12s}.blueprint-body-cell{touch-action:manipulation}
+
+/* Cell editor blueprint depth, membrane and subtle grid */
+.cell-blueprint{isolation:isolate;background-image:radial-gradient(circle at 50% 50%,rgba(93,211,185,.12),transparent 34%),linear-gradient(rgba(125,190,180,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(125,190,180,.045) 1px,transparent 1px),radial-gradient(circle,#16454a 0,#0b252b 58%,#091f24 100%);background-size:auto,28px 28px,28px 28px,auto}.cell-blueprint:before{content:'';position:absolute;width:190px;height:190px;border:2px solid rgba(142,235,211,.22);border-radius:50%;box-shadow:0 0 0 9px rgba(99,214,189,.035),inset 0 0 24px rgba(99,214,189,.12),0 0 45px rgba(99,214,189,.12);pointer-events:none}.cell-blueprint:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 25%,rgba(2,13,17,.25) 100%);pointer-events:none}.blueprint-core{box-shadow:0 0 0 8px rgba(102,217,189,.08),0 0 42px #55cbb477,inset 0 0 14px rgba(255,255,255,.25)}.blueprint-core span{box-shadow:0 0 16px rgba(156,235,213,.4)}
