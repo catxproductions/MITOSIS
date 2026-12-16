@@ -114,3 +114,8 @@
 .cell-blueprint.internal-mode:before{width:64%;height:64%;border-color:rgba(157,232,219,.55);box-shadow:0 0 0 12px rgba(99,214,189,.06),inset 0 0 45px rgba(99,214,189,.18)}
 .cell-blueprint.internal-mode .blueprint-part[data-compartment="external"]{display:none}
 .cell-blueprint:not(.internal-mode) .blueprint-part[data-compartment="internal"]{display:none}
+
+/* Editor preview is the sole visual renderer; DOM part nodes remain transparent hit targets. */
+.cell-blueprint .blueprint-part{opacity:.015;background:transparent!important;border-color:transparent!important;box-shadow:none!important;outline-color:transparent!important}
+.cell-blueprint .blueprint-part.selected{opacity:.08;outline:2px solid rgba(255,255,255,.7);outline-offset:3px}
+#internalContainerSelect{max-width:220px;color:var(--text);background:#0a2228}
