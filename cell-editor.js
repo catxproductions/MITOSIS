@@ -12,8 +12,9 @@
   const $=id=>document.getElementById(id);
   let save;
   try { save=JSON.parse(sessionStorage.getItem('mitosis-save')||'null'); } catch { save=null; }
-  if(!save || !save.species) { location.href='game-screen.html?species='+encodeURIComponent(save.species); return; }
-  save.parts=save.parts||{};\n  const gameUrl='game-screen.html?species='+encodeURIComponent(save.species);\n  document.getElementById('returnGame').href=gameUrl;
+  if(!save || !save.species) { location.href='game-screen.html'; return; }
+  save.parts=save.parts||{};
+  const gameUrl='game-screen.html?species='+encodeURIComponent(save.species);\n  document.getElementById('returnGame').href=gameUrl;
   const params=new URLSearchParams(location.search), evolution=params.get('evolution');
   const evolutionCosts={mitochondria:4,multicellular:8};
   if(evolution==='multicellular' && save.species!=='cell') { location.href=gameUrl; return; }
