@@ -10,7 +10,8 @@
     });
   }
   function update(npcs,dt,player,nutrients=[]){
-    for(const npc of npcs){
+    for(let index=0;index<npcs.length;index++){
+      const npc=npcs[index];
       npc.age+=dt;npc.turnTimer-=dt;
       if(npc.turnTimer<=0){npc.angle+=(Math.random()-.5)*2.2;npc.turnTimer=1+Math.random()*3;}
       const dx=player.x-npc.x,dy=player.y-npc.y,dist=Math.hypot(dx,dy);
@@ -32,12 +33,12 @@
           const angle=Math.random()*Math.PI*2,d=npc.radius*2.2;
           npc.cells.push({x:Math.cos(angle)*d,y:Math.sin(angle)*d});
           npc.radius=Math.min(25,npc.radius+.35);
-        }else{
-          npc.daughters=(npc.daughters||0)+1;
-          if(npc.daughters>=2&&Math.random()<.35){
-            npc.multicellular=true;const angle=Math.random()*Math.PI*2;
-            npc.cells.push({x:Math.cos(angle)*npc.radius*2,y:Math.sin(angle)*npc.radius*2});
-          }
+        }else if(npcs.length<36){
+          const angle=Math.random()*Math.PI*2,offset=npc.radius*2.2;
+          npcs.push({...npc,x:npc.x+Math.cos(angle)*offset,y:npc.y+Math.sin(angle)*offset,
+            radius:npc.radius*.86,energy:Math.max(25,npc.energy*.72),growth:0,dna:0,
+            divisionProgress:0,cells:[{x:0,y:0}],parts:{...npc.parts},multicellular:false,
+            age:0,daughters:0,turnTimer:Math.random()*2});
         }
       }
       if(npc.dna>=2&&!npc.parts.flagellum&&Math.random()<dt*.025){npc.parts.flagellum=1;npc.speed*=1.12;}
