@@ -72,7 +72,7 @@
       for(const daughter of world.daughters){
         const body={x:daughter.x,y:daughter.y},parent={x:organism.x,y:organism.y};
         resolveCollision(parent,body,organism.radius+daughter.radius,.5);
-        daughter.x=body.x;
+        daughter.x=body.x;daughter.y=body.y;organism.x=parent.x;organism.y=parent.y;
       }
     }
     const limit=world.boundary;
