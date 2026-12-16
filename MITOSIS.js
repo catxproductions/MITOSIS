@@ -1,10 +1,10 @@
 /* MITOSIS — core simulation and evolution rules */
 (() => {
   const SPECIES = {
-    cell:{name:'Regular cell',description:'A balanced organism with room to adapt.',speed:175,size:15,energy:100,growthRate:1,color:'#66d9bd',ability:'adaptable'},
-    bacteria:{name:'Bacteria',description:'A compact organism built for efficient growth.',speed:205,size:17,energy:115,growthRate:1.2,color:'#e6c56e',ability:'efficient'},
+    cell:{name:'Regular cell',description:'A balanced organism with room to adapt.',speed:175,size:30,energy:100,growthRate:1,color:'#66d9bd',ability:'adaptable'},
+    bacteria:{name:'Bacteria',description:'A compact organism built for efficient growth.',speed:205,size:32,energy:115,growthRate:1.2,color:'#e6c56e',ability:'efficient'},
     virus:{name:'Virus',description:'A non-cellular life form that relies on hosts to replicate.',speed:190,size:5,energy:80,growthRate:.8,color:'#d79aff',ability:'host'},
-    amoeba:{name:'Amoeba',description:'A flexible organism that can engulf nearby nutrients.',speed:145,size:24,energy:100,growthRate:1.05,color:'#ff9e83',ability:'engulf'}
+    amoeba:{name:'Amoeba',description:'A flexible organism that can engulf nearby nutrients.',speed:145,size:36,energy:100,growthRate:1.05,color:'#ff9e83',ability:'engulf'}
   };
   class Organism {
     constructor(species) {
