@@ -5,7 +5,7 @@
     const saved=JSON.parse(sessionStorage.getItem('mitosis-save')||'null');
     if(saved&&saved.species===organism.species){
       ['x','y','energy','growth','dna','mitochondria','multicellular','alive'].forEach(k=>{if(saved[k]!==undefined)organism[k]=saved[k];});
-      organism.parts=saved.parts||{};organism.applyParts(organism.parts);
+      organism.parts=saved.parts||{};organism.placements=saved.placements||[];organism.applyParts(organism.parts);
       if(saved.multicellular){organism.multicellular=true;organism.cells=saved.cells||[{x:0,y:0,angle:0},{x:0,y:0,angle:0},{x:0,y:2.094},{x:0,y:4.189}];}
       sessionStorage.removeItem('mitosis-save');
     }
@@ -14,7 +14,7 @@
   const input={x:0,y:0,engulf:false};let paused=false,lastTime=0,toastTimer=0;
   const $=id=>document.getElementById(id),keys=new Set();
   const showToast=message=>{$('toast').textContent=message;$('toast').classList.add('visible');toastTimer=2.5;};
-  const saveState=()=>sessionStorage.setItem('mitosis-save',JSON.stringify({species:organism.species,x:organism.x,y:organism.y,energy:organism.energy,growth:organism.growth,dna:organism.dna,mitochondria:organism.mitochondria,multicellular:organism.multicellular,cells:organism.cells,parts:organism.parts,alive:organism.alive}));
+  const saveState=()=>sessionStorage.setItem('mitosis-save',JSON.stringify({species:organism.species,x:organism.x,y:organism.y,energy:organism.energy,growth:organism.growth,dna:organism.dna,mitochondria:organism.mitochondria,multicellular:organism.multicellular,cells:organism.cells,parts:organism.parts,placements:organism.placements||[],alive:organism.alive}));
   const openEditor=evolution=>{saveState();location.href='cell-editor.html?evolution='+encodeURIComponent(evolution);};
   const resize=()=>{const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);};
   window.addEventListener('resize',resize);resize();
