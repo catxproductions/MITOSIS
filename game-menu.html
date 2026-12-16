@@ -1,6 +1,45 @@
-<!DOCTYPE HTML>
-<html>
-  <head>
-    <title>MITOSIS - Game menu</title>
-  </head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MITOSIS — Choose your origin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="index.html">MITOSIS<span>.</span></a><span class="topbar-note">CELLULAR ORIGINS / 01</span></header>
+  <main class="selection-wrap">
+    <div class="eyebrow">CHOOSE YOUR BEGINNING</div>
+    <h1>What will you<br><span>become?</span></h1>
+    <p class="section-copy">Every origin has a different way to survive. Your evolution starts here.</p>
+    <section class="origin-grid" aria-label="Starting organisms">
+      <button class="origin-card selected" data-species="cell" type="button">
+        <span class="organism-art art-cell"><i></i></span><span class="origin-name">Regular cell</span><span class="origin-desc">A balanced beginning. Adapt to your surroundings and build from the basics.</span><span class="origin-tag">ADAPTABLE</span>
+      </button>
+      <button class="origin-card" data-species="bacteria" type="button">
+        <span class="organism-art art-bacteria"><i></i></span><span class="origin-name">Bacteria</span><span class="origin-desc">Small and efficient. Thrive through rapid growth and simple specialization.</span><span class="origin-tag">RESILIENT</span>
+      </button>
+      <button class="origin-card" data-species="virus" type="button">
+        <span class="organism-art art-virus"><i></i></span><span class="origin-name">Virus</span><span class="origin-desc">Not a cell: depend on host organisms to reproduce and spread.</span><span class="origin-tag">HOST-DEPENDENT</span>
+      </button>
+      <button class="origin-card" data-species="amoeba" type="button">
+        <span class="organism-art art-amoeba"><i></i></span><span class="origin-name">Amoeba</span><span class="origin-desc">Flexible and exploratory. Move with a changing shape and engulf food.</span><span class="origin-tag">FLEXIBLE</span>
+      </button>
+    </section>
+    <div class="selection-footer"><a class="text-link" href="index.html">← Back</a><button id="startGame" class="primary-button" type="button">Start as a cell <span aria-hidden="true">→</span></button></div>
+  </main>
+  <script>
+    const cards = [...document.querySelectorAll('.origin-card')];
+    let selected = 'cell';
+    const labels = {cell:'Start as a cell',bacteria:'Start as bacteria',virus:'Start as a virus',amoeba:'Start as an amoeba'};
+    cards.forEach(card => card.addEventListener('click', () => {
+      cards.forEach(item => item.classList.toggle('selected', item === card));
+      selected = card.dataset.species;
+      document.getElementById('startGame').innerHTML = labels[selected] + ' <span aria-hidden="true">→</span>';
+    }));
+    document.getElementById('startGame').addEventListener('click', () => {
+      location.href = 'game-screen.html?species=' + encodeURIComponent(selected);
+    });
+  </script>
+</body>
 </html>
