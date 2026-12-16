@@ -75,3 +75,19 @@
 .blueprint-part.part-ionChannels,.blueprint-part.part-aquaporins{width:12px;height:20px;border-radius:5px;background:#7bbbd1}
 .blueprint-part.part-photosystem{width:22px;height:15px;border-radius:5px;background:#85c98a}
 .blueprint-part.part-thylakoids{width:30px;height:15px;border-radius:4px;background:repeating-linear-gradient(0deg,#85c98a 0 3px,#356f48 3px 5px)}
+
+/* Additional propulsion, viral, transport and multicellular components */
+.blueprint-part.part-flagellarMotor,.blueprint-part.part-flagellarRotor,.blueprint-part.part-flagellarStator{width:20px;height:20px;border-radius:50%;background:#7bbbd1;border:3px solid #d9f4ff}
+.blueprint-part.part-basalBody,.blueprint-part.part-flagellarHook{width:14px;height:22px;background:#b8c8d8;border-radius:4px}
+.blueprint-part.part-capsomere{width:12px;height:12px;background:#d79aff;border-radius:4px}
+.blueprint-part.part-tailSpike,.blueprint-part.part-tailBase{width:34px;height:8px;background:#e6c56e;clip-path:polygon(0 0,100% 50%,0 100%)}
+.blueprint-part.part-fiberHub{width:18px;height:18px;background:#8dd9c7;border-radius:50%}
+.blueprint-part.part-genomePackager,.blueprint-part.part-viralPolymerase,.blueprint-part.part-integrase,.blueprint-part.part-reverseTranscriptase,.blueprint-part.part-viroplasm{width:22px;height:22px;background:#bd8fda;border-radius:6px}
+.blueprint-part.part-porin,.blueprint-part.part-effluxPump{width:14px;height:25px;background:#7bbbd1;border-radius:5px}
+.blueprint-part.part-sLayer{width:44px;height:44px;border:4px dotted #c9d6a1;border-radius:50%;background:transparent}
+.blueprint-part.part-membraneAnchor{width:10px;height:17px;background:#a8e8b5;border-radius:4px}
+.blueprint-part.part-extracellularMatrix,.blueprint-part.part-collagen{width:65px;height:5px;background:#b8d8a0}
+.blueprint-part.part-gapJunction,.blueprint-part.part-desmosome{width:20px;height:15px;background:#7bbbd1;border:2px solid #e5f0ed}
+.blueprint-part.part-cellPlate{width:48px;height:5px;background:#85c98a}
+.blueprint-part.part-contractileRing{width:42px;height:42px;border:4px dashed #d79aff;border-radius:50%;background:transparent}
+.blueprint-part.part-pyrenoid{width:19px;height:19px;background:#85c98a;border:3px solid #d9f7ce;border-radius:50%}
