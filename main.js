@@ -56,11 +56,11 @@
     const cells=organism.cells||[],rootMin=.69,siblingMin=.58;
     for(let pass=0;pass<6;pass++){
       for(let i=1;i<cells.length;i++){
-        const c=cells[i],rootDistance=Math.hypot(c.x,c.y)||.001;
-        if(rootDistance<rootMin){c.x=c.x/rootDistance*rootMin;c.y=c.y/rootDistance*rootMin;}
+        const c=cells[i];let rootDistance=Math.hypot(c.x,c.y);
+        if(rootDistance<rootMin){if(rootDistance<.001){const angle=i*2.3999632297;c.x=Math.cos(angle)*rootMin;c.y=Math.sin(angle)*rootMin;}else{c.x=c.x/rootDistance*rootMin;c.y=c.y/rootDistance*rootMin;}}
         for(let j=1;j<i;j++){
-          const other=cells[j],dx=c.x-other.x,dy=c.y-other.y,dist=Math.hypot(dx,dy)||.001;
-          if(dist<siblingMin){const push=(siblingMin-dist)/2,nx=dx/dist,ny=dy/dist;c.x+=nx*push;c.y+=ny*push;other.x-=nx*push;other.y-=ny*push;}
+          const other=cells[j];let dx=c.x-other.x,dy=c.y-other.y,dist=Math.hypot(dx,dy);
+          if(dist<siblingMin){if(dist<.001){const angle=(i+j)*2.3999632297;dx=Math.cos(angle);dy=Math.sin(angle);dist=1;}const push=(siblingMin-dist)/2,nx=dx/dist,ny=dy/dist;c.x+=nx*push;c.y+=ny*push;other.x-=nx*push;other.y-=ny*push;}
         }
       }
     }
