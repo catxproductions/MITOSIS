@@ -52,7 +52,27 @@
       if(this.multicellular){
         return {type:'expansion',count:this.cells.length+1};
       }
-      return {type:'daughter',x:this.x+this.radius*3,y:this.y,radius:Math.max(7,this.radius*.82),color:this.color,age:0};
+      // Mitosis copies the parent's complete cell design and upgrades into the daughter.
+      // Growth and stored energy are reset for the new cell, but its inherited biology is identical.
+      return {
+        type:'daughter',
+        species:this.species,
+        x:this.x+this.radius*3,
+        y:this.y,
+        radius:this.radius,
+        color:this.color,
+        speed:this.speed,
+        energy:Math.max(35,this.energy),
+        growth:0,
+        dna:this.dna,
+        mitochondria:this.mitochondria,
+        multicellular:false,
+        alive:true,
+        parts:{...this.parts},
+        placements:(this.placements||[]).map(part=>({...part})),
+        cells:[{x:0,y:0,angle:0}],
+        age:0
+      };
     }
     unlockMitochondria(){if(this.mitochondria||this.dna<4)return false;this.dna-=4;this.mitochondria=true;return true;}
     unlockMulticellular(){if(this.species!=='cell'||this.multicellular||this.dna<8)return false;this.dna-=8;this.multicellular=true;return true;}

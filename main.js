@@ -5,7 +5,7 @@
     const saved=JSON.parse(sessionStorage.getItem('mitosis-save')||'null');
     if(saved&&saved.species===organism.species){
       ['x','y','energy','growth','dna','mitochondria','multicellular','alive'].forEach(k=>{if(saved[k]!==undefined)organism[k]=saved[k];});
-      organism.parts=saved.parts||{};organism.placements=saved.placements||[];organism.applyParts(organism.parts);
+      organism.parts=saved.parts||{};organism.placements=saved.placements||[];organism.applyParts(organism.parts);organism.placements=Array.isArray(saved.placements)?saved.placements:[];
       if(saved.multicellular){organism.multicellular=true;organism.cells=saved.cells||[{x:0,y:0,angle:0}];}
       sessionStorage.removeItem('mitosis-save');
     }
