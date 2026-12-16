@@ -12,11 +12,11 @@
   const $=id=>document.getElementById(id);
   let save;
   try { save=JSON.parse(sessionStorage.getItem('mitosis-save')||'null'); } catch { save=null; }
-  if(!save || !save.species) { location.href='game-screen.html'; return; }
-  save.parts=save.parts||{};
+  if(!save || !save.species) { location.href='game-screen.html?species='+encodeURIComponent(save.species); return; }
+  save.parts=save.parts||{};\n  const gameUrl='game-screen.html?species='+encodeURIComponent(save.species);\n  document.getElementById('returnGame').href=gameUrl;
   const params=new URLSearchParams(location.search), evolution=params.get('evolution');
   const evolutionCosts={mitochondria:4,multicellular:8};
-  if(evolution==='multicellular' && save.species!=='cell') { location.href='game-screen.html'; return; }
+  if(evolution==='multicellular' && save.species!=='cell') { location.href=gameUrl; return; }
   const evoCost=evolutionCosts[evolution]||0;
   const title=evolution==='mitochondria'?'Design your mitochondria-era cell':evolution==='multicellular'?'Prepare for multicellularity':'Redesign your organism';
   $('editorIntro').textContent=title+'. You can add structures before returning to the microscopic world.';
@@ -44,7 +44,7 @@
     if(evoCost && remaining<evoCost){$('editorMessage').textContent='You need '+evoCost+' DNA reserved for this evolution. Remove some parts or cancel.';return;}
     if(evolution==='mitochondria'){save.mitochondria=true;remaining-=evoCost;}
     if(evolution==='multicellular'){save.multicellular=true;remaining-=evoCost;save.cells=[{x:0,y:0,angle:0},{x:0,y:0,angle:0},{x:0,y:0,angle:2.094},{x:0,y:0,angle:4.189}];}
-    save.dna=remaining;save.parts=selected;sessionStorage.setItem('mitosis-save',JSON.stringify(save));location.href='game-screen.html';
+    save.dna=remaining;save.parts=selected;sessionStorage.setItem('mitosis-save',JSON.stringify(save));location.href=gameUrl;
   });
   render();
 })();
