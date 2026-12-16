@@ -1,6 +1,41 @@
-<!DOCTYPE HTML>
-<html>
-  <head>
-    <title>MITOSIS - In game</title>
-  </head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MITOSIS — Cellular stage</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="game-body">
+  <header class="game-topbar">
+    <a class="brand" href="index.html">MITOSIS<span>.</span></a>
+    <div class="stage-label"><span class="live-dot"></span> CELLULAR STAGE</div>
+    <a class="text-link" href="game-menu.html">Change organism</a>
+  </header>
+  <main class="game-layout">
+    <section class="world-panel">
+      <canvas id="world" aria-label="Microscopic environment"></canvas>
+      <div class="world-hint">WASD / ARROW KEYS TO MOVE <span>·</span> COLLECT NUTRIENTS</div>
+      <div id="toast" class="toast" role="status"></div>
+    </section>
+    <aside class="control-panel">
+      <div class="panel-heading"><div class="eyebrow">YOUR ORGANISM</div><h2 id="organismName">Regular cell</h2><p id="organismDescription">A new life begins.</p></div>
+      <div class="stat-block">
+        <div class="stat-line"><span>ENERGY</span><strong id="energyValue">100</strong></div><div class="meter"><span id="energyBar"></span></div>
+        <div class="stat-line"><span>GROWTH</span><strong id="growthValue">0%</strong></div><div class="meter growth-meter"><span id="growthBar"></span></div>
+        <div class="stat-line"><span>DNA POINTS</span><strong id="dnaValue">0</strong></div>
+      </div>
+      <div class="evolution-section"><div class="eyebrow">EVOLUTION</div>
+        <article class="upgrade-card" id="mitochondriaCard"><div><strong>Mitochondria</strong><p>Unlock efficient energy production.</p></div><button id="mitochondriaButton" type="button">4 DNA</button></article>
+        <article class="upgrade-card" id="multicellularCard"><div><strong>Multicellularity</strong><p>Grow into a cooperating cell colony.</p></div><button id="multicellularButton" type="button">8 DNA</button></article>
+        <div id="evolutionNote" class="evolution-note">Collect nutrients to grow and earn DNA points.</div>
+      </div>
+      <div class="organism-footer"><span id="cellCount">1 CELL</span><button id="pauseButton" class="pause-button" type="button">Pause</button></div>
+    </aside>
+  </main>
+  <script src="MITOSIS.js"></script>
+  <script src="npcs.js"></script>
+  <script src="rendering.js"></script>
+  <script src="main.js"></script>
+</body>
 </html>
