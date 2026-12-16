@@ -57,7 +57,32 @@
     {id:'ionChannels',name:'Ion channels',kind:'TRANSPORT',cost:2,desc:'Selective channels for charged particles.'},
     {id:'aquaporins',name:'Aquaporins',kind:'TRANSPORT',cost:2,desc:'Water-channel proteins for fluid exchange.'},
     {id:'photosystem',name:'Photosystems',kind:'ENERGY',cost:3,desc:'Light-harvesting complexes that support photosynthesis.'},
-    {id:'thylakoids',name:'Thylakoid stacks',kind:'ENERGY',cost:2,desc:'Internal membrane stacks in photosynthetic organelles.'}
+    {id:'thylakoids',name:'Thylakoid stacks',kind:'ENERGY',cost:2,desc:'Internal membrane stacks in photosynthetic organelles.'},
+    {id:'basalBody',name:'Flagellar basal body',kind:'PROPULSION',cost:2,desc:'Anchors a flagellum to the cell envelope.'},
+    {id:'flagellarHook',name:'Flagellar hook',kind:'PROPULSION',cost:1,desc:'Flexible connector between the motor and filament.'},
+    {id:'flagellarMotor',name:'Flagellar motor',kind:'PROPULSION',cost:3,desc:'Rotary motor that drives flagellar movement.'},
+    {id:'flagellarRotor',name:'Flagellar rotor',kind:'PROPULSION',cost:2,desc:'Rotating motor component for a flagellar assembly.'},
+    {id:'flagellarStator',name:'Flagellar stator',kind:'PROPULSION',cost:2,desc:'Stationary motor component that generates torque.'},
+    {id:'capsomere',name:'Capsomeres',kind:'VIRAL ASSEMBLY',cost:2,desc:'Repeating protein subunits that form a viral capsid.'},
+    {id:'tailSpike',name:'Tail spike',kind:'VIRAL ASSEMBLY',cost:2,desc:'A pointed tail-end structure for stable host contact.'},
+    {id:'fiberHub',name:'Tail-fiber hub',kind:'VIRAL ASSEMBLY',cost:2,desc:'Central connector that organizes multiple tail fibers.'},
+    {id:'tailBase',name:'Tail base',kind:'VIRAL ASSEMBLY',cost:2,desc:'Reinforces the base of a bacteriophage tail.'},
+    {id:'genomePackager',name:'Genome packaging core',kind:'VIRAL ASSEMBLY',cost:3,desc:'A molecular assembly that packages genetic material into the capsid.'},
+    {id:'viralPolymerase',name:'Viral polymerase',kind:'VIRAL GENETICS',cost:3,desc:'An enzyme component for copying a viral genome.'},
+    {id:'integrase',name:'Integrase',kind:'VIRAL GENETICS',cost:3,desc:'A viral enzyme component represented as a selectable structure.'},
+    {id:'reverseTranscriptase',name:'Reverse transcriptase',kind:'VIRAL GENETICS',cost:3,desc:'An enzyme component used by some viruses to copy genetic information.'},
+    {id:'viroplasm',name:'Viroplasm',kind:'VIRAL GENETICS',cost:3,desc:'A specialized region where viral components are assembled.'},
+    {id:'porin',name:'Porin',kind:'TRANSPORT',cost:2,desc:'A channel protein that allows selected molecules through an outer membrane.'},
+    {id:'effluxPump',name:'Efflux pump',kind:'TRANSPORT',cost:3,desc:'A membrane complex that moves selected materials out of the cell.'},
+    {id:'sLayer',name:'S-layer',kind:'SUPPORT',cost:2,desc:'A regular protein layer that supports and protects the cell surface.'},
+    {id:'membraneAnchor',name:'Membrane anchors',kind:'ATTACHMENT',cost:1,desc:'Small proteins that secure structures to the membrane.'},
+    {id:'extracellularMatrix',name:'Extracellular matrix',kind:'MULTICELLULAR',cost:3,desc:'A supportive material that helps neighboring cells form tissue.'},
+    {id:'collagen',name:'Collagen fibers',kind:'MULTICELLULAR',cost:2,desc:'Flexible support fibers between cells.'},
+    {id:'gapJunction',name:'Gap junction',kind:'MULTICELLULAR',cost:3,desc:'A connection that allows neighboring cells to exchange signals.'},
+    {id:'desmosome',name:'Desmosome',kind:'MULTICELLULAR',cost:2,desc:'A strong anchoring junction between neighboring cells.'},
+    {id:'cellPlate',name:'Cell plate',kind:'DIVISION',cost:3,desc:'A structure associated with plant-cell division.'},
+    {id:'contractileRing',name:'Contractile ring',kind:'DIVISION',cost:3,desc:'A ring of fibers involved in cell separation during division.'},
+    {id:'pyrenoid',name:'Pyrenoid',kind:'PHOTOSYNTHESIS',cost:2,desc:'A carbon-fixation compartment in some photosynthetic cells.'}
   ];
   const $=id=>document.getElementById(id);
   let save;
