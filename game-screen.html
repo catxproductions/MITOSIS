@@ -31,6 +31,17 @@
         <div id="evolutionNote" class="evolution-note">Collect nutrients to grow and earn DNA points.</div>
       </div>
       <section class="ability-section" id="abilitySection"><div class="eyebrow">SPECIAL ABILITY</div><button id="injectButton" class="ability-button" type="button" hidden>INJECT HOST</button><p id="infectionHint" class="ability-hint">Special controls appear when your organism has an ability.</p></section>
+      <section class="dev-section"><button id="devToggle" class="dev-toggle" type="button">DEV MODE</button><div id="devPanel" class="dev-panel" hidden>
+        <div class="eyebrow">DEVELOPER CONSOLE</div>
+        <label>Spawn organism<select id="devSpawnSpecies"><option value="cell">Regular cell</option><option value="bacteria">Bacteria</option><option value="virus">Virus</option><option value="amoeba">Amoeba</option></select></label><button id="devSpawn" type="button">Spawn organism</button>
+        <label>Switch player species<select id="devSpecies"><option value="cell">Regular cell</option><option value="bacteria">Bacteria</option><option value="virus">Virus</option><option value="amoeba">Amoeba</option></select></label><button id="devSwitch" type="button">Switch species</button>
+        <label>Part ID<input id="devPart" type="text" placeholder="mitochondrion"></label><label>Part count<input id="devPartCount" type="number" min="0" max="20" value="1"></label><button id="devApplyPart" type="button">Apply part count</button>
+        <div class="dev-grid"><label>Energy<input id="devEnergy" type="number" value="150"></label><label>Growth %<input id="devGrowth" type="number" value="100"></label><label>DNA<input id="devDNA" type="number" value="99"></label></div><button id="devSetStats" type="button">Set stats</button>
+        <div class="dev-grid"><label>World X<input id="devX" type="number" value="0"></label><label>World Y<input id="devY" type="number" value="0"></label></div><button id="devTeleport" type="button">Teleport</button>
+        <label class="dev-check"><input id="devInvincible" type="checkbox"> Invincibility</label><button id="devNutrients" type="button">Spawn 30 nutrients</button><button id="devMitosis" type="button">Force mitosis</button><button id="devReplicate" type="button">Force viral replication</button>
+        <div class="dev-grid"><button id="devPause" type="button">Pause simulation</button><button id="devStep" type="button">Advance one frame</button></div>
+        <div class="dev-debug" id="devDebug">Debug data updates during play.</div>
+      </div></section>
       <div class="organism-footer"><span id="cellCount">1 CELL</span><button id="mitosisButton" class="pause-button" type="button" disabled>MITOSIS</button><button id="cellEditorButton" class="pause-button" type="button">Cell editor</button><button id="pauseButton" class="pause-button" type="button">Pause</button></div>
     </aside>
   </main>
