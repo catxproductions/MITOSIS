@@ -29,6 +29,7 @@
     for(let y=Math.floor((cy-h/2)/grid)*grid;y<cy+h/2+grid;y+=grid){ctx.beginPath();ctx.moveTo(cx-w/2-100,y);ctx.lineTo(cx+w/2+100,y);ctx.stroke();}
     for(const n of world.nutrients){ctx.save();ctx.shadowColor='#a8e8b5';ctx.shadowBlur=12;ctx.fillStyle='#a8e8b5';ctx.globalAlpha=.75+.25*Math.sin(world.time*2+n.phase);ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();ctx.restore();}
     for(const npc of world.npcs)cell(ctx,npc.x,npc.y,npc.radius,npc.hosted?'#8a718f':npc.color,false);
+    for(const daughter of (world.daughters||[]))cell(ctx,daughter.x,daughter.y,daughter.radius,daughter.color,true);
     if(player.multicellular)player.cells.forEach((c,i)=>{if(i>0)cell(ctx,player.x+c.x,player.y+c.y,player.radius*.72,player.color);});
     drawParts(ctx,player);cell(ctx,player.x,player.y,player.radius,player.color);ctx.restore();
     ctx.fillStyle='rgba(190,225,218,.55)';ctx.font='11px sans-serif';ctx.fillText('MICROSCOPIC ENVIRONMENT',18,24);
