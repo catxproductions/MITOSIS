@@ -16,10 +16,10 @@
         const [color,width]=style,tx=(Number(item.x)||0)*p.radius*2.5,ty=(Number(item.y)||0)*p.radius*2.5;
         const angle=Math.atan2(ty,tx),length=Math.hypot(tx,ty)||p.radius;
         ctx.save();ctx.translate(tx,ty);ctx.rotate(angle);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineCap='round';
-        if(item.id==='capsid'||item.id==='nucleus'||item.id==='endospore'||item.id==='mitochondrion'||item.id==='lysosome'||item.id==='peroxisome'||item.id==='vacuole'||item.id==='contractileVacuole'||item.id==='eyespot'||item.id==='chromatophore'||item.id==='magnetosome'||item.id==='toxinGland'||item.id==='vesicles'||item.id==='plasmid'||item.id==='nucleoid'||item.id==='genomeSpool'){
+        if(item.id==='capsid'||item.id==='nucleus'||item.id==='endospore'||item.id==='lysosome'||item.id==='peroxisome'||item.id==='vacuole'||item.id==='contractileVacuole'||item.id==='eyespot'||item.id==='chromatophore'||item.id==='magnetosome'||item.id==='toxinGland'||item.id==='vesicles'){
           ctx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;const x=Math.cos(a)*(item.id==='capsid'?13:10),y=Math.sin(a)*(item.id==='capsid'?13:10);if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.fillStyle=item.id==='capsid'?'#8f68b8':color;ctx.fill();ctx.stroke();
         }else if(item.id==='mitochondrion'){ctx.beginPath();ctx.ellipse(0,0,15,8,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(-10,0);ctx.quadraticCurveTo(-5,-7,0,0);ctx.quadraticCurveTo(6,7,11,0);ctx.strokeStyle='#fff0d0';ctx.stroke();
-        }else if(item.id==='genome'||item.id==='plasmid'||item.id==='nucleoid'||item.id==='genomeSpool'){
+        }else if(item.id==='genome'){
           ctx.beginPath();for(let k=0;k<36;k++){const a=k*.45,rad=2+k*.22;const x=Math.cos(a)*rad,y=Math.sin(a)*rad;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();
         }else if(item.id==='golgi'||item.id==='roughER'||item.id==='smoothER'||item.id==='thylakoids'){for(let k=0;k<4;k++){ctx.beginPath();ctx.ellipse(0,(k-1.5)*4,13,3,0,0,Math.PI*2);ctx.stroke();}
         }else if(item.id==='baseplate'){
@@ -63,7 +63,7 @@
     for(const npc of world.npcs)cell(ctx,npc.x,npc.y,npc.radius,npc.hosted?'#8a718f':npc.color,false);
     for(const daughter of (world.daughters||[]))cell(ctx,daughter.x,daughter.y,daughter.radius,daughter.color,true);
     if(player.multicellular)player.cells.forEach((c,i)=>{if(i>0)cell(ctx,player.x+c.x,player.y+c.y,player.radius*.72,player.color);});
-    drawParts(ctx,player);cell(ctx,player.x,player.y,player.radius,player.color);ctx.restore();
+    cell(ctx,player.x,player.y,player.radius,player.color);drawParts(ctx,player);ctx.restore();
     ctx.fillStyle='rgba(190,225,218,.55)';ctx.font='11px sans-serif';ctx.fillText('MICROSCOPIC ENVIRONMENT',18,24);
   }
   window.MITOSIS_RENDER={draw};
