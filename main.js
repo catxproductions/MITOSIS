@@ -42,12 +42,25 @@
   }
   function update(dt){
     updateInput();organism.update(dt,input,world);window.MITOSIS_NPCS.update(world.npcs,dt,organism);world.time+=dt;
-    for(let i=world.nutrients.length-1;i>=0;i--){const n=world.nutrients[i];if(Math.hypot(n.x-organism.x,n.y-organism.y)<organism.radius+n.r+5){
+    for(let i=world.nutrients.length-1;i>=0;i--){const n=world.nutrients[i];if(Math.hypot(n.x-organism.x,n.y-organism.y)<organism.radius+n.r+5+(organism.parts.pseudopodia||0)*4){
       if(organism.species==='virus'){showToast('Viruses need a host to replicate. Find a host cell.');organism.energy=Math.min(150,organism.energy+1);}
       else{organism.collect(n.energy);if((organism.parts.filopodia||0)>0&&Math.random()<.12)organism.collect(1);}
       world.nutrients.splice(i,1);
     }}
-    for(const npc of world.npcs)if(Math.hypot(npc.x-organism.x,npc.y-organism.y)<npc.radius+organism.radius&&organism.species==='virus'&&!npc.hosted){npc.hosted=true;organism.collect(8);showToast('Host reached. Viral replication resources acquired.');}
+    for(let i=world.npcs.length-1;i>=0;i--){
+      const npc=world.npcs[i],distance=Math.hypot(npc.x-organism.x,npc.y-organism.y);
+      if(distance<npc.radius+organism.radius+(organism.parts.invadopodia||0)*5){
+        if(organism.species==='virus'&&!npc.hosted){npc.hosted=true;organism.collect(8);showToast('Host reached. Viral replication resources acquired.');}
+        else if((organism.parts.spikes||0)>0){
+          npc.health=npc.health===undefined?3:npc.health;
+          npc.contactCooldown=(npc.contactCooldown||0)-dt;
+          if(npc.contactCooldown<=0){npc.health-=organism.parts.spikes;npc.contactCooldown=.9;if(npc.health<=0){world.npcs.splice(i,1);organism.dna+=1;showToast('A cell structure interaction earned 1 DNA.');}}
+        }else if((organism.parts.invadopodia||0)>0){
+          npc.contactCooldown=(npc.contactCooldown||0)-dt;
+          if(npc.contactCooldown<=0){npc.contactCooldown=1.2;organism.energy=Math.min(150,organism.energy+2*organism.parts.invadopodia);}
+        }
+      }
+    }
     while(world.nutrients.length<95)world.nutrients.push({...randomPoint(),r:2.5+Math.random()*2.5,energy:4+Math.random()*3,phase:Math.random()*6.28});
     if(toastTimer>0&&(toastTimer-=dt)<=0)$('toast').classList.remove('visible');updateUI();
     if(!organism.alive){paused=true;$('pauseButton').textContent='Restart';$('pauseButton').onclick=()=>location.reload();showToast('Your organism ran out of energy. Restart to try again.');}
