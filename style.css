@@ -160,3 +160,8 @@
 .size-upgrade-card>div{min-width:0}.size-upgrade-card strong{display:block;font-size:14px}.size-upgrade-card p{font-size:10px;line-height:1.5;color:var(--muted);margin:5px 0}.size-upgrade-card small{font:9px 'DM Mono',monospace;color:#d8c58e}
 .size-upgrade-card button{flex-shrink:0;padding:10px 12px;background:#2a7468;border:1px solid #66b9a6;border-radius:3px;color:#f0fffa;font:10px 'DM Mono',monospace;cursor:pointer}
 .size-upgrade-card button:disabled{opacity:.4;cursor:default}
+
+.daughter-section{padding:12px;margin:10px 0;background:#102b31;border:1px solid var(--line);border-radius:4px}
+.daughter-list{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.daughter-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font:9px 'DM Mono',monospace;color:var(--muted)}
+.daughter-row button{padding:6px 9px;background:#245e58;border:1px solid #5cae9b;border-radius:3px;color:#effff9;font:9px 'DM Mono',monospace;cursor:pointer}
