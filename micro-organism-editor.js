@@ -33,7 +33,7 @@
   let selected='epithelial',erase=false;
   let grid=Array.isArray(save.microTissues)&&save.microTissues.length===W*H?save.microTissues.slice():Array(W*H).fill('');
   // Migrate body plans made in the previous editor into equivalent tissue layouts.
-  if(!Array.isArray(save.microTissues)&&save.microOrgans){
+  if((!Array.isArray(save.microTissues)||save.microTissues.length===0)&&save.microOrgans){
     let cursor=0;
     const legacy=[
       ['muscleBundle',Number(save.microOrgans.muscles)||0],['skin',Number(save.microOrgans.skin)||0],
