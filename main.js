@@ -31,6 +31,7 @@
     }
   }catch(e){console.warn('Could not restore cell design',e);}
   const canvas=document.getElementById('world'),ctx=canvas.getContext('2d'),world={boundary:1050,nutrients:[],npcs:[],daughters:restoredDaughters,time:0};
+  world.daughters.forEach((d,i)=>{if(!d.id)d.id='daughter-restored-'+i;});
   const input={x:0,y:0,engulf:false};let paused=false,lastTime=0,toastTimer=0;let infectionCooldown=0,devMode=false,invincible=false,npcSizeScale=1;
   const $=id=>document.getElementById(id),keys=new Set();
   const showToast=message=>{$('toast').textContent=message;$('toast').classList.add('visible');toastTimer=2.5;};
