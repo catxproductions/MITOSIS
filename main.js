@@ -55,6 +55,8 @@
       location.href='micro-organism-editor.html';return;
     }
     $('stageName').textContent=organism.clusterStage?'CLUSTER STAGE':'CELLULAR STAGE';
+    $('clusterStatus').hidden=!organism.clusterStage;
+    if(organism.clusterStage){const labels={mouth:'Mouth',stomach:'Stomach',intestine:'Intestine',muscles:'Muscles',heart:'Heart',lungs:'Lungs',gills:'Gills',nerves:'Nerves',senses:'Sensory organs',skeleton:'Support',skin:'Protective covering',kidneys:'Filtration'};const active=Object.entries(organism.microOrgans||{}).filter(([,count])=>count>0).map(([id,count])=>(labels[id]||id)+(count>1?' ×'+count:''));$('organStatus').textContent=active.length?active.join(' · '):'No organs installed yet. Open the Micro Organism Editor to build your body.';}
     $('energyValue').textContent=Math.round(organism.energy);$('energyBar').style.width=organism.energy/150*100+'%';
     $('growthValue').textContent=Math.round(organism.growth)+'%';$('growthBar').style.width=organism.growth+'%';
     $('mitosisButton').disabled=organism.growth<100||organism.energy<45||!organism.alive;
