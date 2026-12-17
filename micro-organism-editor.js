@@ -44,7 +44,28 @@
   const gameUrl='game-screen.html?species='+encodeURIComponent(save.species);
   $('returnGame').href=gameUrl;
   const countTissues=()=>grid.reduce((out,id)=>(id&&(out[id]=(out[id]||0)+1),out),{});
-  function organStatus(counts,recipe){const possible=Math.min(...Object.entries(recipe.needs).map(([id,n])=>Math.floor((counts[id]||0)/n)));return Number.isFinite(possible)?possible:0;}
+  function tissueRegions(){
+    const seen=new Set(),regions=[];
+    for(let start=0;start<grid.length;start++){
+      if(!grid[start]||seen.has(start))continue;
+      const queue=[start],counts={};seen.add(start);
+      while(queue.length){
+        const index=queue.shift(),id=grid[index];counts[id]=(counts[id]||0)+1;
+        const x=index%W,y=Math.floor(index/W),neighbors=[];
+        if(x>0)neighbors.push(index-1);if(x<W-1)neighbors.push(index+1);
+        if(y>0)neighbors.push(index-W);if(y<H-1)neighbors.push(index+W);
+        for(const next of neighbors)if(grid[next]&&!seen.has(next)){seen.add(next);queue.push(next);}
+      }
+      regions.push(counts);
+    }
+    return regions;
+  }
+  function organStatus(counts,recipe){
+    return tissueRegions().reduce((total,region)=>{
+      const possible=Math.min(...Object.entries(recipe.needs).map(([id,n])=>Math.floor((region[id]||0)/n)));
+      return total+(Number.isFinite(possible)?possible:0);
+    },0);
+  }
   function render(){
     const counts=countTissues(),total=grid.filter(Boolean).length;
     $('microDNA').textContent=Math.floor(dna);$('tissueTotal').textContent=total;$('tissueCount').textContent=total+' TISSUE CLUSTERS';$('organCount').textContent=RECIPES.reduce((n,r)=>n+organStatus(counts,r),0);
