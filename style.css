@@ -172,3 +172,41 @@
 .daughter-actions button{min-width:48px;padding:7px 9px;font-size:9px;letter-spacing:.06em}
 .daughter-row>span{min-width:0;overflow-wrap:anywhere}
 @media(max-width:520px){.daughter-row{align-items:flex-start;flex-direction:column}.daughter-actions{width:100%}.daughter-actions button{flex:1}}
+
+
+/* Cluster ecosystem: zoomed-out fluid microhabitat */
+.cluster-stage-view .world-panel:after{content:'CLUSTER ECOSYSTEM · FLUID HABITAT';position:absolute;left:18px;top:18px;z-index:2;padding:7px 10px;border:1px solid #467b78;background:#071a20d9;color:#9de8db;font:9px 'DM Mono',monospace;letter-spacing:.12em;pointer-events:none}
+.cluster-stage-view .world-hint{color:#9de8db}
+.cluster-stage-view .world-panel{background:radial-gradient(ellipse at 50% 50%,#123943,#071a20 75%)}
+.cluster-stage-view #world{filter:saturate(1.12)}
+/* Tissue Foundry: a cellular architecture tool, not a humanoid body plan */
+.tissue-editor-body{background:radial-gradient(ellipse at 20% 0%,#12343a,#071a20 65%)}
+.tissue-layout{max-width:1450px;margin:0 auto;padding:24px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,.7fr);gap:18px}
+.tissue-workbench,.tissue-library{min-width:0;padding:22px;background:#0d292f;border:1px solid var(--line);border-radius:7px}
+.tissue-workbench h1{font-size:clamp(36px,5vw,58px);letter-spacing:-.06em;margin:8px 0}.tissue-workbench h1 span{color:var(--teal)}
+.tissue-board-shell{padding:12px;margin:18px 0 8px;background:radial-gradient(circle at 50% 50%,#16454a,#071a20 85%);border:1px solid #28545a;border-radius:7px;overflow:auto}
+.tissue-board{display:grid;grid-template-columns:repeat(12,minmax(24px,1fr));gap:4px;min-width:360px;aspect-ratio:4/3;max-height:590px}
+.tissue-tile{position:relative;min-width:0;border:1px solid #284a50;border-radius:4px;background:rgba(4,19,24,.68);color:#071a20;font:700 clamp(10px,1.5vw,16px) 'DM Mono',monospace;cursor:pointer;transition:transform .12s,border-color .12s,filter .12s}
+.tissue-tile:hover{transform:scale(1.06);border-color:#eafff8;z-index:1}
+.tissue-tile.filled{background:color-mix(in srgb,var(--tissue-color) 75%,#09242a);border-color:var(--tissue-color);box-shadow:inset 0 0 14px #ffffff22,0 0 10px color-mix(in srgb,var(--tissue-color) 35%,transparent)}
+.tissue-board-footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font:9px 'DM Mono',monospace;letter-spacing:.08em}
+.tissue-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;padding:15px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tissue-stats div{display:flex;flex-direction:column;gap:6px}.tissue-stats span{font:9px 'DM Mono',monospace;color:var(--muted)}.tissue-stats strong{font:22px 'DM Mono',monospace;color:var(--teal)}
+.tissue-actions,.tissue-tools{display:flex;gap:10px;justify-content:space-between;margin-top:18px}.tissue-actions button{flex:1}
+.tissue-library h2{font-size:25px;margin:8px 0 5px}
+.tissue-palette{display:grid;gap:7px;margin:15px 0}
+.tissue-choice{display:flex;align-items:center;gap:12px;text-align:left;padding:10px;background:#092128;border:1px solid var(--line);border-radius:4px;color:var(--text);cursor:pointer}
+.tissue-choice.active{border-color:var(--teal);background:#143b3c;box-shadow:inset 3px 0 var(--teal)}
+.tissue-swatch{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:8px;background:var(--tissue-color);color:#071a20;font:700 16px 'DM Mono',monospace}
+.tissue-choice>span:last-child{display:grid;gap:3px}.tissue-choice strong{font-size:12px}.tissue-choice small,.tissue-choice em{font:9px 'DM Mono',monospace;color:var(--muted);font-style:normal}.tissue-choice em{font:10px Manrope,Arial,sans-serif}
+.organ-recipe-panel{padding:14px;margin-top:18px;background:#091f25;border:1px solid var(--line);border-radius:5px}
+.organ-recipe-panel h3{font-size:15px;margin:7px 0 12px}
+.organ-recipes{display:grid;gap:7px}
+.organ-recipe{display:grid;gap:4px;padding:9px;border-left:3px solid #49656a;background:#102b31}
+.organ-recipe.complete{border-left-color:var(--teal);background:#123b37}
+.organ-recipe strong{font-size:11px}.organ-recipe small,.organ-recipe span{font:9px 'DM Mono',monospace;color:var(--muted)}
+.organ-recipe.complete span{color:var(--teal)}
+.tissue-tools button{flex:1;padding:10px}
+.tissue-tools button.active{border-color:var(--teal);color:var(--teal);background:#143b3c}
+@media(max-width:900px){.tissue-layout{grid-template-columns:1fr;padding:12px}.tissue-library{order:2}.tissue-board{max-height:420px}.tissue-workbench,.tissue-library{padding:15px}}
+@media(max-width:480px){.tissue-stats strong{font-size:17px}.tissue-board-shell{padding:6px}.tissue-board{gap:3px;min-width:300px}.tissue-board-footer{font-size:8px}}
