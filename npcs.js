@@ -1,10 +1,14 @@
 /* MITOSIS — autonomous ambient organisms: foraging, adaptation and reproduction */
 (() => {
   const colors=['#8db5a6','#b5a4cf','#d1ad78','#7eabb9','#d18f83','#8ca9d4'];
+  const SPECIES_RADII={cell:30,bacteria:32,amoeba:36,virus:5};
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   function createPopulation(count,randomPoint){
     return Array.from({length:count},(_,i)=>{
-      const p=randomPoint(),species=['cell','bacteria','amoeba'][i%3],radius=8+Math.random()*7;
+      const p=randomPoint(),species=['cell','bacteria','amoeba'][i%3];
+      // Ambient cells use the same species scale as the playable organism.
+      // Viruses remain tiny so the cell/virus size contrast is visible throughout the world.
+      const radius=SPECIES_RADII[species]*(.9+Math.random()*.2);
       return {x:p.x,y:p.y,radius,speed:12+Math.random()*22,angle:Math.random()*Math.PI*2,turnTimer:Math.random()*2,
         color:colors[i%colors.length],species,energy:75+Math.random()*35,growth:Math.random()*35,dna:0,
         cells:[{x:0,y:0}],parts:{},placements:[],multicellular:false,age:0,health:3,hosted:false,
@@ -19,7 +23,7 @@
   function evolve(npc){
     const tier=npc.evolutionTier||0;
     if(npc.dna>=2&&tier<1){npc.parts.flagellum=1;npc.speed*=1.18;npc.evolutionTier=1;return 'propulsion';}
-    if(npc.dna>=4&&tier<2){npc.parts.cellWall=1;npc.radius=Math.min(22,npc.radius+.8);npc.evolutionTier=2;return 'protection';}
+    if(npc.dna>=4&&tier<2){npc.parts.cellWall=1;npc.radius=Math.min(SPECIES_RADII[npc.species]*1.5,npc.radius+1.5);npc.evolutionTier=2;return 'protection';}
     if(npc.dna>=6&&tier<3){npc.parts.filopodia=2;npc.evolutionTier=3;return 'sensing';}
     if(npc.dna>=8&&tier<4&&npc.species==='cell'){npc.multicellular=true;npc.cells.push({x:npc.radius*2.05,y:0});npc.evolutionTier=4;return 'multicellularity';}
     return null;
@@ -52,7 +56,7 @@
         }else if(npcs.length<42){
           const angle=Math.random()*Math.PI*2,offset=npc.radius*2.1;
           npcs.push({...npc,x:npc.x+Math.cos(angle)*offset,y:npc.y+Math.sin(angle)*offset,
-            radius:npc.radius*.88,energy:Math.max(30,npc.energy*.72),growth:0,dna:0,
+            radius:npc.radius,energy:Math.max(30,npc.energy*.72),growth:0,dna:0,
             cells:[{x:0,y:0}],parts:{...npc.parts},placements:(npc.placements||[]).map(p=>({...p})),
             multicellular:false,age:0,evolutionTier:npc.evolutionTier||0,turnTimer:Math.random()*2});
         }
