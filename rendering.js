@@ -6,6 +6,16 @@
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=color;ctx.globalAlpha=.65;ctx.lineWidth=1.5;ctx.stroke();
     ctx.fillStyle='#142b31';ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(r*.15,r*.05,r*.28,0,Math.PI*2);ctx.fill();ctx.restore();
   }
+  function drawOrganism(ctx,p,glow=false){
+    if(p.species!=='virus'){cell(ctx,p.x,p.y,p.radius,p.color,glow);return;}
+    const r=Math.max(7.5,p.radius||5),color='#d79aff';
+    ctx.save();ctx.translate(p.x,p.y);ctx.shadowColor=color;ctx.shadowBlur=14;
+    ctx.strokeStyle='#efcfff';ctx.lineWidth=1.6;ctx.fillStyle='#8e62b7';
+    for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.save();ctx.rotate(a);ctx.beginPath();ctx.moveTo(r*.68,0);ctx.lineTo(r*1.55,0);ctx.stroke();ctx.beginPath();ctx.arc(r*1.55,0,1.8,0,Math.PI*2);ctx.fillStyle='#f1d9ff';ctx.fill();ctx.restore();}
+    ctx.beginPath();ctx.arc(0,0,r*.78,0,Math.PI*2);ctx.fillStyle='#8e62b7';ctx.fill();ctx.stroke();
+    ctx.shadowBlur=0;ctx.beginPath();ctx.arc(0,0,r*.38,0,Math.PI*2);ctx.fillStyle='#e5b9ff';ctx.fill();
+    ctx.restore();
+  }
   function drawParts(ctx,p){
     const allPlacements=Array.isArray(p.placements)?p.placements:null;
     const placements=(allPlacements||[]).filter(item=>(item.compartment||'external')==='external'&&Number(item.cellIndex||0)===Number(p.cellIndex||0)),parts=p.parts||{};
@@ -61,12 +71,17 @@
   }
   function draw(ctx,canvas,world,player){
     const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);ctx.fillStyle='#071a20';ctx.fillRect(0,0,w,h);
-    const cx=player.x,cy=player.y;ctx.save();ctx.translate(w/2-cx,h/2-cy);
+    const cx=player.x,cy=player.y;ctx.save();const zoom=world.clusterView?.58:1;ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-cx,-cy);
     const grid=100;ctx.strokeStyle='rgba(116,180,174,.055)';ctx.lineWidth=1;
     for(let x=Math.floor((cx-w/2)/grid)*grid;x<cx+w/2+grid;x+=grid){ctx.beginPath();ctx.moveTo(x,cy-h/2-100);ctx.lineTo(x,cy+h/2+100);ctx.stroke();}
     for(let y=Math.floor((cy-h/2)/grid)*grid;y<cy+h/2+grid;y+=grid){ctx.beginPath();ctx.moveTo(cx-w/2-100,y);ctx.lineTo(cx+w/2+100,y);ctx.stroke();}
-    for(const n of world.nutrients){ctx.save();ctx.shadowColor='#a8e8b5';ctx.shadowBlur=12;ctx.fillStyle='#a8e8b5';ctx.globalAlpha=.75+.25*Math.sin(world.time*2+n.phase);ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();ctx.restore();}
-    for(const npc of world.npcs){cell(ctx,npc.x,npc.y,npc.radius,npc.infected?'#b45d83':(npc.hosted?'#8a718f':npc.color),false);if(npc.infected){ctx.save();ctx.strokeStyle='#d79aff';ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.beginPath();ctx.arc(npc.x,npc.y,npc.radius+4+Math.sin(world.time*5)*2,0,Math.PI*2);ctx.stroke();ctx.restore();}if(npc.multicellular)(npc.cells||[]).slice(1).forEach((c,i)=>{const attached={...npc,x:npc.x+c.x,y:npc.y+c.y,cellIndex:i+1,placements:(npc.placements||[]).filter(p=>Number(p.cellIndex||0)===i+1)};cell(ctx,attached.x,attached.y,npc.radius*.72,npc.color,false);drawParts(ctx,attached);});drawParts(ctx,{...npc,cellIndex:0});}
+    if(world.clusterView){
+      // Soft current lines and suspended particles make the zoomed-out habitat read as fluid.
+      for(let band=0;band<7;band++){ctx.save();ctx.strokeStyle='rgba(94,190,190,.12)';ctx.lineWidth=2;ctx.beginPath();for(let step=0;step<=36;step++){const x=cx-w/2-80+step*(w+160)/36,y=cy-h/2+band*(h+80)/7+Math.sin(step*.28+world.time*.35+band)*18;if(step===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();ctx.restore();}
+      for(let i=0;i<42;i++){const x=cx+Math.sin(i*12.31+world.time*.08)*w*.8,y=cy+Math.cos(i*7.17+world.time*.07)*h*.8;ctx.fillStyle='rgba(137,215,211,.2)';ctx.beginPath();ctx.arc(x,y,1.3+(i%3)*.45,0,Math.PI*2);ctx.fill();}
+    }
+    for(const n of world.nutrients){ctx.save();ctx.shadowColor='#a8e8b5';ctx.shadowBlur=world.clusterView?8:12;ctx.fillStyle='#a8e8b5';ctx.globalAlpha=.75+.25*Math.sin(world.time*2+n.phase);ctx.beginPath();ctx.arc(n.x,n.y,world.clusterView?Math.max(3,n.r):n.r,0,Math.PI*2);ctx.fill();ctx.restore();}
+    for(const npc of world.npcs){drawOrganism(ctx,{...npc,color:npc.infected?'#b45d83':(npc.hosted?'#8a718f':npc.color)},false);if(npc.infected){ctx.save();ctx.strokeStyle='#d79aff';ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.beginPath();ctx.arc(npc.x,npc.y,npc.radius+4+Math.sin(world.time*5)*2,0,Math.PI*2);ctx.stroke();ctx.restore();}if(npc.multicellular)(npc.cells||[]).slice(1).forEach((c,i)=>{const attached={...npc,x:npc.x+c.x,y:npc.y+c.y,cellIndex:i+1,placements:(npc.placements||[]).filter(p=>Number(p.cellIndex||0)===i+1)};cell(ctx,attached.x,attached.y,npc.radius*.72,npc.color,false);drawParts(ctx,attached);});drawParts(ctx,{...npc,cellIndex:0});}
     if(world.infection){
       const infection=world.infection,host=infection.host;
       // The host is shown as a cutaway chamber while the player controls a tiny virus inside it.
@@ -80,15 +95,15 @@
       const visible=Math.min(infection.copies-1,24);
       for(let i=0;i<visible;i++){const a=i*2.3999632297+infection.elapsed*.42,d=7+Math.sqrt(i)*Math.max(2,infection.innerRadius*.09);cell(ctx,infection.hostX+Math.cos(a)*d,infection.hostY+Math.sin(a)*d,Math.max(1.8,player.radius*.32),'#bd8ce8',false);}
       const mini={...player,x:infection.hostX+player.x,y:infection.hostY+player.y};
-      cell(ctx,mini.x,mini.y,player.radius,player.color,true);drawParts(ctx,mini);
+      drawOrganism(ctx,mini,true);drawParts(ctx,mini);
       ctx.restore();
       ctx.save();ctx.strokeStyle='#d79aff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(infection.hostX,infection.hostY,infection.innerRadius,0,Math.PI*2);ctx.stroke();
       ctx.strokeStyle='rgba(215,154,255,.75)';ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(infection.hostX,infection.hostY,host.radius+7,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
       ctx.fillStyle='#f0dcff';ctx.font='10px sans-serif';ctx.fillText('INSIDE HOST · COPIES '+infection.copies,infection.hostX-host.radius,infection.hostY-host.radius-14);ctx.restore();
     }
-    for(const daughter of (world.daughters||[])){cell(ctx,daughter.x,daughter.y,daughter.radius,daughter.color,true);drawParts(ctx,daughter);}
+    for(const daughter of (world.daughters||[])){drawOrganism(ctx,daughter,true);drawParts(ctx,daughter);}
     if(player.multicellular)player.cells.forEach((c,i)=>{if(i>0){const attached={...player,x:player.x+c.x*player.radius*2.5,y:player.y+c.y*player.radius*2.5,cellIndex:i,placements:(player.placements||[]).filter(p=>Number(p.cellIndex||0)===i)};cell(ctx,attached.x,attached.y,player.radius*.72,player.color);drawParts(ctx,attached);}});
-    if(!world.infection){cell(ctx,player.x,player.y,player.radius,player.color);drawParts(ctx,{...player,cellIndex:0});}ctx.restore();
+    if(!world.infection){drawOrganism(ctx,player,true);drawParts(ctx,{...player,cellIndex:0});}ctx.restore();
     ctx.fillStyle='rgba(190,225,218,.55)';ctx.font='11px sans-serif';ctx.fillText('MICROSCOPIC ENVIRONMENT',18,24);
   }
   window.MITOSIS_RENDER={draw};
