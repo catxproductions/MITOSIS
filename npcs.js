@@ -1,11 +1,12 @@
 /* MITOSIS — autonomous ambient organisms: foraging, adaptation and reproduction */
 (() => {
   const colors=['#8db5a6','#b5a4cf','#d1ad78','#7eabb9','#d18f83','#8ca9d4'];
-  const SPECIES_RADII={cell:30,bacteria:32,amoeba:36,virus:5};
+  const SPECIES_RADII={cell:30,bacteria:32,amoeba:36,virus:7};
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   function createPopulation(count,randomPoint){
+    const speciesMix=['cell','bacteria','amoeba','virus','bacteria','cell','virus','bacteria','amoeba','virus','bacteria','cell','virus','bacteria','amoeba','virus','bacteria','cell'];
     return Array.from({length:count},(_,i)=>{
-      const p=randomPoint(),species=['cell','bacteria','amoeba'][i%3];
+      const p=randomPoint(),species=speciesMix[i%speciesMix.length];
       // Ambient cells use the same species scale as the playable organism.
       // Viruses remain tiny so the cell/virus size contrast is visible throughout the world.
       const radius=SPECIES_RADII[species]*(.9+Math.random()*.2);
