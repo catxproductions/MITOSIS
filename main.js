@@ -93,7 +93,7 @@
   function updateUI(){
     if(organism.multicellular&&!organism.clusterStage&&organism.cellCount>=8){
       organism.clusterStage=true;organism.microDNA=150;organism.microOrgans={};saveState();
-      showToast('CLUSTER STAGE UNLOCKED · Micro Organism Editor ready');
+      showToast('CLUSTER STAGE UNLOCKED · Tissue Foundry ready');
       location.href='micro-organism-editor.html';return;
     }
     $('stageName').textContent=organism.clusterStage?'CLUSTER ECOSYSTEM':'CELLULAR STAGE';world.clusterView=!!organism.clusterStage;document.body.classList.toggle('cluster-stage-view',!!organism.clusterStage);const hint=$('worldHint');if(hint)hint.textContent=organism.clusterStage?'WASD / ARROWS TO MOVE · NAVIGATE THE FLUID HABITAT':'WASD / ARROW KEYS TO MOVE · COLLECT NUTRIENTS';
