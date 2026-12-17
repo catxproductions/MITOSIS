@@ -54,6 +54,7 @@
       showToast('CLUSTER STAGE UNLOCKED · Micro Organism Editor ready');
       location.href='micro-organism-editor.html';return;
     }
+    $('stageName').textContent=organism.clusterStage?'CLUSTER STAGE':'CELLULAR STAGE';
     $('energyValue').textContent=Math.round(organism.energy);$('energyBar').style.width=organism.energy/150*100+'%';
     $('growthValue').textContent=Math.round(organism.growth)+'%';$('growthBar').style.width=organism.growth+'%';
     $('mitosisButton').disabled=organism.growth<100||organism.energy<45||!organism.alive;
