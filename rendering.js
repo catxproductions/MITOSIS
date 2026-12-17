@@ -18,27 +18,30 @@
   }
   function drawColony(ctx,p){
     const grid=Array.isArray(p.microTissues)?p.microTissues:[];
-    const cols=12,rows=9,tile=19,halfW=cols*tile/2,halfH=rows*tile/2;
+    const cols=12,rows=9,scale=Math.max(.7,Math.min(2.5,Number(p.sizeScale)||1)),tile=16*scale;
     const palette={epithelial:'#65cdb9',muscle:'#df8a86',connective:'#c9b27b',neural:'#b99be4',glandular:'#e6bd70',transport:'#8eb5c8'};
     const occupied=grid.map((id,index)=>({id,x:index%cols,y:Math.floor(index/cols)})).filter(t=>palette[t.id]);
     if(!occupied.length){drawOrganism(ctx,p,true);return;}
+    const minX=Math.min(...occupied.map(t=>t.x)),maxX=Math.max(...occupied.map(t=>t.x));
+    const minY=Math.min(...occupied.map(t=>t.y)),maxY=Math.max(...occupied.map(t=>t.y));
+    const centerX=(minX+maxX)/2,centerY=(minY+maxY)/2;
     ctx.save();ctx.translate(p.x,p.y);
-    // A continuous translucent boundary makes the tissue layout read as one organism.
-    ctx.beginPath();ctx.roundRect(-halfW-8,-halfH-8,halfW*2+16,halfH*2+16,28);
-    ctx.fillStyle='rgba(73,177,157,.09)';ctx.fill();
-    ctx.strokeStyle='rgba(127,231,205,.72)';ctx.lineWidth=3;ctx.shadowColor='#5ce0c2';ctx.shadowBlur=18;ctx.stroke();ctx.shadowBlur=0;
+    // Outline follows the occupied tissue footprint instead of drawing the entire empty editor grid.
+    const left=(minX-centerX)*tile-tile*.62,top=(minY-centerY)*tile-tile*.62;
+    const width=(maxX-minX+1)*tile+tile*.24,height=(maxY-minY+1)*tile+tile*.24;
+    ctx.beginPath();ctx.roundRect(left,top,width,height,Math.min(tile*.8,18*scale));
+    ctx.fillStyle='rgba(73,177,157,.055)';ctx.fill();
+    ctx.strokeStyle='rgba(127,231,205,.42)';ctx.lineWidth=Math.max(1,1.4*scale);ctx.stroke();
     for(const t of occupied){
-      const x=(t.x-(cols-1)/2)*tile,y=(t.y-(rows-1)/2)*tile,color=palette[t.id];
-      ctx.save();ctx.translate(x,y);ctx.fillStyle=color;ctx.globalAlpha=.88;ctx.shadowColor=color;ctx.shadowBlur=7;
-      ctx.beginPath();ctx.arc(0,0,tile*.43,0,Math.PI*2);ctx.fill();
-      ctx.globalAlpha=.65;ctx.fillStyle='#effff9';ctx.beginPath();ctx.arc(-2,-2,tile*.13,0,Math.PI*2);ctx.fill();
+      const x=(t.x-centerX)*tile,y=(t.y-centerY)*tile,color=palette[t.id],r=tile*.46;
+      ctx.save();ctx.translate(x,y);
+      ctx.shadowColor=color;ctx.shadowBlur=5*scale;ctx.fillStyle=color;
+      ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
+      ctx.shadowBlur=0;ctx.strokeStyle='rgba(235,255,249,.72)';ctx.lineWidth=Math.max(1,1.1*scale);ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.58)';ctx.beginPath();ctx.arc(-r*.28,-r*.3,r*.17,0,Math.PI*2);ctx.fill();
       ctx.restore();
     }
-    // The original controlled cell is represented as the colony's central nucleus,
-    // rather than leaving the old attached-cell formation visible around it.
-    ctx.beginPath();ctx.arc(0,0,Math.max(10,(p.radius||20)*.42),0,Math.PI*2);
-    ctx.fillStyle='#174b4b';ctx.strokeStyle='#c4fff0';ctx.lineWidth=2;ctx.fill();ctx.stroke();
-    ctx.beginPath();ctx.arc(-3,-3,Math.max(3,(p.radius||20)*.13),0,Math.PI*2);ctx.fillStyle='#dffff5';ctx.fill();
+    // No extra center marker: every visible cell belongs to the actual tissue layout.
     ctx.restore();
   }
   function drawParts(ctx,p){
@@ -96,7 +99,7 @@
   }
   function draw(ctx,canvas,world,player){
     const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);ctx.fillStyle='#071a20';ctx.fillRect(0,0,w,h);
-    const cx=player.x,cy=player.y;ctx.save();const zoom=world.clusterView ? 0.58 : 1;ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-cx,-cy);
+    const cx=player.x,cy=player.y;ctx.save();const zoom=world.clusterView ? 0.78 : 1;ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-cx,-cy);
     const grid=100;ctx.strokeStyle='rgba(116,180,174,.055)';ctx.lineWidth=1;
     for(let x=Math.floor((cx-w/2)/grid)*grid;x<cx+w/2+grid;x+=grid){ctx.beginPath();ctx.moveTo(x,cy-h/2-100);ctx.lineTo(x,cy+h/2+100);ctx.stroke();}
     for(let y=Math.floor((cy-h/2)/grid)*grid;y<cy+h/2+grid;y+=grid){ctx.beginPath();ctx.moveTo(cx-w/2-100,y);ctx.lineTo(cx+w/2+100,y);ctx.stroke();}

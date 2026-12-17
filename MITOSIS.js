@@ -30,7 +30,7 @@
       const nutrientBonus=1+(organs.mouth||0)*.12+(organs.stomach||0)*.1+(organs.intestine||0)*.08+(this.parts.lysosome||0)*.08+(this.parts.vacuole||0)*.04+(this.parts.photosystem||0)*.12;
       this.energy=Math.min(150+(this.storageBonus||0),this.energy+amount*2.2*nutrientBonus);this.growth=Math.min(100,this.growth+amount*SPECIES[this.species].growthRate);
       this.divisionProgress+=amount;if(this.species==='virus')this.hostProgress+=amount;
-      if(this.divisionProgress>=8){const earned=Math.floor(this.divisionProgress/8);this.dna+=earned;this.divisionProgress%=8;}
+      if(this.divisionProgress>=8){const earned=Math.floor(this.divisionProgress/8);if(this.clusterStage){this.microDNA=Math.max(0,Number(this.microDNA)||0)+earned;}else{this.dna+=earned;}this.divisionProgress%=8;}
       if(this.growth>100)this.growth=100;
     }
     update(dt,input,world) {
