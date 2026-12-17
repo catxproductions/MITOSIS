@@ -11,8 +11,7 @@
       if(child){
         child.parts={...(saved.parts||{})};child.placements=Array.isArray(saved.placements)?saved.placements:[];
         child.dna=Number(saved.dna)||0;child.mitochondria=!!saved.mitochondria;
-        child.sizeScale=Number(saved.sizeScale)||1;child.radius=(MITOSIS.SPECIES[child.species]?.size||30)*child.sizeScale+(child.parts.armor||0)*.5;
-        child.speed=MITOSIS.SPECIES[child.species].speed*(1+(child.parts.flagellum||0)*.12+(child.parts.cilia||0)*.045);
+        child.sizeScale=Number(saved.sizeScale)||1;const childBio=new MITOSIS.Organism(child.species);childBio.sizeScale=child.sizeScale;childBio.microOrgans=child.microOrgans||{};childBio.applyParts(child.parts);child.radius=childBio.radius;child.speed=childBio.speed;child.contactResistance=childBio.contactResistance;child.senseRange=childBio.senseRange;child.storageBonus=childBio.storageBonus;
         child.multicellular=!!saved.multicellular;child.cells=saved.cells||[{x:0,y:0,angle:0}];
         showDaughterReturnNotice=true;
       }
