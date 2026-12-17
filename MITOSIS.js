@@ -18,10 +18,10 @@
       this.parts={...parts};
       const p=this.parts;
       const organs=this.microOrgans||{};
-      this.speed=SPECIES[this.species].speed*(1+(organs.muscles||0)*.12+(p.flagellum||0)*.12+(p.cilia||0)*.045+(p.pseudopodia||0)*.025+(p.pili||0)*.02+(p.fimbriae||0)*.01+(p.contractileFiber||0)*.025+(p.flagellarMotor||0)*.07+(p.flagellarRotor||0)*.04+(p.flagellarHook||0)*.015+(p.eyespot||0)*.015+(p.magnetosome||0)*.02);
+      this.speed=SPECIES[this.species].speed*(1+(organs.muscles||0)*.12+(organs.nerves||0)*.025+(p.flagellum||0)*.12+(p.cilia||0)*.045+(p.pseudopodia||0)*.025+(p.pili||0)*.02+(p.fimbriae||0)*.01+(p.contractileFiber||0)*.025+(p.flagellarMotor||0)*.07+(p.flagellarRotor||0)*.04+(p.flagellarHook||0)*.015+(p.eyespot||0)*.015+(p.magnetosome||0)*.02);
       this.energyEfficiency=Math.min(.5,(p.mitochondrion||0)*.055+(p.peroxisome||0)*.015+(p.endospore||0)*.04);
-      this.contactResistance=Math.min(.7,(p.armor||0)*.08+(p.cellWall||0)*.06+(p.sLayer||0)*.05+(p.extracellularMatrix||0)*.025+(p.capsule||0)*.04+(p.sporeCoat||0)*.09);
-      this.senseRange=1+(p.filopodia||0)*.12+(p.eyespot||0)*.1+(p.membraneReceptor||0)*.08+(p.receptorProteins||0)*.08+(p.porin||0)*.02;
+      this.contactResistance=Math.min(.7,(p.armor||0)*.08+(p.cellWall||0)*.06+(p.sLayer||0)*.05+(p.extracellularMatrix||0)*.025+(p.capsule||0)*.04+(p.sporeCoat||0)*.09+(organs.skeleton||0)*.08+(organs.skin||0)*.1);
+      this.senseRange=1+(organs.senses||0)*.18+(organs.nerves||0)*.04+(p.filopodia||0)*.12+(p.eyespot||0)*.1+(p.membraneReceptor||0)*.08+(p.receptorProteins||0)*.08+(p.porin||0)*.02;
       this.storageBonus=(p.vacuole||0)*3+(p.plasmid||0)*.5;
       this.radius=SPECIES[this.species].size*this.sizeScale+(this.parts.armor||0)*.5+(this.species==='virus'?(this.parts.capsid||0)*.8:0);
     }
@@ -39,9 +39,9 @@
       const boost=this.species==='amoeba' && input.engulf ? .72 : 1;
       this.vx=input.x/length*this.speed*boost;this.vy=input.y/length*this.speed*boost;
       this.x+=this.vx*dt;this.y+=this.vy*dt;
-      const armorReduction=Math.min(.45,(this.parts.armor||0)*.08);
+      const armorReduction=Math.max(this.contactResistance||0,Math.min(.45,(this.parts.armor||0)*.08));
       const organs=this.microOrgans||{};
-      const organEfficiency=Math.min(.35,(organs.heart||0)*.035+(organs.lungs||0)*.025+(organs.gills||0)*.025);
+      const organEfficiency=Math.min(.35,(organs.heart||0)*.035+(organs.lungs||0)*.025+(organs.gills||0)*.025+(organs.kidneys||0)*.02);
       this.energy=Math.max(0,this.energy-dt*(this.mitochondria ? .22 : .42)*(1-armorReduction)*(1-organEfficiency));
       if(this.species==='virus')this.energy=Math.max(0,this.energy-dt*.08);
       if((this.parts.photosystem||0)>0)this.energy=Math.min(150+(this.storageBonus||0),this.energy+dt*(this.parts.photosystem||0)*.12);
