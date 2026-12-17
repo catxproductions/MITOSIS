@@ -11,8 +11,13 @@
       if(child){
         child.parts={...(saved.parts||{})};child.placements=Array.isArray(saved.placements)?saved.placements:[];
         child.dna=Number(saved.dna)||0;child.mitochondria=!!saved.mitochondria;
-        child.sizeScale=Number(saved.sizeScale)||1;const childBio=new MITOSIS.Organism(child.species);childBio.sizeScale=child.sizeScale;childBio.microOrgans=child.microOrgans||{};childBio.applyParts(child.parts);child.radius=childBio.radius;child.speed=childBio.speed;child.contactResistance=childBio.contactResistance;child.senseRange=childBio.senseRange;child.storageBonus=childBio.storageBonus;
+        child.sizeScale=Number(saved.sizeScale)||1;child.clusterStage=!!saved.clusterStage;
+        child.microDNA=Number.isFinite(Number(saved.microDNA))?Number(saved.microDNA):150;
+        child.microOrgans={...(saved.microOrgans||{})};
+        const childBio=new MITOSIS.Organism(child.species);childBio.sizeScale=child.sizeScale;childBio.mitochondria=child.mitochondria;childBio.microOrgans=child.microOrgans;childBio.applyParts(child.parts);
+        child.radius=childBio.radius;child.speed=childBio.speed;child.contactResistance=childBio.contactResistance;child.senseRange=childBio.senseRange;child.storageBonus=childBio.storageBonus;
         child.multicellular=!!saved.multicellular;child.cells=saved.cells||[{x:0,y:0,angle:0}];
+        if(child.multicellular&&child.cells.length>=8&&!child.clusterStage){child.clusterStage=true;child.microDNA=150;child.microOrgans={};}
         showDaughterReturnNotice=true;
       }
       ['x','y','energy','growth','dna','mitochondria','multicellular','alive','sizeScale','clusterStage','microDNA'].forEach(k=>{if(parent[k]!==undefined)organism[k]=parent[k];});
@@ -45,13 +50,21 @@
   $('cellEditorButton').textContent=organism.clusterStage?'Micro Organism Editor':'Cell editor';
   if(showDaughterReturnNotice)showToast('Daughter cell evolution saved.');
   $('daughterList').addEventListener('click',event=>{
-    const button=event.target.closest('[data-evolve-daughter]');if(!button)return;
-    const daughter=world.daughters.find(d=>d.id===button.dataset.evolveDaughter);if(!daughter)return;
+    const button=event.target.closest('[data-evolve-daughter],[data-organs-daughter]');if(!button)return;
+    const daughterId=button.dataset.evolveDaughter||button.dataset.organsDaughter;
+    const daughter=world.daughters.find(d=>d.id===daughterId);if(!daughter)return;
     saveState();
     const parent=JSON.parse(sessionStorage.getItem('mitosis-save')||'{}');
-    const childSave={species:daughter.species,x:daughter.x,y:daughter.y,energy:daughter.energy,growth:daughter.growth||0,dna:Number(daughter.dna)||0,sizeScale:Number(daughter.sizeScale)||1,mitochondria:!!daughter.mitochondria,multicellular:!!daughter.multicellular,cells:daughter.cells||[{x:0,y:0,angle:0}],parts:daughter.parts||{},placements:daughter.placements||[],alive:true,daughterEditId:daughter.id,daughterEditParent:parent};
+    const childSave={
+      species:daughter.species,x:daughter.x,y:daughter.y,energy:daughter.energy,growth:daughter.growth||0,
+      dna:Number(daughter.dna)||0,sizeScale:Number(daughter.sizeScale)||1,mitochondria:!!daughter.mitochondria,
+      multicellular:!!daughter.multicellular,cells:daughter.cells||[{x:0,y:0,angle:0}],
+      parts:daughter.parts||{},placements:daughter.placements||[],alive:true,
+      clusterStage:!!daughter.clusterStage,microDNA:Number.isFinite(Number(daughter.microDNA))?Number(daughter.microDNA):150,
+      microOrgans:{...(daughter.microOrgans||{})},daughterEditId:daughter.id,daughterEditParent:parent
+    };
     sessionStorage.setItem('mitosis-save',JSON.stringify(childSave));
-    location.href='cell-editor.html?evolution=daughter';
+    location.href=button.hasAttribute('data-organs-daughter')?'micro-organism-editor.html':'cell-editor.html?evolution=daughter';
   });
   $('cellEditorButton').addEventListener('click',()=>openEditor(''));
   $('injectButton').addEventListener('click',injectHost);
@@ -85,7 +98,7 @@
     }
     $('stageName').textContent=organism.clusterStage?'CLUSTER STAGE':'CELLULAR STAGE';
     $('daughterSection').hidden=world.daughters.length===0;
-    $('daughterList').innerHTML=world.daughters.map((d,index)=>'<div class="daughter-row"><span>DAUGHTER '+(index+1)+' · '+(MITOSIS.SPECIES[d.species]?.name||d.species)+' · '+Math.round(d.radius)+' SIZE</span><button type="button" data-evolve-daughter="'+d.id+'">EVOLVE</button></div>').join('');
+    $('daughterList').innerHTML=world.daughters.map((d,index)=>'<div class="daughter-row"><span>DAUGHTER '+(index+1)+' · '+(MITOSIS.SPECIES[d.species]?.name||d.species)+' · '+Math.round(d.radius)+' SIZE</span><div class="daughter-actions"><button type="button" data-evolve-daughter="'+d.id+'">CELL</button>'+(d.clusterStage?'<button type="button" data-organs-daughter="'+d.id+'">BODY</button>':'')+'</div></div>').join('');
     $('clusterStatus').hidden=!organism.clusterStage;
     if(organism.clusterStage){const labels={mouth:'Mouth',stomach:'Stomach',intestine:'Intestine',muscles:'Muscles',heart:'Heart',lungs:'Lungs',gills:'Gills',nerves:'Nerves',senses:'Sensory organs',skeleton:'Support',skin:'Protective covering',kidneys:'Filtration'};const active=Object.entries(organism.microOrgans||{}).filter(([,count])=>count>0).map(([id,count])=>(labels[id]||id)+(count>1?' ×'+count:''));$('organStatus').textContent=active.length?active.join(' · '):'No organs installed yet. Open the Micro Organism Editor to build your body.';}
     $('energyValue').textContent=Math.round(organism.energy);$('energyBar').style.width=organism.energy/150*100+'%';
