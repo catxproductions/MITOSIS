@@ -45,7 +45,7 @@
   window.addEventListener('resize',resize);resize();
   const randomPoint=()=>({x:(Math.random()-.5)*world.boundary*1.8,y:(Math.random()-.5)*world.boundary*1.8});
   for(let i=0;i<95;i++)world.nutrients.push({...randomPoint(),r:2.5+Math.random()*2.5,energy:4+Math.random()*3,phase:Math.random()*6.28});
-  world.npcs=window.MITOSIS_NPCS.createPopulation(organism.clusterStage?28:18,randomPoint);
+  world.npcs=window.MITOSIS_NPCS.createPopulation(organism.clusterStage?28:18,randomPoint,{clusterStage:!!organism.clusterStage});
   $('organismName').textContent=organism.name;$('organismDescription').textContent=organism.description;
   $('cellEditorButton').textContent=organism.clusterStage?'Micro Organism Editor':'Cell editor';
   if(showDaughterReturnNotice)showToast('Daughter cell evolution saved.');

@@ -3,18 +3,50 @@
   const colors=['#8db5a6','#b5a4cf','#d1ad78','#7eabb9','#d18f83','#8ca9d4'];
   const SPECIES_RADII={cell:30,bacteria:32,amoeba:36,virus:7};
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-  function createPopulation(count,randomPoint){
-    const speciesMix=['cell','bacteria','amoeba','virus','bacteria','cell','virus','bacteria','amoeba','virus','bacteria','cell','virus','bacteria','amoeba','virus','bacteria','cell'];
-    return Array.from({length:count},(_,i)=>{
+  function makeColony(x,y,kind){
+    const palettes={
+      barrier:{epithelial:1,connective:1},
+      contractile:{muscle:1,connective:1},
+      digestive:{glandular:1,epithelial:1},
+      signaling:{neural:1,connective:1},
+      channel:{transport:1,epithelial:1}
+    };
+    const tissue=palettes[kind]||palettes.barrier,grid=Array(108).fill(null);
+    // Give each NPC colony a distinct compact tissue silhouette.
+    const shapes={
+      barrier:[[4,2],[5,2],[6,2],[3,3],[4,3],[5,3],[6,3],[7,3],[3,4],[4,4],[5,4],[6,4],[7,4],[4,5],[5,5],[6,5]],
+      contractile:[[2,3],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[3,4],[4,4],[5,4],[6,4],[7,4],[8,4],[4,5],[5,5],[6,5]],
+      digestive:[[4,1],[5,1],[6,1],[3,2],[4,2],[5,2],[6,2],[7,2],[3,3],[4,3],[5,3],[6,3],[7,3],[4,4],[5,4],[6,4]],
+      signaling:[[5,1],[4,2],[5,2],[6,2],[3,3],[4,3],[5,3],[6,3],[7,3],[4,4],[5,4],[6,4],[5,5]],
+      channel:[[2,2],[3,2],[4,2],[5,2],[6,2],[7,2],[8,2],[3,3],[5,3],[7,3],[4,4],[5,4],[6,4]]
+    };
+    const points=shapes[kind]||shapes.barrier;
+    points.forEach(([x0,y0],i)=>{const types=Object.keys(tissue);grid[y0*12+x0]=types[i%types.length];});
+    return {x,y,radius:27,baseRadius:27,sizeScale:1,speed:10+Math.random()*9,angle:Math.random()*Math.PI*2,turnTimer:1+Math.random()*2,
+      color:'#69cbb5',species:'cell',energy:90,growth:Math.random()*30,dna:0,cells:[{x:0,y:0}],parts:{},placements:[],
+      multicellular:true,clusterStage:true,microTissues:grid,age:0,health:6,hosted:false,forageTimer:0,evolutionTier:2,
+      colonyKind:kind,displayName:({barrier:'Barrier Colony',contractile:'Contractile Colony',digestive:'Digestive Colony',signaling:'Signal Colony',channel:'Channel Colony'})[kind]};
+  }
+  function createPopulation(count,randomPoint,options={}){
+    const clusterStage=!!options.clusterStage;
+    const speciesMix=clusterStage
+      ?['cell','bacteria','amoeba','virus','cell','virus','bacteria','cell','virus','amoeba','cell','bacteria','virus','cell','bacteria','virus','amoeba','cell']
+      :['cell','bacteria','amoeba','virus','bacteria','cell','virus','bacteria','amoeba','virus','bacteria','cell','virus','bacteria','amoeba','virus','bacteria','cell'];
+    const population=Array.from({length:count},(_,i)=>{
       const p=randomPoint(),species=speciesMix[i%speciesMix.length];
-      // Ambient cells use the same species scale as the playable organism.
-      // Viruses remain tiny so the cell/virus size contrast is visible throughout the world.
       const radius=SPECIES_RADII[species]*(.9+Math.random()*.2);
       return {x:p.x,y:p.y,radius,baseRadius:radius,sizeScale:1,speed:12+Math.random()*22,angle:Math.random()*Math.PI*2,turnTimer:Math.random()*2,
         color:species==='virus'?'#d79aff':species==='bacteria'?'#e6c56e':species==='amoeba'?'#ff9e83':colors[i%colors.length],species,energy:75+Math.random()*35,growth:Math.random()*35,dna:0,
         cells:[{x:0,y:0}],parts:{},placements:[],multicellular:false,age:0,health:3,hosted:false,
         forageTimer:0,evolutionTier:0};
     });
+    if(clusterStage){
+      const kinds=['barrier','contractile','digestive','signaling','channel','barrier'];
+      const colonies=kinds.map((kind,i)=>{const p=randomPoint();return makeColony(p.x,p.y,kind);});
+      // Keep the microscopic world mixed: independent colonies alongside individual cells and viruses.
+      population.splice(0,Math.min(colonies.length,population.length),...colonies);
+    }
+    return population;
   }
   function forage(npc,nutrients,dt){
     let target=null,best=Infinity;

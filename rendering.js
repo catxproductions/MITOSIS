@@ -16,6 +16,31 @@
     ctx.shadowBlur=0;ctx.beginPath();ctx.arc(0,0,r*.38,0,Math.PI*2);ctx.fillStyle='#e5b9ff';ctx.fill();
     ctx.restore();
   }
+  function drawColony(ctx,p){
+    const grid=Array.isArray(p.microTissues)?p.microTissues:[];
+    const cols=12,rows=9,tile=19,halfW=cols*tile/2,halfH=rows*tile/2;
+    const palette={epithelial:'#65cdb9',muscle:'#df8a86',connective:'#c9b27b',neural:'#b99be4',glandular:'#e6bd70',transport:'#8eb5c8'};
+    const occupied=grid.map((id,index)=>({id,x:index%cols,y:Math.floor(index/cols)})).filter(t=>palette[t.id]);
+    if(!occupied.length){drawOrganism(ctx,p,true);return;}
+    ctx.save();ctx.translate(p.x,p.y);
+    // A continuous translucent boundary makes the tissue layout read as one organism.
+    ctx.beginPath();ctx.roundRect(-halfW-8,-halfH-8,halfW*2+16,halfH*2+16,28);
+    ctx.fillStyle='rgba(73,177,157,.09)';ctx.fill();
+    ctx.strokeStyle='rgba(127,231,205,.72)';ctx.lineWidth=3;ctx.shadowColor='#5ce0c2';ctx.shadowBlur=18;ctx.stroke();ctx.shadowBlur=0;
+    for(const t of occupied){
+      const x=(t.x-(cols-1)/2)*tile,y=(t.y-(rows-1)/2)*tile,color=palette[t.id];
+      ctx.save();ctx.translate(x,y);ctx.fillStyle=color;ctx.globalAlpha=.88;ctx.shadowColor=color;ctx.shadowBlur=7;
+      ctx.beginPath();ctx.arc(0,0,tile*.43,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=.65;ctx.fillStyle='#effff9';ctx.beginPath();ctx.arc(-2,-2,tile*.13,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    }
+    // The original controlled cell is represented as the colony's central nucleus,
+    // rather than leaving the old attached-cell formation visible around it.
+    ctx.beginPath();ctx.arc(0,0,Math.max(10,(p.radius||20)*.42),0,Math.PI*2);
+    ctx.fillStyle='#174b4b';ctx.strokeStyle='#c4fff0';ctx.lineWidth=2;ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(-3,-3,Math.max(3,(p.radius||20)*.13),0,Math.PI*2);ctx.fillStyle='#dffff5';ctx.fill();
+    ctx.restore();
+  }
   function drawParts(ctx,p){
     const allPlacements=Array.isArray(p.placements)?p.placements:null;
     const placements=(allPlacements||[]).filter(item=>(item.compartment||'external')==='external'&&Number(item.cellIndex||0)===Number(p.cellIndex||0)),parts=p.parts||{};
@@ -81,7 +106,7 @@
       for(let i=0;i<42;i++){const x=cx+Math.sin(i*12.31+world.time*.08)*w*.8,y=cy+Math.cos(i*7.17+world.time*.07)*h*.8;ctx.fillStyle='rgba(137,215,211,.2)';ctx.beginPath();ctx.arc(x,y,1.3+(i%3)*.45,0,Math.PI*2);ctx.fill();}
     }
     for(const n of world.nutrients){ctx.save();ctx.shadowColor='#a8e8b5';ctx.shadowBlur=world.clusterView?8:12;ctx.fillStyle='#a8e8b5';ctx.globalAlpha=.75+.25*Math.sin(world.time*2+n.phase);ctx.beginPath();ctx.arc(n.x,n.y,world.clusterView?Math.max(3,n.r):n.r,0,Math.PI*2);ctx.fill();ctx.restore();}
-    for(const npc of world.npcs){drawOrganism(ctx,{...npc,color:npc.infected?'#b45d83':(npc.hosted?'#8a718f':npc.color)},false);if(npc.infected){ctx.save();ctx.strokeStyle='#d79aff';ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.beginPath();ctx.arc(npc.x,npc.y,npc.radius+4+Math.sin(world.time*5)*2,0,Math.PI*2);ctx.stroke();ctx.restore();}if(npc.multicellular)(npc.cells||[]).slice(1).forEach((c,i)=>{const attached={...npc,x:npc.x+c.x,y:npc.y+c.y,cellIndex:i+1,placements:(npc.placements||[]).filter(p=>Number(p.cellIndex||0)===i+1)};cell(ctx,attached.x,attached.y,npc.radius*.72,npc.color,false);drawParts(ctx,attached);});drawParts(ctx,{...npc,cellIndex:0});}
+    for(const npc of world.npcs){if(npc.clusterStage){drawColony(ctx,npc);}else{drawOrganism(ctx,{...npc,color:npc.infected?'#b45d83':(npc.hosted?'#8a718f':npc.color)},false);if(npc.multicellular)(npc.cells||[]).slice(1).forEach((c,i)=>{const attached={...npc,x:npc.x+c.x,y:npc.y+c.y,cellIndex:i+1,placements:(npc.placements||[]).filter(p=>Number(p.cellIndex||0)===i+1)};cell(ctx,attached.x,attached.y,npc.radius*.72,npc.color,false);drawParts(ctx,attached);});drawParts(ctx,{...npc,cellIndex:0});}if(npc.infected){ctx.save();ctx.strokeStyle='#d79aff';ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.beginPath();ctx.arc(npc.x,npc.y,npc.radius+4+Math.sin(world.time*5)*2,0,Math.PI*2);ctx.stroke();ctx.restore();}}
     if(world.infection){
       const infection=world.infection,host=infection.host;
       // The host is shown as a cutaway chamber while the player controls a tiny virus inside it.
@@ -102,8 +127,13 @@
       ctx.fillStyle='#f0dcff';ctx.font='10px sans-serif';ctx.fillText('INSIDE HOST · COPIES '+infection.copies,infection.hostX-host.radius,infection.hostY-host.radius-14);ctx.restore();
     }
     for(const daughter of (world.daughters||[])){drawOrganism(ctx,daughter,true);drawParts(ctx,daughter);}
-    if(player.multicellular)player.cells.forEach((c,i)=>{if(i>0){const attached={...player,x:player.x+c.x*player.radius*2.5,y:player.y+c.y*player.radius*2.5,cellIndex:i,placements:(player.placements||[]).filter(p=>Number(p.cellIndex||0)===i)};cell(ctx,attached.x,attached.y,player.radius*.72,player.color);drawParts(ctx,attached);}});
-    if(!world.infection){drawOrganism(ctx,player,true);drawParts(ctx,{...player,cellIndex:0});}ctx.restore();
+    if(!world.infection){
+      if(player.clusterStage){drawColony(ctx,player);}
+      else{
+        if(player.multicellular)player.cells.forEach((c,i)=>{if(i>0){const attached={...player,x:player.x+c.x*player.radius*2.5,y:player.y+c.y*player.radius*2.5,cellIndex:i,placements:(player.placements||[]).filter(p=>Number(p.cellIndex||0)===i)};cell(ctx,attached.x,attached.y,player.radius*.72,player.color);drawParts(ctx,attached);}});
+        drawOrganism(ctx,player,true);drawParts(ctx,{...player,cellIndex:0});
+      }
+    }ctx.restore();
     ctx.fillStyle='rgba(190,225,218,.55)';ctx.font='11px sans-serif';ctx.fillText('MICROSCOPIC ENVIRONMENT',18,24);
   }
   window.MITOSIS_RENDER={draw};
