@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MITOSIS — Micro Organism Editor</title><link rel="stylesheet" href="style.css">
+</head>
+<body class="micro-editor-body">
+  <header class="game-topbar"><a class="brand" href="index.html">MITOSIS<span>.</span></a><div class="stage-label">CLUSTER STAGE / BODY DESIGN</div><a class="text-link" id="returnGame" href="game-screen.html">Return to organism</a></header>
+  <main class="micro-layout">
+    <section class="micro-preview-panel">
+      <div class="eyebrow">ORGANISM BLUEPRINT</div>
+      <h1>Build a <span>body.</span></h1>
+      <p class="section-copy">Your cell colony has become a coordinated organism. Use DNA to add organs and body systems. Your choices change how the organism performs.</p>
+      <div class="micro-blueprint-wrap">
+        <div class="micro-blueprint" id="microBlueprint">
+          <div class="body-head"></div><div class="body-torso"></div><div class="body-arm arm-left"></div><div class="body-arm arm-right"></div><div class="body-leg leg-left"></div><div class="body-leg leg-right"></div>
+          <div class="organ-markers" id="organMarkers"></div>
+        </div>
+      </div>
+      <div class="micro-stats">
+        <div><span>DNA REMAINING</span><strong id="microDNA">150</strong></div>
+        <div><span>ORGANS BUILT</span><strong id="organCount">0</strong></div>
+        <div><span>BODY SYSTEMS</span><strong id="systemCount">0</strong></div>
+      </div>
+      <div class="micro-actions"><button id="cancelMicro" class="secondary-button" type="button">Cancel</button><button id="applyMicro" class="primary-button" type="button">Apply body plan →</button></div>
+      <p id="microMessage" class="evolution-note" role="status"></p>
+    </section>
+    <section class="micro-library-panel">
+      <div class="eyebrow">ORGAN & SYSTEM LIBRARY</div><h2>Specialize your organism</h2>
+      <p class="parts-help">Add organs with + and remove them with −. Some organs can be upgraded more than once.</p>
+      <div class="micro-dna-note">STARTING ALLOCATION <strong>150 DNA</strong><span>Unused DNA is saved for future development.</span></div>
+      <div id="organLibrary" class="organ-library"></div>
+    </section>
+  </main>
+  <script src="micro-organism-editor.js"></script>
+</body></html>
