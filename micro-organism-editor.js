@@ -28,6 +28,8 @@
   if(!save||!save.species||!save.multicellular){location.href='game-screen.html';return;}
   if(!save.clusterStage){save.clusterStage=true;save.microDNA=150;}
   let dna=Math.max(0,Number(save.microDNA)||0);
+  let sizeScale=Math.max(1,Math.min(2.5,Number(save.sizeScale)||1));
+  const sizeCosts=[30,40,50,60,70,80],sizeLevel=()=>Math.max(0,Math.min(6,Math.round((sizeScale-1)/.25)));
   let selected='epithelial',erase=false;
   let grid=Array.isArray(save.microTissues)&&save.microTissues.length===W*H?save.microTissues.slice():Array(W*H).fill('');
   // Migrate body plans made in the previous editor into equivalent tissue layouts.
@@ -69,6 +71,7 @@
   function render(){
     const counts=countTissues(),total=grid.filter(Boolean).length;
     $('microDNA').textContent=Math.floor(dna);$('tissueTotal').textContent=total;$('tissueCount').textContent=total+' TISSUE CLUSTERS';$('organCount').textContent=RECIPES.reduce((n,r)=>n+organStatus(counts,r),0);
+    const level=sizeLevel(),cost=sizeCosts[level];$('sizeLevelText').textContent='CURRENT SIZE · '+Math.round(sizeScale*100)+'%'+(level>=6?' · MAXIMUM':'');$('growCellButton').textContent=level>=6?'MAX SIZE':'Grow · '+cost+' DNA';$('growCellButton').disabled=level>=6||dna<cost;
     $('tissuePalette').innerHTML=TISSUES.map(t=>'<button type="button" class="tissue-choice '+(selected===t.id&&!erase?'active':'')+'" data-tissue="'+t.id+'"><span class="tissue-swatch" style="--tissue-color:'+t.color+'">'+t.symbol+'</span><span><strong>'+t.name+'</strong><small>'+t.tag+' · '+(counts[t.id]||0)+' CLUSTERS</small><em>'+t.desc+'</em></span></button>').join('');
     $('tissueBoard').innerHTML=grid.map((id,i)=>{const t=TISSUES.find(x=>x.id===id);return '<button type="button" role="gridcell" aria-label="Grid cell '+(i+1)+(t?', '+t.name:' empty')+'" class="tissue-tile '+(t?'filled':'empty')+'" data-index="'+i+'" '+(t?'style="--tissue-color:'+t.color+'"':'')+'>'+(t?t.symbol:'')+'</button>';}).join('');
     $('organRecipes').innerHTML=RECIPES.map(r=>{const n=organStatus(counts,r),need=Object.entries(r.needs).map(([id,v])=>v+' '+TISSUES.find(t=>t.id===id).name).join(' + ');return '<article class="organ-recipe '+(n?'complete':'')+'"><strong>'+r.name+'</strong><small>'+need+'</small><span>'+(n?'ASSEMBLED ×'+n:'INCOMPLETE')+' · '+r.effect+'</span></article>';}).join('');
@@ -83,6 +86,7 @@
     if(old)dna+=COST;dna-=COST;grid[i]=selected;
     $('microMessage').textContent=TISSUES.find(t=>t.id===selected).name+' cell cluster placed.';render();
   });
+  $('growCellButton').addEventListener('click',()=>{const level=sizeLevel(),cost=sizeCosts[level];if(level>=6||dna<cost)return;dna-=cost;sizeScale=Math.min(2.5,sizeScale+.25);$('microMessage').textContent='Cells enlarged to '+Math.round(sizeScale*100)+'%.';render();});
   $('eraseTissue').addEventListener('click',()=>{erase=!erase;render();});
   $('clearTissues').addEventListener('click',()=>{const removed=grid.filter(Boolean).length;grid=Array(W*H).fill('');dna+=removed*COST;$('microMessage').textContent='Tissue layout cleared. DNA refunded.';render();});
   $('cancelMicro').addEventListener('click',()=>location.href=gameUrl);
@@ -96,7 +100,7 @@
       lungs:organs.lung||0,nerves:organs.neuralCenter||0,senses:organs.neuralCenter||0,
       skeleton:organs.skeleton||0,kidneys:organs.kidneys||0,adipose:organs.energyDepot||0
     };
-    save.clusterStage=true;save.microDNA=dna;save.microOrganBuilds=organs;
+    save.clusterStage=true;save.microDNA=dna;save.microOrganBuilds=organs;save.sizeScale=sizeScale;
     sessionStorage.setItem('mitosis-save',JSON.stringify(save));location.href=gameUrl;
   });
   render();
