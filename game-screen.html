@@ -9,7 +9,7 @@
 <body class="game-body">
   <header class="game-topbar">
     <a class="brand" href="index.html">MITOSIS<span>.</span></a>
-    <div class="stage-label"><span class="live-dot"></span> CELLULAR STAGE</div>
+    <div class="stage-label"><span class="live-dot"></span> <span id="stageName">CELLULAR STAGE</span></div>
     <a class="text-link" href="game-menu.html">Change organism</a>
   </header>
   <main class="game-layout">
@@ -30,6 +30,8 @@
         <article class="upgrade-card" id="multicellularCard"><div><strong>Multicellularity</strong><p>Grow into a cooperating cell colony.</p></div><button id="multicellularButton" type="button">8 DNA</button></article>
         <div id="evolutionNote" class="evolution-note">Collect nutrients to grow and earn DNA points.</div>
       </div>
+      <section class="daughter-section" id="daughterSection" hidden><div class="eyebrow">DAUGHTER CELLS</div><div id="daughterList" class="daughter-list"></div></section>
+      <section class="cluster-status" id="clusterStatus" hidden><div class="eyebrow">CLUSTER STAGE</div><strong>Organism systems</strong><p id="organStatus">No organs installed yet.</p></section>
       <section class="ability-section" id="abilitySection"><div class="eyebrow">SPECIAL ABILITY</div><button id="injectButton" class="ability-button" type="button" hidden>INJECT HOST</button><p id="infectionHint" class="ability-hint">Special controls appear when your organism has an ability.</p></section>
       <section class="dev-section"><button id="devToggle" class="dev-toggle" type="button">DEV MODE</button><div id="devPanel" class="dev-panel" hidden>
         <div class="eyebrow">DEVELOPER CONSOLE</div>

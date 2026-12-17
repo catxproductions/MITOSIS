@@ -126,3 +126,49 @@
 
 /* Developer mode console */
 .dev-section{padding:12px 0;border-top:1px solid var(--line)}.dev-toggle,.dev-panel button{width:100%;padding:9px;margin:4px 0;background:#172f43;border:1px solid #52718b;border-radius:4px;color:#d9e9f5;font:10px 'DM Mono',monospace;letter-spacing:.07em;cursor:pointer}.dev-panel{display:grid;gap:5px;padding:10px;background:#091c29;border:1px solid #29465a;border-radius:5px}.dev-panel[hidden]{display:none}.dev-panel label{display:grid;gap:4px;color:var(--muted);font:10px 'DM Mono',monospace}.dev-panel input,.dev-panel select{width:100%;min-width:0;padding:7px;background:#102b38;border:1px solid #355363;border-radius:3px;color:var(--text)}.dev-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.dev-check{display:flex!important;align-items:center;grid-template-columns:auto 1fr!important}.dev-check input{width:auto}.dev-debug{font:10px/1.6 'DM Mono',monospace;color:#9ac4bc;white-space:pre-wrap;overflow-wrap:anywhere;padding:8px;background:#06151d}
+
+/* Cluster Stage — Micro Organism Editor */
+.micro-editor-body{min-height:100vh}
+.micro-layout{max-width:1320px;margin:0 auto;padding:34px 26px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr);gap:22px}
+.micro-preview-panel,.micro-library-panel{background:rgba(13,41,47,.9);border:1px solid var(--line);border-radius:7px;padding:26px}
+.micro-preview-panel h1{font-size:clamp(42px,6vw,64px);letter-spacing:-.06em;margin:12px 0}.micro-preview-panel h1 span{color:var(--teal)}
+.micro-blueprint-wrap{display:grid;place-items:center;min-height:390px;margin:20px 0;background:radial-gradient(circle,#16454a 0,#0b252b 58%,#091f24 100%);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.micro-blueprint{position:relative;width:300px;height:350px}
+.body-head{position:absolute;left:39%;top:2%;width:22%;height:19%;border-radius:48%;background:radial-gradient(circle at 35% 25%,#e6fff8,#66bca9 35%,#276d69 100%);border:2px solid #9de8db;z-index:1}
+.body-torso{position:absolute;left:31%;top:21%;width:38%;height:49%;border-radius:38% 38% 30% 30%;background:linear-gradient(110deg,#285d60,#69b9a5 45%,#1c5153);border:2px solid #9de8db}
+.body-arm{position:absolute;top:24%;width:15%;height:43%;border-radius:30px;background:linear-gradient(90deg,#22565a,#5b9d8f);border:2px solid #78cbb7}
+.arm-left{left:16%;transform:rotate(12deg)}.arm-right{right:16%;transform:rotate(-12deg)}
+.body-leg{position:absolute;top:65%;width:16%;height:32%;border-radius:25px;background:linear-gradient(90deg,#22565a,#5b9d8f);border:2px solid #78cbb7}
+.leg-left{left:32%;transform:rotate(3deg)}.leg-right{right:32%;transform:rotate(-3deg)}
+.organ-markers{position:absolute;inset:0;z-index:3;pointer-events:none}
+.organ-marker{position:absolute;transform:translate(-50%,-50%);padding:4px 6px;border-radius:3px;background:#102c32dd;border:1px solid #8dd9c7;color:#e5f0ed;font:8px 'DM Mono',monospace;white-space:nowrap}
+.micro-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0}
+.micro-stats div{display:flex;flex-direction:column;gap:6px}.micro-stats span{font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:.08em}.micro-stats strong{font:22px 'DM Mono',monospace;color:var(--teal)}
+.micro-actions{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+.micro-library-panel h2{font-size:26px;margin:9px 0}
+.micro-dna-note{display:flex;flex-direction:column;gap:5px;padding:13px;margin:18px 0;background:#14363b;border:1px solid #31645d;color:var(--teal);font:10px 'DM Mono',monospace}
+.micro-dna-note strong{font-size:18px}.micro-dna-note span{color:var(--muted);font:11px Manrope,Arial,sans-serif}
+.organ-library{display:flex;flex-direction:column;gap:9px;max-height:66vh;overflow:auto;padding-right:4px}
+.organ-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;background:#0a2228;border:1px solid var(--line);border-radius:4px}
+.organ-copy{min-width:0}.organ-system{display:block;font:9px 'DM Mono',monospace;color:var(--teal);letter-spacing:.1em;margin-bottom:5px}.organ-copy strong{font-size:13px}.organ-copy p{font-size:10px;line-height:1.5;color:var(--muted);margin:4px 0}.organ-copy small{font:9px 'DM Mono',monospace;color:#d8c58e}
+.organ-controls{display:flex;align-items:center;gap:8px;flex-shrink:0}.organ-controls button{width:29px;height:29px;background:#1a4849;border:1px solid #38796f;border-radius:3px;color:var(--teal);font-size:17px;cursor:pointer}.organ-controls button:disabled{opacity:.3;cursor:default}.organ-controls b{font:12px 'DM Mono',monospace;min-width:12px;text-align:center}
+@media(max-width:850px){.micro-layout{grid-template-columns:1fr;padding:14px}.micro-library-panel{order:2}.organ-library{max-height:none}.micro-blueprint-wrap{min-height:330px}.micro-preview-panel,.micro-library-panel{padding:18px}}
+
+.cluster-status{padding:13px;margin:10px 0;background:#14363b;border:1px solid #31645d;border-radius:4px}.cluster-status strong{display:block;font-size:12px;margin-top:7px}.cluster-status p{font-size:10px;line-height:1.6;color:var(--muted);margin:5px 0 0}
+
+.size-upgrade-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px;margin:15px 0;background:linear-gradient(120deg,#153b3e,#102b31);border:1px solid #4c8c7e;border-radius:4px}
+.size-upgrade-card>div{min-width:0}.size-upgrade-card strong{display:block;font-size:14px}.size-upgrade-card p{font-size:10px;line-height:1.5;color:var(--muted);margin:5px 0}.size-upgrade-card small{font:9px 'DM Mono',monospace;color:#d8c58e}
+.size-upgrade-card button{flex-shrink:0;padding:10px 12px;background:#2a7468;border:1px solid #66b9a6;border-radius:3px;color:#f0fffa;font:10px 'DM Mono',monospace;cursor:pointer}
+.size-upgrade-card button:disabled{opacity:.4;cursor:default}
+
+.daughter-section{padding:12px;margin:10px 0;background:#102b31;border:1px solid var(--line);border-radius:4px}
+.daughter-list{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.daughter-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font:9px 'DM Mono',monospace;color:var(--muted)}
+.daughter-row button{padding:6px 9px;background:#245e58;border:1px solid #5cae9b;border-radius:3px;color:#effff9;font:9px 'DM Mono',monospace;cursor:pointer}
+
+
+/* Daughter evolution actions */
+.daughter-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.daughter-actions button{min-width:48px;padding:7px 9px;font-size:9px;letter-spacing:.06em}
+.daughter-row>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:520px){.daughter-row{align-items:flex-start;flex-direction:column}.daughter-actions{width:100%}.daughter-actions button{flex:1}}
