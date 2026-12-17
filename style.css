@@ -153,3 +153,5 @@
 .organ-copy{min-width:0}.organ-system{display:block;font:9px 'DM Mono',monospace;color:var(--teal);letter-spacing:.1em;margin-bottom:5px}.organ-copy strong{font-size:13px}.organ-copy p{font-size:10px;line-height:1.5;color:var(--muted);margin:4px 0}.organ-copy small{font:9px 'DM Mono',monospace;color:#d8c58e}
 .organ-controls{display:flex;align-items:center;gap:8px;flex-shrink:0}.organ-controls button{width:29px;height:29px;background:#1a4849;border:1px solid #38796f;border-radius:3px;color:var(--teal);font-size:17px;cursor:pointer}.organ-controls button:disabled{opacity:.3;cursor:default}.organ-controls b{font:12px 'DM Mono',monospace;min-width:12px;text-align:center}
 @media(max-width:850px){.micro-layout{grid-template-columns:1fr;padding:14px}.micro-library-panel{order:2}.organ-library{max-height:none}.micro-blueprint-wrap{min-height:330px}.micro-preview-panel,.micro-library-panel{padding:18px}}
+
+.cluster-status{padding:13px;margin:10px 0;background:#14363b;border:1px solid #31645d;border-radius:4px}.cluster-status strong{display:block;font-size:12px;margin-top:7px}.cluster-status p{font-size:10px;line-height:1.6;color:var(--muted);margin:5px 0 0}
