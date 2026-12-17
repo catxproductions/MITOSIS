@@ -68,11 +68,23 @@
     for(const n of world.nutrients){ctx.save();ctx.shadowColor='#a8e8b5';ctx.shadowBlur=12;ctx.fillStyle='#a8e8b5';ctx.globalAlpha=.75+.25*Math.sin(world.time*2+n.phase);ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();ctx.restore();}
     for(const npc of world.npcs){cell(ctx,npc.x,npc.y,npc.radius,npc.hosted?'#8a718f':npc.color,false);if(npc.multicellular)(npc.cells||[]).slice(1).forEach(c=>cell(ctx,npc.x+c.x,npc.y+c.y,npc.radius*.72,npc.color,false));drawParts(ctx,npc);}
     if(world.infection){
-      const infection=world.infection,host=infection.host;cell(ctx,host.x,host.y,host.radius,host.color,false);
-      ctx.save();ctx.strokeStyle='#d79aff';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(host.x,host.y,host.radius+7,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
-      const visible=Math.min(infection.copies,28),mini=Math.max(2,player.radius*.28);
-      for(let i=0;i<visible;i++){const a=i*2.3999632297+infection.elapsed*.55,d=i===0?0:Math.min(host.radius*.7,8+Math.sqrt(i)*host.radius*.12);cell(ctx,host.x+Math.cos(a)*d,host.y+Math.sin(a)*d,mini,player.color,false);}
-      ctx.fillStyle='#f0dcff';ctx.font='10px sans-serif';ctx.fillText('REPLICATION '+infection.copies,host.x-host.radius,host.y-host.radius-14);ctx.restore();
+      const infection=world.infection,host=infection.host;
+      // The host is shown as a cutaway chamber while the player controls a tiny virus inside it.
+      cell(ctx,infection.hostX,infection.hostY,host.radius,host.color,false);
+      ctx.save();
+      ctx.beginPath();ctx.arc(infection.hostX,infection.hostY,infection.innerRadius,0,Math.PI*2);ctx.clip();
+      const interior=ctx.createRadialGradient(infection.hostX,infection.hostY,2,infection.hostX,infection.hostY,infection.innerRadius);
+      interior.addColorStop(0,'#172b3b');interior.addColorStop(1,'#080f1b');
+      ctx.fillStyle=interior;ctx.fillRect(infection.hostX-infection.innerRadius,infection.hostY-infection.innerRadius,infection.innerRadius*2,infection.innerRadius*2);
+      for(const n of infection.nutrients){ctx.save();ctx.shadowColor='#a8e8b5';ctx.shadowBlur=10;ctx.fillStyle='#a8e8b5';ctx.globalAlpha=.8+.2*Math.sin(world.time*3+n.phase);ctx.beginPath();ctx.arc(infection.hostX+n.x,infection.hostY+n.y,n.r,0,Math.PI*2);ctx.fill();ctx.restore();}
+      const visible=Math.min(infection.copies-1,24);
+      for(let i=0;i<visible;i++){const a=i*2.3999632297+infection.elapsed*.42,d=7+Math.sqrt(i)*Math.max(2,infection.innerRadius*.09);cell(ctx,infection.hostX+Math.cos(a)*d,infection.hostY+Math.sin(a)*d,Math.max(1.8,player.radius*.32),'#bd8ce8',false);}
+      const mini={...player,x:infection.hostX+player.x,y:infection.hostY+player.y};
+      cell(ctx,mini.x,mini.y,player.radius,player.color,true);drawParts(ctx,mini);
+      ctx.restore();
+      ctx.save();ctx.strokeStyle='#d79aff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(infection.hostX,infection.hostY,infection.innerRadius,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle='rgba(215,154,255,.75)';ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(infection.hostX,infection.hostY,host.radius+7,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='#f0dcff';ctx.font='10px sans-serif';ctx.fillText('INSIDE HOST · COPIES '+infection.copies,infection.hostX-host.radius,infection.hostY-host.radius-14);ctx.restore();
     }
     for(const daughter of (world.daughters||[])){cell(ctx,daughter.x,daughter.y,daughter.radius,daughter.color,true);drawParts(ctx,daughter);}
     if(player.multicellular)player.cells.forEach((c,i)=>{if(i>0)cell(ctx,player.x+c.x*player.radius*2.5,player.y+c.y*player.radius*2.5,player.radius*.72,player.color);});

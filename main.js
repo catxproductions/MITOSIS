@@ -60,7 +60,7 @@
     const injectionReady=organism.species==='virus'&&(organism.parts.tailTube||0)>0&&(organism.parts.baseplate||0)>0&&(organism.parts.tailFibers||0)>0;
     $('injectButton').hidden=organism.species!=='virus';$('injectButton').disabled=!injectionReady||!!world.infection;
     $('injectButton').textContent=world.infection?'REPLICATING…':'INJECT HOST';
-    $('infectionHint').textContent=world.infection?'Replication inside host: '+Math.round(world.infection.elapsed/world.infection.duration*100)+'%':injectionReady?'Target a nearby organism and press E or Inject Host.':'Requires Tail Tube, Baseplate and Tail Fibers in your cell design.';
+    $('infectionHint').textContent=world.infection?'Inside host: collect glowing nutrients. Viral copies: '+world.infection.copies+' · '+Math.round(world.infection.elapsed/world.infection.duration*100)+'% elapsed':injectionReady?'Move close to a cell and press E or Inject Host. Inside, use WASD/arrows to collect nutrients.':'Requires Tail Tube, Baseplate and Tail Fibers in your cell design.';
     if(organism.mitochondria)$('mitochondriaCard').classList.add('unlocked');if(organism.multicellular)$('multicellularCard').classList.add('unlocked');
     const debug=$('devDebug');if(debug)debug.textContent='SPECIES: '+organism.species+'\nPOSITION: '+Math.round(organism.x)+', '+Math.round(organism.y)+'\nPARTS: '+Object.keys(organism.parts||{}).length+' types\nPOPULATION: '+world.npcs.length+' organisms\nNUTRIENTS: '+world.nutrients.length+'\nTIME: '+world.time.toFixed(1)+'s\nINVINCIBLE: '+(invincible?'YES':'NO')+'\nINFECTION: '+(world.infection?Math.round(world.infection.elapsed/world.infection.duration*100)+'%':'NONE');
   }
@@ -100,19 +100,23 @@
     for(const npc of world.npcs){if(npc.species==='virus')continue;const d=Math.hypot(npc.x-organism.x,npc.y-organism.y);if(d<best){best=d;target=npc;}}
     if(!target||best>target.radius+organism.radius+38){showToast('Move close to a host organism before injecting.');return;}
     const index=world.npcs.indexOf(target);if(index>=0)world.npcs.splice(index,1);
-    world.infection={host:target,elapsed:0,duration:9,copies:1};
-    organism.x=target.x;organism.y=target.y;infectionCooldown=3;
-    showToast('Host infected! Your miniature viral form is replicating.');updateUI();
+    const hostX=target.x,hostY=target.y;
+    const innerRadius=Math.max(12,target.radius*.68);
+    const nutrients=[];
+    for(let i=0;i<18;i++){const a=Math.random()*Math.PI*2,d=Math.sqrt(Math.random())*innerRadius*.82;nutrients.push({x:Math.cos(a)*d,y:Math.sin(a)*d,r:2+Math.random()*1.8,energy:5+Math.random()*3,phase:Math.random()*6.28});}
+    world.infection={host:target,hostX,hostY,elapsed:0,duration:45,copies:1,nutrients,innerRadius,replicationProgress:0};
+    organism.x=0;organism.y=0;infectionCooldown=3;
+    showToast('Inside the host! Move around and collect the glowing nutrients to replicate.');updateUI();
   }
   function burstHost(){
     const infection=world.infection;if(!infection)return;
-    const host=infection.host,available=Math.max(0,180-world.npcs.length),count=Math.min(120,available);
+    const host=infection.host,available=Math.max(0,180-world.npcs.length),count=Math.min(infection.copies,available);
     for(let i=0;i<count;i++){
       const angle=Math.random()*Math.PI*2,spread=host.radius+18+Math.random()*48;
-      world.npcs.push({x:host.x+Math.cos(angle)*spread,y:host.y+Math.sin(angle)*spread,radius:Math.max(3,organism.radius*.62),speed:organism.speed*.72,angle,turnTimer:Math.random()*2,color:organism.color,species:'virus',energy:70,growth:0,dna:0,cells:[{x:0,y:0}],parts:{...organism.parts},placements:(organism.placements||[]).map(p=>({...p})),multicellular:false,age:0,health:1,hosted:false,forageTimer:0,evolutionTier:0});
+      world.npcs.push({x:infection.hostX+Math.cos(angle)*spread,y:infection.hostY+Math.sin(angle)*spread,radius:organism.radius,speed:organism.speed*.72,angle,turnTimer:Math.random()*2,color:organism.color,species:'virus',energy:70,growth:0,dna:0,cells:[{x:0,y:0}],parts:{...organism.parts},placements:(organism.placements||[]).map(p=>({...p})),multicellular:false,age:0,health:1,hosted:false,forageTimer:0,evolutionTier:0});
     }
-    organism.x=host.x+host.radius+organism.radius+8;organism.y=host.y;world.infection=null;
-    showToast('Host burst! '+count+' new viral organisms released.');updateUI();
+    organism.x=infection.hostX+host.radius+organism.radius+8;organism.y=infection.hostY;world.infection=null;
+    showToast('Host burst! '+count+' viral organisms released.');updateUI();
   }
   function resolveCollision(a,b,minimum,shareA=.5){
     let dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy);
@@ -168,18 +172,40 @@
   function update(dt){
     updateInput();infectionCooldown=Math.max(0,infectionCooldown-dt);
     if(world.infection){
-      world.infection.elapsed+=dt;world.infection.copies=Math.min(120,1+Math.floor(world.infection.elapsed/world.infection.duration*119));
-      organism.x=world.infection.host.x;organism.y=world.infection.host.y;
-      if(world.infection.elapsed>=world.infection.duration)burstHost();
+      const infection=world.infection;
+      infection.elapsed+=dt;
+      organism.update(dt,input,{boundary:infection.innerRadius});
+      const distance=Math.hypot(organism.x,organism.y);
+      if(distance>infection.innerRadius-organism.radius){const limit=Math.max(2,infection.innerRadius-organism.radius);organism.x=organism.x/distance*limit;organism.y=organism.y/distance*limit;}
+      for(let i=infection.nutrients.length-1;i>=0;i--){
+        const n=infection.nutrients[i];
+        if(Math.hypot(n.x-organism.x,n.y-organism.y)<organism.radius+n.r+3){
+          organism.collect(n.energy);
+          organism.growth=Math.min(100,organism.growth+9);
+          infection.replicationProgress+=1;
+          infection.nutrients.splice(i,1);
+          if(organism.growth>=100&&organism.energy>=45){
+            organism.growth=0;organism.energy-=35;organism.dna+=2;
+            infection.copies=Math.min(36,infection.copies+1);
+            showToast('Internal mitosis! Viral population: '+infection.copies);
+          }
+        }
+      }
+      while(infection.nutrients.length<18){
+        const a=Math.random()*Math.PI*2,d=Math.sqrt(Math.random())*infection.innerRadius*.82;
+        infection.nutrients.push({x:Math.cos(a)*d,y:Math.sin(a)*d,r:2+Math.random()*1.8,energy:5+Math.random()*3,phase:Math.random()*6.28});
+      }
+      if(infection.elapsed>=infection.duration||infection.copies>=24)burstHost();
     }else{organism.update(dt,input,world);}
     if(invincible){organism.energy=Math.max(organism.energy,100);organism.alive=true;}
-    window.MITOSIS_NPCS.update(world.npcs,dt,organism,world.nutrients);resolveCellCollisions();world.daughters.forEach(d=>{d.age+=dt;d.x+=Math.sin(d.age*1.7)*dt*5;d.y+=Math.cos(d.age*1.3)*dt*4;});world.time+=dt;
-    for(let i=world.nutrients.length-1;i>=0;i--){const n=world.nutrients[i];if(Math.hypot(n.x-organism.x,n.y-organism.y)<organism.radius+n.r+5+(organism.parts.pseudopodia||0)*4*(organism.senseRange||1)){
+    if(!world.infection){window.MITOSIS_NPCS.update(world.npcs,dt,organism,world.nutrients);resolveCellCollisions();}
+    world.daughters.forEach(d=>{d.age+=dt;d.x+=Math.sin(d.age*1.7)*dt*5;d.y+=Math.cos(d.age*1.3)*dt*4;});world.time+=dt;
+    if(!world.infection)for(let i=world.nutrients.length-1;i>=0;i--){const n=world.nutrients[i];if(Math.hypot(n.x-organism.x,n.y-organism.y)<organism.radius+n.r+5+(organism.parts.pseudopodia||0)*4*(organism.senseRange||1)){
       if(organism.species==='virus'){showToast('Viruses need a host to replicate. Find a host cell.');organism.energy=Math.min(150,organism.energy+1);}
       else{organism.collect(n.energy);if((organism.parts.filopodia||0)>0&&Math.random()<.12)organism.collect(1);}
       world.nutrients.splice(i,1);
     }}
-    for(let i=world.npcs.length-1;i>=0;i--){
+    if(!world.infection)for(let i=world.npcs.length-1;i>=0;i--){
       const npc=world.npcs[i],distance=Math.hypot(npc.x-organism.x,npc.y-organism.y);
       if(distance<npc.radius+organism.radius+(organism.parts.invadopodia||0)*5+(organism.parts.tailFibers||0)*8+(organism.parts.viralSpikes||0)*3){
         if(organism.species==='virus'&&!npc.hosted){npc.hosted=true;organism.collect(8);showToast('Host reached. Viral replication resources acquired.');}
