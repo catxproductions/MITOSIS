@@ -30,6 +30,17 @@
   let dna=Math.max(0,Number(save.microDNA)||0);
   let selected='epithelial',erase=false;
   let grid=Array.isArray(save.microTissues)&&save.microTissues.length===W*H?save.microTissues.slice():Array(W*H).fill('');
+  // Migrate body plans made in the previous editor into equivalent tissue layouts.
+  if(!Array.isArray(save.microTissues)&&save.microOrgans){
+    let cursor=0;
+    const legacy=[
+      ['muscleBundle',Number(save.microOrgans.muscles)||0],['skin',Number(save.microOrgans.skin)||0],
+      ['heart',Number(save.microOrgans.heart)||0],['gut',Math.max(Number(save.microOrgans.stomach)||0,Number(save.microOrgans.intestine)||0)],
+      ['lung',Number(save.microOrgans.lungs)||0],['neuralCenter',Math.max(Number(save.microOrgans.nerves)||0,Number(save.microOrgans.senses)||0)],
+      ['skeleton',Number(save.microOrgans.skeleton)||0],['kidneys',Number(save.microOrgans.kidneys)||0]
+    ];
+    for(const [id,amount] of legacy){const recipe=RECIPES.find(r=>r.id===id);for(let n=0;n<Math.min(2,amount);n++)for(const [tissue,needed] of Object.entries(recipe.needs))for(let k=0;k<needed&&cursor<grid.length;k++)grid[cursor++]=tissue;}
+  }
   const gameUrl='game-screen.html?species='+encodeURIComponent(save.species);
   $('returnGame').href=gameUrl;
   const countTissues=()=>grid.reduce((out,id)=>(id&&(out[id]=(out[id]||0)+1),out),{});
