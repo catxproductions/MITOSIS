@@ -155,3 +155,8 @@
 @media(max-width:850px){.micro-layout{grid-template-columns:1fr;padding:14px}.micro-library-panel{order:2}.organ-library{max-height:none}.micro-blueprint-wrap{min-height:330px}.micro-preview-panel,.micro-library-panel{padding:18px}}
 
 .cluster-status{padding:13px;margin:10px 0;background:#14363b;border:1px solid #31645d;border-radius:4px}.cluster-status strong{display:block;font-size:12px;margin-top:7px}.cluster-status p{font-size:10px;line-height:1.6;color:var(--muted);margin:5px 0 0}
+
+.size-upgrade-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px;margin:15px 0;background:linear-gradient(120deg,#153b3e,#102b31);border:1px solid #4c8c7e;border-radius:4px}
+.size-upgrade-card>div{min-width:0}.size-upgrade-card strong{display:block;font-size:14px}.size-upgrade-card p{font-size:10px;line-height:1.5;color:var(--muted);margin:5px 0}.size-upgrade-card small{font:9px 'DM Mono',monospace;color:#d8c58e}
+.size-upgrade-card button{flex-shrink:0;padding:10px 12px;background:#2a7468;border:1px solid #66b9a6;border-radius:3px;color:#f0fffa;font:10px 'DM Mono',monospace;cursor:pointer}
+.size-upgrade-card button:disabled{opacity:.4;cursor:default}
