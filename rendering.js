@@ -8,7 +8,7 @@
   }
   function drawParts(ctx,p){
     const allPlacements=Array.isArray(p.placements)?p.placements:null;
-    const placements=(allPlacements||[]).filter(item=>(item.compartment||'external')==='external'),parts=p.parts||{};
+    const placements=(allPlacements||[]).filter(item=>(item.compartment||'external')==='external'&&Number(item.cellIndex||0)===Number(p.cellIndex||0)),parts=p.parts||{};
     const styles={pseudopodia:['#66d9bd',5],filopodia:['#9de8db',2],invadopodia:['#d79aff',4],spikes:['#e6c56e',5],flagellum:['#9de8db',3],cilia:['#a8e8b5',2],armor:['#d2e5e0',4],pili:['#83c8d8',3],capsid:['#d79aff',5],tailTube:['#d9dfe8',5],contractileSheath:['#9daebc',7],baseplate:['#e6c56e',5],tailFibers:['#8dd9c7',2],genome:['#e9a8db',3],receptorProteins:['#a8e8b5',3],membranePores:['#7bbbd1',3],ribosomes:['#e6c56e',3],nucleus:['#d79aff',5],chloroplast:['#85c98a',4],cellWall:['#c9d6a1',5],capsule:['#b6c9b7',5],fimbriae:['#b8d8a0',2],endospore:['#d5bd78',5],plasmid:['#e9a8db',3],nucleoid:['#d79aff',4],mitochondrion:['#d78b70',4],roughER:['#7bbbd1',3],smoothER:['#78aebd',3],golgi:['#d5a7db',4],lysosome:['#e6c56e',4],vacuole:['#7bbbd1',4],peroxisome:['#c4d47c',4],cytoskeleton:['#9de8db',3],microtubules:['#a8c8d8',3],centrioles:['#e6c56e',4],vesicles:['#e6c56e',3],contractileVacuole:['#7bbbd1',4],eyespot:['#f0c76a',4],chromatophore:['#dc8b91',4],magnetosome:['#9aa8bd',4],toxinGland:['#c1a0d8',4],adhesivePad:['#8dd9c7',5],contractileFiber:['#9de8db',4],sporeCoat:['#b6c9b7',6],viralEnvelope:['#d79aff',4],viralSpikes:['#d79aff',3],portalProtein:['#e6c56e',4],tailPins:['#e6c56e',3],neckCollar:['#e6c56e',4],tailWhiskers:['#8dd9c7',2],genomeSpool:['#e9a8db',4],matrix:['#bd8fda',4],membraneReceptor:['#a8e8b5',3],ionChannels:['#7bbbd1',4],aquaporins:['#7bbbd1',4],photosystem:['#85c98a',4],thylakoids:['#85c98a',4],basalBody:['#b8c8d8',4],flagellarHook:['#9de8db',4],flagellarMotor:['#7bbbd1',4],flagellarRotor:['#a8c8d8',4],flagellarStator:['#d2e5e0',4],capsomere:['#d79aff',4],tailSpike:['#e6c56e',4],fiberHub:['#8dd9c7',4],tailBase:['#e6c56e',4],genomePackager:['#e9a8db',4],viralPolymerase:['#d5a7db',4],integrase:['#bd8fda',4],reverseTranscriptase:['#d79aff',4],viroplasm:['#9b77bd',4],porin:['#7bbbd1',4],effluxPump:['#78aebd',4],sLayer:['#c9d6a1',4],membraneAnchor:['#a8e8b5',4],extracellularMatrix:['#b8d8a0',4],collagen:['#c9d6a1',4],gapJunction:['#7bbbd1',4],desmosome:['#e6c56e',4],cellPlate:['#85c98a',4],contractileRing:['#d79aff',4],pyrenoid:['#85c98a',4]};
     if(allPlacements){
       if(!placements.length)return;
@@ -66,7 +66,7 @@
     for(let x=Math.floor((cx-w/2)/grid)*grid;x<cx+w/2+grid;x+=grid){ctx.beginPath();ctx.moveTo(x,cy-h/2-100);ctx.lineTo(x,cy+h/2+100);ctx.stroke();}
     for(let y=Math.floor((cy-h/2)/grid)*grid;y<cy+h/2+grid;y+=grid){ctx.beginPath();ctx.moveTo(cx-w/2-100,y);ctx.lineTo(cx+w/2+100,y);ctx.stroke();}
     for(const n of world.nutrients){ctx.save();ctx.shadowColor='#a8e8b5';ctx.shadowBlur=12;ctx.fillStyle='#a8e8b5';ctx.globalAlpha=.75+.25*Math.sin(world.time*2+n.phase);ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();ctx.restore();}
-    for(const npc of world.npcs){cell(ctx,npc.x,npc.y,npc.radius,npc.infected?'#b45d83':(npc.hosted?'#8a718f':npc.color),false);if(npc.infected){ctx.save();ctx.strokeStyle='#d79aff';ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.beginPath();ctx.arc(npc.x,npc.y,npc.radius+4+Math.sin(world.time*5)*2,0,Math.PI*2);ctx.stroke();ctx.restore();}if(npc.multicellular)(npc.cells||[]).slice(1).forEach(c=>cell(ctx,npc.x+c.x,npc.y+c.y,npc.radius*.72,npc.color,false));drawParts(ctx,npc);}
+    for(const npc of world.npcs){cell(ctx,npc.x,npc.y,npc.radius,npc.infected?'#b45d83':(npc.hosted?'#8a718f':npc.color),false);if(npc.infected){ctx.save();ctx.strokeStyle='#d79aff';ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.beginPath();ctx.arc(npc.x,npc.y,npc.radius+4+Math.sin(world.time*5)*2,0,Math.PI*2);ctx.stroke();ctx.restore();}if(npc.multicellular)(npc.cells||[]).slice(1).forEach((c,i)=>{const attached={...npc,x:npc.x+c.x,y:npc.y+c.y,cellIndex:i+1,placements:(npc.placements||[]).filter(p=>Number(p.cellIndex||0)===i+1)};cell(ctx,attached.x,attached.y,npc.radius*.72,npc.color,false);drawParts(ctx,attached);});drawParts(ctx,{...npc,cellIndex:0});}
     if(world.infection){
       const infection=world.infection,host=infection.host;
       // The host is shown as a cutaway chamber while the player controls a tiny virus inside it.
@@ -87,8 +87,8 @@
       ctx.fillStyle='#f0dcff';ctx.font='10px sans-serif';ctx.fillText('INSIDE HOST · COPIES '+infection.copies,infection.hostX-host.radius,infection.hostY-host.radius-14);ctx.restore();
     }
     for(const daughter of (world.daughters||[])){cell(ctx,daughter.x,daughter.y,daughter.radius,daughter.color,true);drawParts(ctx,daughter);}
-    if(player.multicellular)player.cells.forEach((c,i)=>{if(i>0)cell(ctx,player.x+c.x*player.radius*2.5,player.y+c.y*player.radius*2.5,player.radius*.72,player.color);});
-    if(!world.infection){cell(ctx,player.x,player.y,player.radius,player.color);drawParts(ctx,player);}ctx.restore();
+    if(player.multicellular)player.cells.forEach((c,i)=>{if(i>0){const attached={...player,x:player.x+c.x*player.radius*2.5,y:player.y+c.y*player.radius*2.5,cellIndex:i,placements:(player.placements||[]).filter(p=>Number(p.cellIndex||0)===i)};cell(ctx,attached.x,attached.y,player.radius*.72,player.color);drawParts(ctx,attached);}});
+    if(!world.infection){cell(ctx,player.x,player.y,player.radius,player.color);drawParts(ctx,{...player,cellIndex:0});}ctx.restore();
     ctx.fillStyle='rgba(190,225,218,.55)';ctx.font='11px sans-serif';ctx.fillText('MICROSCOPIC ENVIRONMENT',18,24);
   }
   window.MITOSIS_RENDER={draw};
