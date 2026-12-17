@@ -2,26 +2,20 @@
 (() => {
   const W=12,H=9,COST=2;
   const TISSUES=[
-    {id:'epithelial',name:'Epithelial',tag:'LINING',color:'#65cdb9',symbol:'E',desc:'Surface and lining cells.'},
-    {id:'muscle',name:'Muscle',tag:'CONTRACTILE',color:'#df8a86',symbol:'M',desc:'Contractile cells for movement and pumping.'},
-    {id:'connective',name:'Connective',tag:'SUPPORT',color:'#c9b27b',symbol:'C',desc:'Structural cells and extracellular matrix.'},
-    {id:'neural',name:'Neural',tag:'SIGNAL',color:'#b99be4',symbol:'N',desc:'Signal-carrying cells and processing networks.'},
-    {id:'blood',name:'Blood',tag:'TRANSPORT',color:'#d66f79',symbol:'B',desc:'Transport and exchange cells.'},
-    {id:'glandular',name:'Glandular',tag:'SECRETION',color:'#e6bd70',symbol:'G',desc:'Secretory and digestive cells.'},
-    {id:'bone',name:'Bone',tag:'RIGID SUPPORT',color:'#d6d1b8',symbol:'O',desc:'Rigid mineralized support cells.'},
-    {id:'cartilage',name:'Cartilage',tag:'FLEXIBLE SUPPORT',color:'#8eb5c8',symbol:'K',desc:'Flexible cushioning support cells.'},
-    {id:'adipose',name:'Adipose',tag:'STORAGE',color:'#d9bd82',symbol:'A',desc:'Energy-storage cells.'}
+    {id:'epithelial',name:'Barrier',tag:'SURFACE LAYER',color:'#65cdb9',symbol:'B',desc:'Cells that form protective and selective outer layers.'},
+    {id:'muscle',name:'Contractile',tag:'MOVEMENT',color:'#df8a86',symbol:'C',desc:'Cells that contract together to move or squeeze the colony.'},
+    {id:'connective',name:'Matrix',tag:'ADHESION',color:'#c9b27b',symbol:'M',desc:'Cells that anchor neighboring clusters and build a flexible matrix.'},
+    {id:'neural',name:'Signaling',tag:'COMMUNICATION',color:'#b99be4',symbol:'S',desc:'Cells that pass signals and coordinate nearby clusters.'},
+    {id:'glandular',name:'Digestive',tag:'ENZYME RELEASE',color:'#e6bd70',symbol:'D',desc:'Cells that release enzymes to break down collected nutrients.'},
+    {id:'transport',name:'Channel',tag:'NUTRIENT FLOW',color:'#8eb5c8',symbol:'T',desc:'Cells that create channels for nutrient-rich fluid to move through the colony.'}
   ];
   const RECIPES=[
-    {id:'muscleBundle',name:'Muscle bundle',needs:{muscle:5,connective:2},effect:'Movement and contraction'},
-    {id:'skin',name:'Protective epithelium',needs:{epithelial:5,connective:2},effect:'Outer protection'},
-    {id:'heart',name:'Pumping organ',needs:{muscle:5,blood:4,connective:2},effect:'Circulation and energy balance'},
-    {id:'gut',name:'Digestive organ',needs:{epithelial:4,glandular:3,muscle:2},effect:'Nutrient processing'},
-    {id:'lung',name:'Gas-exchange organ',needs:{epithelial:4,blood:3,connective:1},effect:'Respiration efficiency'},
-    {id:'neuralCenter',name:'Neural center',needs:{neural:5,connective:2},effect:'Sensing and coordination'},
-    {id:'skeleton',name:'Support framework',needs:{bone:4,cartilage:3,connective:3},effect:'Structural resistance'},
-    {id:'kidneys',name:'Filtration organ',needs:{epithelial:3,blood:3,glandular:2},effect:'Waste processing'},
-    {id:'energyDepot',name:'Energy depot',needs:{adipose:5,blood:1,connective:1},effect:'Energy storage'}
+    {id:'muscleBundle',name:'Contractile sheet',needs:{muscle:5,connective:2},effect:'Colony movement and contraction'},
+    {id:'skin',name:'Protective barrier',needs:{epithelial:5,connective:2},effect:'Surface protection'},
+    {id:'gut',name:'Digestive cluster',needs:{epithelial:4,glandular:3,muscle:2},effect:'Nutrient processing'},
+    {id:'neuralCenter',name:'Signal relay',needs:{neural:5,connective:2},effect:'Sensing and coordination'},
+    {id:'channelNetwork',name:'Nutrient channels',needs:{transport:4,epithelial:2},effect:'Nutrient distribution through the colony'},
+    {id:'matrixNetwork',name:'Adhesion matrix',needs:{connective:5,epithelial:2},effect:'Cell-to-cell attachment and colony stability'}
   ];
   const $=id=>document.getElementById(id);
   let save;try{save=JSON.parse(sessionStorage.getItem('mitosis-save')||'null');}catch{save=null;}
@@ -32,17 +26,25 @@
   const sizeCosts=[30,40,50,60,70,80],sizeLevel=()=>Math.max(0,Math.min(6,Math.round((sizeScale-1)/.25)));
   let selected='epithelial',erase=false;
   let grid=Array.isArray(save.microTissues)&&save.microTissues.length===W*H?save.microTissues.slice():Array(W*H).fill('');
-  // Migrate body plans made in the previous editor into equivalent tissue layouts.
+  // Migrate earlier editor designs into the new non-creature tissue vocabulary.
   if((!Array.isArray(save.microTissues)||save.microTissues.length===0)&&save.microOrgans){
     let cursor=0;
     const legacy=[
-      ['muscleBundle',Number(save.microOrgans.muscles)||0],['skin',Number(save.microOrgans.skin)||0],
-      ['heart',Number(save.microOrgans.heart)||0],['gut',Math.max(Number(save.microOrgans.stomach)||0,Number(save.microOrgans.intestine)||0)],
-      ['lung',Number(save.microOrgans.lungs)||0],['neuralCenter',Math.max(Number(save.microOrgans.nerves)||0,Number(save.microOrgans.senses)||0)],
-      ['skeleton',Number(save.microOrgans.skeleton)||0],['kidneys',Number(save.microOrgans.kidneys)||0]
+      ['muscleBundle',Number(save.microOrgans.muscles)||0],
+      ['skin',Number(save.microOrgans.skin)||0],
+      ['gut',Math.max(Number(save.microOrgans.stomach)||0,Number(save.microOrgans.intestine)||0)],
+      ['neuralCenter',Math.max(Number(save.microOrgans.nerves)||0,Number(save.microOrgans.senses)||0)]
     ];
-    for(const [id,amount] of legacy){const recipe=RECIPES.find(r=>r.id===id);for(let n=0;n<Math.min(2,amount);n++)for(const [tissue,needed] of Object.entries(recipe.needs))for(let k=0;k<needed&&cursor<grid.length;k++)grid[cursor++]=tissue;}
+    for(const [id,amount] of legacy){
+      const recipe=RECIPES.find(r=>r.id===id);
+      if(!recipe)continue;
+      for(let n=0;n<Math.min(2,amount);n++)
+        for(const [tissue,needed] of Object.entries(recipe.needs))
+          for(let k=0;k<needed&&cursor<grid.length;k++)grid[cursor++]=tissue;
+    }
   }
+  // Convert deprecated creature-stage tissue tiles in existing saves to colony-level equivalents.
+  grid=grid.map(id=>id==='blood'?'transport':(['bone','cartilage','adipose'].includes(id)?'connective':id));
   const gameUrl='game-screen.html?species='+encodeURIComponent(save.species);
   $('returnGame').href=gameUrl;
   const countTissues=()=>grid.reduce((out,id)=>(id&&(out[id]=(out[id]||0)+1),out),{});
@@ -93,12 +95,12 @@
   $('applyMicro').addEventListener('click',()=>{
     const counts=countTissues(),organs={};
     for(const r of RECIPES){const amount=organStatus(counts,r);if(amount)organs[r.id]=amount;}
-    // Translate assembled tissue organs into the existing simulation's functional systems.
-    save.microTissues=grid.slice();save.microTissueCounts=counts;save.microOrgans={
-      muscles:organs.muscleBundle||0,skin:organs.skin||0,heart:organs.heart||0,
+    save.microTissues=grid.slice();save.microTissueCounts=counts;
+    save.microOrgans={
+      muscles:organs.muscleBundle||0,skin:organs.skin||0,
       stomach:organs.gut||0,intestine:organs.gut||0,mouth:organs.gut||0,
-      lungs:organs.lung||0,nerves:organs.neuralCenter||0,senses:organs.neuralCenter||0,
-      skeleton:organs.skeleton||0,kidneys:organs.kidneys||0,adipose:organs.energyDepot||0
+      nerves:organs.neuralCenter||0,senses:organs.neuralCenter||0,
+      channels:organs.channelNetwork||0,matrix:organs.matrixNetwork||0
     };
     save.clusterStage=true;save.microDNA=dna;save.microOrganBuilds=organs;save.sizeScale=sizeScale;
     sessionStorage.setItem('mitosis-save',JSON.stringify(save));location.href=gameUrl;
