@@ -28,6 +28,22 @@
     if(npc.dna>=8&&tier<4&&npc.species==='cell'){npc.multicellular=true;npc.cells.push({x:npc.radius*2.05,y:0});npc.evolutionTier=4;return 'multicellularity';}
     return null;
   }
+  function canInject(npc){
+    const p=npc.parts||{};
+    return npc.species==='virus'||((p.tailTube||0)>0&&(p.baseplate||0)>0&&(p.tailFibers||0)>0)||npc.viralInjection===true;
+  }
+  function spawnViralOffspring(npcs,host,source){
+    const available=Math.max(0,60-npcs.length),count=Math.min(2+Math.floor(Math.random()*3),available);
+    const sourceParts={...(source.parts||{})};
+    for(let i=0;i<count;i++){
+      const angle=Math.random()*Math.PI*2,d=host.radius+10+Math.random()*20;
+      const baseRadius=5;
+      npcs.push({x:host.x+Math.cos(angle)*d,y:host.y+Math.sin(angle)*d,radius:baseRadius*(source.sizeScale||1),baseRadius,sizeScale:source.sizeScale||1,
+        speed:source.speed||32,angle:Math.random()*Math.PI*2,turnTimer:.5+Math.random()*2,color:'#d79aff',species:'virus',energy:75,growth:0,dna:0,
+        cells:[{x:0,y:0}],parts:sourceParts,placements:(source.placements||[]).map(p=>({...p})),multicellular:false,age:0,health:1,hosted:false,
+        forageTimer:0,evolutionTier:0,viralInjection:true,infectionCooldown:2});
+    }
+  }
   function update(npcs,dt,player,nutrients=[]){
     const frameCount=npcs.length;
     for(let index=0;index<frameCount;index++){
@@ -35,8 +51,40 @@
       npc.forageTimer=(npc.forageTimer||0)-dt;
       if(npc.forageTimer<=0){forage(npc,nutrients,dt);npc.forageTimer=.35;}
       if(npc.turnTimer<=0){npc.angle+=(Math.random()-.5)*1.2;npc.turnTimer=1.5+Math.random()*2.5;}
+      if(npc.infected){
+        npc.infected.elapsed+=dt;
+        if(npc.infected.elapsed>=npc.infected.duration){
+          const source=npc.infected.source||{species:'virus',parts:{},speed:32,sizeScale:1};
+          spawnViralOffspring(npcs,npc,source);
+          npc.pendingRemoval=true;
+          continue;
+        }
+        npc.x+=Math.cos(npc.angle)*npc.speed*.18*dt;npc.y+=Math.sin(npc.angle)*npc.speed*.18*dt;
+        continue;
+      }
+      npc.infectionCooldown=Math.max(0,(npc.infectionCooldown||0)-dt);
       const dx=player.x-npc.x,dy=player.y-npc.y,dist=Math.hypot(dx,dy);
       if(dist<145&&dist>0){const away=Math.atan2(-dy,-dx);let diff=Math.atan2(Math.sin(away-npc.angle),Math.cos(away-npc.angle));npc.angle+=clamp(diff,-1.8*dt,1.8*dt);}
+      // Autonomous injectors seek nearby uninfected host organisms and infect on contact.
+      if(canInject(npc)&&npc.infectionCooldown<=0){
+        let host=null,nearest=Infinity;
+        for(const candidate of npcs){
+          if(candidate===npc||candidate.species==='virus'||candidate.infected||candidate.pendingRemoval)continue;
+          const d=Math.hypot(candidate.x-npc.x,candidate.y-npc.y);
+          if(d<nearest){nearest=d;host=candidate;}
+        }
+        if(host&&nearest<190){
+          const desired=Math.atan2(host.y-npc.y,host.x-npc.x);
+          let turn=Math.atan2(Math.sin(desired-npc.angle),Math.cos(desired-npc.angle));
+          npc.angle+=clamp(turn,-2.4*dt,2.4*dt);
+          if(nearest<=npc.radius+host.radius+9){
+            host.infected={elapsed:0,duration:7+Math.random()*3,source:{species:npc.species,parts:{...(npc.parts||{})},placements:(npc.placements||[]).map(p=>({...p})),speed:npc.speed,sizeScale:npc.sizeScale||1}};
+            host.infectionCooldown=12;
+            npc.infectionCooldown=5;
+            npc.lastEvolution='viral injection';
+          }
+        }
+      }
       const propulsion=npc.parts.flagellum?1.2:1;
       npc.x+=Math.cos(npc.angle)*npc.speed*propulsion*dt;npc.y+=Math.sin(npc.angle)*npc.speed*propulsion*dt;
       if(Math.abs(npc.x)>950||Math.abs(npc.y)>950)npc.angle=Math.atan2(-npc.y,-npc.x);
@@ -63,6 +111,7 @@
       }
       if(npc.energy<=0){npc.energy=24;npc.growth=Math.max(npc.growth,55);}
     }
+    for(let i=npcs.length-1;i>=0;i--)if(npcs[i].pendingRemoval)npcs.splice(i,1);
   }
   window.MITOSIS_NPCS={createPopulation,update};
 })();

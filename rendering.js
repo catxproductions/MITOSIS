@@ -66,7 +66,7 @@
     for(let x=Math.floor((cx-w/2)/grid)*grid;x<cx+w/2+grid;x+=grid){ctx.beginPath();ctx.moveTo(x,cy-h/2-100);ctx.lineTo(x,cy+h/2+100);ctx.stroke();}
     for(let y=Math.floor((cy-h/2)/grid)*grid;y<cy+h/2+grid;y+=grid){ctx.beginPath();ctx.moveTo(cx-w/2-100,y);ctx.lineTo(cx+w/2+100,y);ctx.stroke();}
     for(const n of world.nutrients){ctx.save();ctx.shadowColor='#a8e8b5';ctx.shadowBlur=12;ctx.fillStyle='#a8e8b5';ctx.globalAlpha=.75+.25*Math.sin(world.time*2+n.phase);ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();ctx.restore();}
-    for(const npc of world.npcs){cell(ctx,npc.x,npc.y,npc.radius,npc.hosted?'#8a718f':npc.color,false);if(npc.multicellular)(npc.cells||[]).slice(1).forEach(c=>cell(ctx,npc.x+c.x,npc.y+c.y,npc.radius*.72,npc.color,false));drawParts(ctx,npc);}
+    for(const npc of world.npcs){cell(ctx,npc.x,npc.y,npc.radius,npc.infected?'#b45d83':(npc.hosted?'#8a718f':npc.color),false);if(npc.infected){ctx.save();ctx.strokeStyle='#d79aff';ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.beginPath();ctx.arc(npc.x,npc.y,npc.radius+4+Math.sin(world.time*5)*2,0,Math.PI*2);ctx.stroke();ctx.restore();}if(npc.multicellular)(npc.cells||[]).slice(1).forEach(c=>cell(ctx,npc.x+c.x,npc.y+c.y,npc.radius*.72,npc.color,false));drawParts(ctx,npc);}
     if(world.infection){
       const infection=world.infection,host=infection.host;
       // The host is shown as a cutaway chamber while the player controls a tiny virus inside it.
