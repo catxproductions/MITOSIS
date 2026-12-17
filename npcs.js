@@ -11,7 +11,7 @@
       // Viruses remain tiny so the cell/virus size contrast is visible throughout the world.
       const radius=SPECIES_RADII[species]*(.9+Math.random()*.2);
       return {x:p.x,y:p.y,radius,baseRadius:radius,sizeScale:1,speed:12+Math.random()*22,angle:Math.random()*Math.PI*2,turnTimer:Math.random()*2,
-        color:colors[i%colors.length],species,energy:75+Math.random()*35,growth:Math.random()*35,dna:0,
+        color:species==='virus'?'#d79aff':species==='bacteria'?'#e6c56e':species==='amoeba'?'#ff9e83':colors[i%colors.length],species,energy:75+Math.random()*35,growth:Math.random()*35,dna:0,
         cells:[{x:0,y:0}],parts:{},placements:[],multicellular:false,age:0,health:3,hosted:false,
         forageTimer:0,evolutionTier:0};
     });
