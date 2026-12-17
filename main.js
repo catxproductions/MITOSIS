@@ -11,7 +11,7 @@
     }
   }catch(e){console.warn('Could not restore cell design',e);}
   const canvas=document.getElementById('world'),ctx=canvas.getContext('2d'),world={boundary:1050,nutrients:[],npcs:[],daughters:[],time:0};
-  const input={x:0,y:0,engulf:false};let paused=false,lastTime=0,toastTimer=0;let infectionCooldown=0,devMode=false,invincible=false;
+  const input={x:0,y:0,engulf:false};let paused=false,lastTime=0,toastTimer=0;let infectionCooldown=0,devMode=false,invincible=false,npcSizeScale=1;
   const $=id=>document.getElementById(id),keys=new Set();
   const showToast=message=>{$('toast').textContent=message;$('toast').classList.add('visible');toastTimer=2.5;};
   const saveState=()=>sessionStorage.setItem('mitosis-save',JSON.stringify({species:organism.species,x:organism.x,y:organism.y,energy:organism.energy,growth:organism.growth,dna:organism.dna,sizeScale:organism.sizeScale,mitochondria:organism.mitochondria,multicellular:organism.multicellular,cells:organism.cells,parts:organism.parts,placements:organism.placements||[],alive:organism.alive}));
@@ -73,7 +73,7 @@
   function devSpawnOrganism(){
     const species=$('devSpawnSpecies').value,base=MITOSIS.SPECIES[species],p={x:organism.x+(Math.random()-.5)*180,y:organism.y+(Math.random()-.5)*180};
     const spawned=new MITOSIS.Organism(species);
-    world.npcs.push({x:p.x,y:p.y,radius:spawned.radius,speed:spawned.speed,angle:Math.random()*Math.PI*2,turnTimer:1,color:spawned.color,species,energy:base.energy,growth:0,dna:0,cells:[{x:0,y:0}],parts:{},placements:[],multicellular:false,age:0,health:3,hosted:false,forageTimer:0,evolutionTier:0});
+    world.npcs.push({x:p.x,y:p.y,radius:spawned.radius*npcSizeScale,baseRadius:spawned.radius,sizeScale:npcSizeScale,speed:spawned.speed,angle:Math.random()*Math.PI*2,turnTimer:1,color:spawned.color,species,energy:base.energy,growth:0,dna:0,cells:[{x:0,y:0}],parts:{},placements:[],multicellular:false,age:0,health:3,hosted:false,forageTimer:0,evolutionTier:0});
     showToast(base.name+' spawned.');
   }
   function devApplyPart(){
@@ -86,7 +86,14 @@
   }
   function devSetSize(){
     organism.sizeScale=Math.max(.5,Math.min(4,Number($('devSize').value)||1));
-    organism.applyParts(organism.parts);updateUI();showToast('Cell size set to '+organism.sizeScale.toFixed(1)+'×.');
+    organism.applyParts(organism.parts);
+    npcSizeScale=organism.sizeScale;
+    for(const npc of world.npcs){
+      if(!Number.isFinite(npc.baseRadius))npc.baseRadius=npc.radius;
+      npc.sizeScale=npcSizeScale;
+      npc.radius=npc.baseRadius*npcSizeScale;
+    }
+    updateUI();showToast('Player and world organism size set to '+npcSizeScale.toFixed(1)+'×.');
   }
   function devSetStats(){
     organism.energy=Math.max(0,Math.min(999,Number($('devEnergy').value)||0));organism.growth=Math.max(0,Math.min(100,Number($('devGrowth').value)||0));organism.dna=Math.max(0,Math.min(999,Number($('devDNA').value)||0));organism.alive=true;updateUI();showToast('Organism stats updated.');
@@ -113,7 +120,7 @@
     const host=infection.host,available=Math.max(0,180-world.npcs.length),count=Math.min(infection.copies,available);
     for(let i=0;i<count;i++){
       const angle=Math.random()*Math.PI*2,spread=host.radius+18+Math.random()*48;
-      world.npcs.push({x:infection.hostX+Math.cos(angle)*spread,y:infection.hostY+Math.sin(angle)*spread,radius:organism.radius,speed:organism.speed*.72,angle,turnTimer:Math.random()*2,color:organism.color,species:'virus',energy:70,growth:0,dna:0,cells:[{x:0,y:0}],parts:{...organism.parts},placements:(organism.placements||[]).map(p=>({...p})),multicellular:false,age:0,health:1,hosted:false,forageTimer:0,evolutionTier:0});
+      world.npcs.push({x:infection.hostX+Math.cos(angle)*spread,y:infection.hostY+Math.sin(angle)*spread,radius:(organism.radius/(organism.sizeScale||1))*npcSizeScale,baseRadius:organism.radius/(organism.sizeScale||1),sizeScale:npcSizeScale,speed:organism.speed*.72,angle,turnTimer:Math.random()*2,color:organism.color,species:'virus',energy:70,growth:0,dna:0,cells:[{x:0,y:0}],parts:{...organism.parts},placements:(organism.placements||[]).map(p=>({...p})),multicellular:false,age:0,health:1,hosted:false,forageTimer:0,evolutionTier:0});
     }
     organism.x=infection.hostX+host.radius+organism.radius+8;organism.y=infection.hostY;world.infection=null;
     showToast('Host burst! '+count+' viral organisms released.');updateUI();
