@@ -124,7 +124,7 @@
     preview.width=Math.round(rect.width*dpr);preview.height=Math.round(rect.height*dpr);preview.style.width=rect.width+'px';preview.style.height=rect.height+'px';
     previewCtx.setTransform(dpr,0,0,dpr,0,0);
     if(placementView==='external'){
-      const player={x:0,y:0,radius:save.radius||15,color:save.color||({cell:'#66d9bd',bacteria:'#e6c56e',virus:'#d79aff',amoeba:'#ff9e83'}[save.species]||'#66d9bd'),parts:save.parts||{},placements:placements,multicellular:false,cells:[]};
+      const player={x:0,y:0,radius:save.radius||15,color:save.color||({cell:'#66d9bd',bacteria:'#e6c56e',virus:'#d79aff',amoeba:'#ff9e83'}[save.species]||'#66d9bd'),parts:save.parts||{},placements:placements,multicellular:false,cells:[],cellIndex:activeBodyCell};
       window.MITOSIS_RENDER.draw(previewCtx,preview,{nutrients:[],npcs:[],daughters:[],time:0},player);
       return;
     }
