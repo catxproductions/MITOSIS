@@ -210,3 +210,8 @@
 .tissue-tools button.active{border-color:var(--teal);color:var(--teal);background:#143b3c}
 @media(max-width:900px){.tissue-layout{grid-template-columns:1fr;padding:12px}.tissue-library{order:2}.tissue-board{max-height:420px}.tissue-workbench,.tissue-library{padding:15px}}
 @media(max-width:480px){.tissue-stats strong{font-size:17px}.tissue-board-shell{padding:6px}.tissue-board{gap:3px;min-width:300px}.tissue-board-footer{font-size:8px}}
+
+.tissue-size-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;margin:14px 0;background:#12343a;border:1px solid #3e716d;border-radius:5px}
+.tissue-size-panel>div{display:grid;gap:4px}.tissue-size-panel strong{font-size:12px}.tissue-size-panel small{font:9px 'DM Mono',monospace;color:#d8c58e}
+.tissue-size-panel button{padding:9px 11px;background:#245e58;border:1px solid #5cae9b;border-radius:3px;color:#effff9;font:9px 'DM Mono',monospace;cursor:pointer;flex-shrink:0}
+.tissue-size-panel button:disabled{opacity:.4;cursor:default}
