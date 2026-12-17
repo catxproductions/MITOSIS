@@ -220,7 +220,7 @@
     if(invincible){organism.energy=Math.max(organism.energy,100);organism.alive=true;}
     if(!world.infection){window.MITOSIS_NPCS.update(world.npcs,dt,organism,world.nutrients);resolveCellCollisions();}
     world.daughters.forEach(d=>{d.age+=dt;d.x+=Math.sin(d.age*1.7)*dt*5;d.y+=Math.cos(d.age*1.3)*dt*4;});world.time+=dt;
-    if(!world.infection)for(let i=world.nutrients.length-1;i>=0;i--){const n=world.nutrients[i];if(Math.hypot(n.x-organism.x,n.y-organism.y)<organism.radius+n.r+5+(organism.parts.pseudopodia||0)*4*(organism.senseRange||1)){
+    if(!world.infection)for(let i=world.nutrients.length-1;i>=0;i--){const n=world.nutrients[i];if(Math.hypot(n.x-organism.x,n.y-organism.y)<organism.radius+n.r+5+(organism.parts.pseudopodia||0)*4*(organism.senseRange||1)+Math.max(0,(organism.senseRange||1)-1)*20){
       if(organism.species==='virus'){showToast('Viruses need a host to replicate. Find a host cell.');organism.energy=Math.min(150,organism.energy+1);}
       else{organism.collect(n.energy);if((organism.parts.filopodia||0)>0&&Math.random()<.12)organism.collect(1);}
       world.nutrients.splice(i,1);
