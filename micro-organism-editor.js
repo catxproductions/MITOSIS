@@ -1,65 +1,71 @@
-/* MITOSIS — Cluster Stage body-plan editor */
+/* MITOSIS — emergent tissue construction editor */
 (() => {
-  const ORGANS=[
-    {id:'mouth',name:'Mouth',system:'DIGESTIVE',cost:12,max:1,desc:'Improves nutrient intake and feeding efficiency.',x:50,y:27},
-    {id:'stomach',name:'Stomach',system:'DIGESTIVE',cost:18,max:1,desc:'Processes collected nutrients into usable energy.',x:50,y:43},
-    {id:'intestine',name:'Intestine',system:'DIGESTIVE',cost:16,max:2,desc:'Improves nutrient absorption.',x:50,y:56},
-    {id:'muscles',name:'Muscle bundles',system:'MUSCULAR',cost:20,max:3,desc:'Increases movement speed and body coordination.',x:24,y:48},
-    {id:'heart',name:'Heart',system:'CIRCULATORY',cost:24,max:2,desc:'Supports circulation and reduces baseline energy use.',x:43,y:43},
-    {id:'lungs',name:'Lungs',system:'RESPIRATORY',cost:18,max:2,desc:'Improves energy efficiency in air-breathing environments.',x:57,y:37},
-    {id:'gills',name:'Gills',system:'RESPIRATORY',cost:15,max:2,desc:'Adds aquatic respiration adaptation.',x:68,y:39},
-    {id:'nerves',name:'Nerve network',system:'NERVOUS',cost:20,max:2,desc:'Improves coordination and response.',x:50,y:18},
-    {id:'senses',name:'Sensory organs',system:'SENSORY',cost:14,max:3,desc:'Expands the range at which nutrients and nearby organisms are detected.',x:50,y:8},
-    {id:'skeleton',name:'Internal support',system:'STRUCTURAL',cost:22,max:2,desc:'Adds structural support and resistance to impacts.',x:50,y:49},
-    {id:'skin',name:'Protective covering',system:'INTEGUMENTARY',cost:16,max:2,desc:'Improves protection from contact damage.',x:78,y:58},
-    {id:'kidneys',name:'Filtration organs',system:'EXCRETORY',cost:17,max:2,desc:'Improves internal waste processing and energy balance.',x:58,y:61}
+  const W=12,H=9,COST=2;
+  const TISSUES=[
+    {id:'epithelial',name:'Epithelial',tag:'LINING',color:'#65cdb9',symbol:'E',desc:'Surface and lining cells.'},
+    {id:'muscle',name:'Muscle',tag:'CONTRACTILE',color:'#df8a86',symbol:'M',desc:'Contractile cells for movement and pumping.'},
+    {id:'connective',name:'Connective',tag:'SUPPORT',color:'#c9b27b',symbol:'C',desc:'Structural cells and extracellular matrix.'},
+    {id:'neural',name:'Neural',tag:'SIGNAL',color:'#b99be4',symbol:'N',desc:'Signal-carrying cells and processing networks.'},
+    {id:'blood',name:'Blood',tag:'TRANSPORT',color:'#d66f79',symbol:'B',desc:'Transport and exchange cells.'},
+    {id:'glandular',name:'Glandular',tag:'SECRETION',color:'#e6bd70',symbol:'G',desc:'Secretory and digestive cells.'},
+    {id:'bone',name:'Bone',tag:'RIGID SUPPORT',color:'#d6d1b8',symbol:'O',desc:'Rigid mineralized support cells.'},
+    {id:'cartilage',name:'Cartilage',tag:'FLEXIBLE SUPPORT',color:'#8eb5c8',symbol:'K',desc:'Flexible cushioning support cells.'},
+    {id:'adipose',name:'Adipose',tag:'STORAGE',color:'#d9bd82',symbol:'A',desc:'Energy-storage cells.'}
+  ];
+  const RECIPES=[
+    {id:'muscleBundle',name:'Muscle bundle',needs:{muscle:5,connective:2},effect:'Movement and contraction'},
+    {id:'skin',name:'Protective epithelium',needs:{epithelial:5,connective:2},effect:'Outer protection'},
+    {id:'heart',name:'Pumping organ',needs:{muscle:5,blood:4,connective:2},effect:'Circulation and energy balance'},
+    {id:'gut',name:'Digestive organ',needs:{epithelial:4,glandular:3,muscle:2},effect:'Nutrient processing'},
+    {id:'lung',name:'Gas-exchange organ',needs:{epithelial:4,blood:3,connective:1},effect:'Respiration efficiency'},
+    {id:'neuralCenter',name:'Neural center',needs:{neural:5,connective:2},effect:'Sensing and coordination'},
+    {id:'skeleton',name:'Support framework',needs:{bone:4,cartilage:3,connective:3},effect:'Structural resistance'},
+    {id:'kidneys',name:'Filtration organ',needs:{epithelial:3,blood:3,glandular:2},effect:'Waste processing'},
+    {id:'energyDepot',name:'Energy depot',needs:{adipose:5,blood:1,connective:1},effect:'Energy storage'}
   ];
   const $=id=>document.getElementById(id);
-  let save;
-  try{save=JSON.parse(sessionStorage.getItem('mitosis-save')||'null');}catch{save=null;}
+  let save;try{save=JSON.parse(sessionStorage.getItem('mitosis-save')||'null');}catch{save=null;}
   if(!save||!save.species||!save.multicellular){location.href='game-screen.html';return;}
-  if(!save.clusterStage){save.clusterStage=true;save.microDNA=150;save.microOrgans={};}
-  let dna=Math.max(0,Number.isFinite(Number(save.microDNA))?Number(save.microDNA):150);
-  let sizeScale=Math.max(1,Math.min(2.5,Number(save.sizeScale)||1));
-  const sizeCosts=[30,40,50,60,70,80];
-  const sizeLevel=()=>Math.max(0,Math.min(6,Math.round((sizeScale-1)/.25)));
-  const organs={...(save.microOrgans||{})};
+  if(!save.clusterStage){save.clusterStage=true;save.microDNA=150;}
+  let dna=Math.max(0,Number(save.microDNA)||0);
+  let selected='epithelial',erase=false;
+  let grid=Array.isArray(save.microTissues)&&save.microTissues.length===W*H?save.microTissues.slice():Array(W*H).fill('');
   const gameUrl='game-screen.html?species='+encodeURIComponent(save.species);
   $('returnGame').href=gameUrl;
-  const total=()=>Object.values(organs).reduce((sum,n)=>sum+Math.max(0,Number(n)||0),0);
-  const systems=()=>new Set(ORGANS.filter(o=>(organs[o.id]||0)>0).map(o=>o.system)).size;
+  const countTissues=()=>grid.reduce((out,id)=>(id&&(out[id]=(out[id]||0)+1),out),{});
+  function organStatus(counts,recipe){const possible=Math.min(...Object.entries(recipe.needs).map(([id,n])=>Math.floor((counts[id]||0)/n)));return Number.isFinite(possible)?possible:0;}
   function render(){
-    $('microDNA').textContent=Math.floor(dna);
-    $('organCount').textContent=total();
-    $('systemCount').textContent=systems();
-    const level=sizeLevel(),nextCost=sizeCosts[level];
-    $('sizeLevelText').textContent='CURRENT SIZE · '+Math.round(sizeScale*100)+'%'+(level>=6?' · MAXIMUM REACHED':'');
-    $('growCellButton').textContent=level>=6?'MAX SIZE REACHED':'Grow · '+nextCost+' DNA';
-    $('growCellButton').disabled=level>=6||dna<nextCost;
-    $('microBlueprint').style.transform='scale('+Math.min(1.28,1+(sizeScale-1)*.18)+')';
-    $('organLibrary').innerHTML=ORGANS.map(o=>{
-      const count=Math.max(0,Number(organs[o.id])||0);
-      return '<article class="organ-card"><div class="organ-copy"><span class="organ-system">'+o.system+'</span><strong>'+o.name+'</strong><p>'+o.desc+'</p><small>'+o.cost+' DNA · '+count+'/'+o.max+' BUILT</small></div><div class="organ-controls"><button type="button" data-remove="'+o.id+'" aria-label="Remove '+o.name+'" '+(count<=0?'disabled':'')+'>−</button><b>'+count+'</b><button type="button" data-add="'+o.id+'" aria-label="Add '+o.name+'" '+(count>=o.max||dna<o.cost?'disabled':'')+'>+</button></div></article>';
-    }).join('');
-    $('organMarkers').innerHTML=ORGANS.filter(o=>(organs[o.id]||0)>0).map(o=>'<span class="organ-marker" style="left:'+o.x+'%;top:'+o.y+'%" title="'+o.name+'">'+o.name+(organs[o.id]>1?' ×'+organs[o.id]:'')+'</span>').join('');
+    const counts=countTissues(),total=grid.filter(Boolean).length;
+    $('microDNA').textContent=Math.floor(dna);$('tissueTotal').textContent=total;$('tissueCount').textContent=total+' TISSUE CLUSTERS';$('organCount').textContent=RECIPES.reduce((n,r)=>n+organStatus(counts,r),0);
+    $('tissuePalette').innerHTML=TISSUES.map(t=>'<button type="button" class="tissue-choice '+(selected===t.id&&!erase?'active':'')+'" data-tissue="'+t.id+'"><span class="tissue-swatch" style="--tissue-color:'+t.color+'">'+t.symbol+'</span><span><strong>'+t.name+'</strong><small>'+t.tag+' · '+(counts[t.id]||0)+' CLUSTERS</small><em>'+t.desc+'</em></span></button>').join('');
+    $('tissueBoard').innerHTML=grid.map((id,i)=>{const t=TISSUES.find(x=>x.id===id);return '<button type="button" role="gridcell" aria-label="Grid cell '+(i+1)+(t?', '+t.name:' empty')+'" class="tissue-tile '+(t?'filled':'empty')+'" data-index="'+i+'" '+(t?'style="--tissue-color:'+t.color+'"':'')+'>'+(t?t.symbol:'')+'</button>';}).join('');
+    $('organRecipes').innerHTML=RECIPES.map(r=>{const n=organStatus(counts,r),need=Object.entries(r.needs).map(([id,v])=>v+' '+TISSUES.find(t=>t.id===id).name).join(' + ');return '<article class="organ-recipe '+(n?'complete':'')+'"><strong>'+r.name+'</strong><small>'+need+'</small><span>'+(n?'ASSEMBLED ×'+n:'INCOMPLETE')+' · '+r.effect+'</span></article>';}).join('');
+    $('eraseTissue').classList.toggle('active',erase);
   }
-  $('growCellButton').addEventListener('click',()=>{
-    const level=sizeLevel(),cost=sizeCosts[level];
-    if(level>=6||dna<cost)return;
-    dna-=cost;sizeScale=Math.min(2.5,sizeScale+.25);
-    $('microMessage').textContent='Cell enlargement complete. Your organism is now '+Math.round(sizeScale*100)+'% of its original cell size.';
-    render();
+  $('tissuePalette').addEventListener('click',e=>{const b=e.target.closest('[data-tissue]');if(!b)return;selected=b.dataset.tissue;erase=false;render();});
+  $('tissueBoard').addEventListener('click',e=>{
+    const tile=e.target.closest('[data-index]');if(!tile)return;const i=Number(tile.dataset.index),old=grid[i];
+    if(erase){if(old){grid[i]='';dna+=COST;}render();return;}
+    if(old===selected)return;
+    if(dna<COST){$('microMessage').textContent='Not enough DNA. Remove a tissue cluster to refund its cost.';return;}
+    if(old)dna+=COST;dna-=COST;grid[i]=selected;
+    $('microMessage').textContent=TISSUES.find(t=>t.id===selected).name+' cell cluster placed.';render();
   });
-  $('organLibrary').addEventListener('click',event=>{
-    const add=event.target.closest('[data-add]'),remove=event.target.closest('[data-remove]');
-    if(add){const o=ORGANS.find(item=>item.id===add.dataset.add);if(!o)return;const count=Number(organs[o.id]||0);if(count>=o.max||dna<o.cost)return;organs[o.id]=count+1;dna-=o.cost;$('microMessage').textContent=o.name+' added to your body plan.';render();}
-    if(remove){const o=ORGANS.find(item=>item.id===remove.dataset.remove);if(!o)return;const count=Number(organs[o.id]||0);if(count<=0)return;organs[o.id]=count-1;if(!organs[o.id])delete organs[o.id];dna+=o.cost;$('microMessage').textContent=o.name+' removed. DNA refunded.';render();}
-  });
+  $('eraseTissue').addEventListener('click',()=>{erase=!erase;render();});
+  $('clearTissues').addEventListener('click',()=>{const removed=grid.filter(Boolean).length;grid=Array(W*H).fill('');dna+=removed*COST;$('microMessage').textContent='Tissue layout cleared. DNA refunded.';render();});
   $('cancelMicro').addEventListener('click',()=>location.href=gameUrl);
   $('applyMicro').addEventListener('click',()=>{
-    save.clusterStage=true;save.microDNA=dna;save.microOrgans={...organs};save.sizeScale=sizeScale;
-    sessionStorage.setItem('mitosis-save',JSON.stringify(save));
-    location.href=gameUrl;
+    const counts=countTissues(),organs={};
+    for(const r of RECIPES){const amount=organStatus(counts,r);if(amount)organs[r.id]=amount;}
+    // Translate assembled tissue organs into the existing simulation's functional systems.
+    save.microTissues=grid.slice();save.microTissueCounts=counts;save.microOrgans={
+      muscles:organs.muscleBundle||0,skin:organs.skin||0,heart:organs.heart||0,
+      stomach:organs.gut||0,intestine:organs.gut||0,mouth:organs.gut||0,
+      lungs:organs.lung||0,nerves:organs.neuralCenter||0,senses:organs.neuralCenter||0,
+      skeleton:organs.skeleton||0,kidneys:organs.kidneys||0,adipose:organs.energyDepot||0
+    };
+    save.clusterStage=true;save.microDNA=dna;save.microOrganBuilds=organs;
+    sessionStorage.setItem('mitosis-save',JSON.stringify(save));location.href=gameUrl;
   });
   render();
 })();
