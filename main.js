@@ -157,12 +157,14 @@
         for(let j=i+1;j<world.npcs.length;j++)resolveCollision(npc,world.npcs[j],npc.radius+world.npcs[j].radius,0.5);
       }
       if(organism.multicellular){
+        // Attached cells are fixed relative to the parent. Collisions move the NPC,
+        // never the attached cell, so outside forces cannot tear the colony apart.
         for(let i=1;i<organism.cells.length;i++){
           const c=organism.cells[i],body={x:organism.x+c.x*organism.radius*2.5,y:organism.y+c.y*organism.radius*2.5};
           for(const npc of world.npcs){
-            const other={x:npc.x,y:npc.y};
-            resolveCollision(body,other,organism.radius*.72+npc.radius,.5);
-            npc.x=other.x;npc.y=other.y;c.x=(body.x-organism.x)/(organism.radius*2.5);c.y=(body.y-organism.y)/(organism.radius*2.5);
+            const attached={x:body.x,y:body.y},other={x:npc.x,y:npc.y};
+            resolveCollision(other,attached,organism.radius*.72+npc.radius,1);
+            npc.x=other.x;npc.y=other.y;
           }
         }
       }
@@ -172,6 +174,7 @@
         daughter.x=body.x;daughter.y=body.y;organism.x=parent.x;organism.y=parent.y;
       }
     }
+    if(organism.multicellular)resolveAttachedCellCollisions();
     const limit=world.boundary;
     organism.x=Math.max(-limit,Math.min(limit,organism.x));organism.y=Math.max(-limit,Math.min(limit,organism.y));
     for(const npc of world.npcs){npc.x=Math.max(-limit,Math.min(limit,npc.x));npc.y=Math.max(-limit,Math.min(limit,npc.y));}
