@@ -4,7 +4,8 @@
   try{
     const saved=JSON.parse(sessionStorage.getItem('mitosis-save')||'null');
     if(saved&&saved.species===organism.species){
-      ['x','y','energy','growth','dna','mitochondria','multicellular','alive','sizeScale'].forEach(k=>{if(saved[k]!==undefined)organism[k]=saved[k];});
+      ['x','y','energy','growth','dna','mitochondria','multicellular','alive','sizeScale','clusterStage','microDNA'].forEach(k=>{if(saved[k]!==undefined)organism[k]=saved[k];});
+      organism.microOrgans=saved.microOrgans||{};
       organism.parts=saved.parts||{};organism.placements=saved.placements||[];organism.applyParts(organism.parts);organism.placements=Array.isArray(saved.placements)?saved.placements:[];
       if(saved.multicellular){organism.multicellular=true;organism.cells=saved.cells||[{x:0,y:0,angle:0}];}
       sessionStorage.removeItem('mitosis-save');
@@ -14,14 +15,15 @@
   const input={x:0,y:0,engulf:false};let paused=false,lastTime=0,toastTimer=0;let infectionCooldown=0,devMode=false,invincible=false,npcSizeScale=1;
   const $=id=>document.getElementById(id),keys=new Set();
   const showToast=message=>{$('toast').textContent=message;$('toast').classList.add('visible');toastTimer=2.5;};
-  const saveState=()=>sessionStorage.setItem('mitosis-save',JSON.stringify({species:organism.species,x:organism.x,y:organism.y,energy:organism.energy,growth:organism.growth,dna:organism.dna,sizeScale:organism.sizeScale,mitochondria:organism.mitochondria,multicellular:organism.multicellular,cells:organism.cells,parts:organism.parts,placements:organism.placements||[],alive:organism.alive}));
-  const openEditor=evolution=>{saveState();location.href='cell-editor.html?evolution='+encodeURIComponent(evolution);};
+  const saveState=()=>sessionStorage.setItem('mitosis-save',JSON.stringify({species:organism.species,x:organism.x,y:organism.y,energy:organism.energy,growth:organism.growth,dna:organism.dna,sizeScale:organism.sizeScale,mitochondria:organism.mitochondria,multicellular:organism.multicellular,cells:organism.cells,parts:organism.parts,placements:organism.placements||[],alive:organism.alive,clusterStage:!!organism.clusterStage,microDNA:Number.isFinite(organism.microDNA)?organism.microDNA:150,microOrgans:organism.microOrgans||{}}));
+  const openEditor=evolution=>{saveState();location.href=(organism.clusterStage?'micro-organism-editor.html':'cell-editor.html')+(evolution?'?evolution='+encodeURIComponent(evolution):'');};
   const resize=()=>{const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);};
   window.addEventListener('resize',resize);resize();
   const randomPoint=()=>({x:(Math.random()-.5)*world.boundary*1.8,y:(Math.random()-.5)*world.boundary*1.8});
   for(let i=0;i<95;i++)world.nutrients.push({...randomPoint(),r:2.5+Math.random()*2.5,energy:4+Math.random()*3,phase:Math.random()*6.28});
   world.npcs=window.MITOSIS_NPCS.createPopulation(18,randomPoint);
   $('organismName').textContent=organism.name;$('organismDescription').textContent=organism.description;
+  $('cellEditorButton').textContent=organism.clusterStage?'Micro Organism Editor':'Cell editor';
   $('cellEditorButton').addEventListener('click',()=>openEditor(''));
   $('injectButton').addEventListener('click',injectHost);
   $('mitosisButton').addEventListener('click',()=>{const result=organism.divide();if(!result){showToast(organism.growth<100?'Reach 100% growth before mitosis.':'You need at least 45 energy to divide.');return;}if(result.type==='daughter'){world.daughters.push(result);showToast('Mitosis complete: a daughter cell has separated.');updateUI();}else{saveState();const saved=JSON.parse(sessionStorage.getItem('mitosis-save')||'{}');saved.pendingCell=true;sessionStorage.setItem('mitosis-save',JSON.stringify(saved));location.href='cell-editor.html?evolution=place-cell';}});
@@ -47,6 +49,11 @@
   window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
   const updateInput=()=>{input.x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);input.y=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);input.engulf=keys.has(' ');};
   function updateUI(){
+    if(organism.multicellular&&!organism.clusterStage&&organism.cellCount>=8){
+      organism.clusterStage=true;organism.microDNA=150;organism.microOrgans={};saveState();
+      showToast('CLUSTER STAGE UNLOCKED · Micro Organism Editor ready');
+      location.href='micro-organism-editor.html';return;
+    }
     $('energyValue').textContent=Math.round(organism.energy);$('energyBar').style.width=organism.energy/150*100+'%';
     $('growthValue').textContent=Math.round(organism.growth)+'%';$('growthBar').style.width=organism.growth+'%';
     $('mitosisButton').disabled=organism.growth<100||organism.energy<45||!organism.alive;
@@ -56,7 +63,7 @@
     $('multicellularButton').textContent=organism.multicellular?'DESIGNED':organism.species!=='cell'?'CELL ONLY':'8 DNA';
     $('multicellularButton').disabled=organism.species!=='cell'||organism.multicellular||organism.dna<8;
     $('multicellularCard').classList.toggle('locked',organism.species!=='cell');
-    $('evolutionNote').textContent='Evolution opens the Cell Editor. Spend DNA to customize your organism before applying the design.';
+    $('evolutionNote').textContent=organism.clusterStage?'Cluster Stage: design organs and body systems in the Micro Organism Editor.':'Evolution opens the Cell Editor. Reach 8 attached cells to unlock Cluster Stage.';
     const injectionReady=organism.species==='virus'&&(organism.parts.tailTube||0)>0&&(organism.parts.baseplate||0)>0&&(organism.parts.tailFibers||0)>0;
     $('injectButton').hidden=organism.species!=='virus';$('injectButton').disabled=!injectionReady||!!world.infection;
     $('injectButton').textContent=world.infection?'REPLICATING…':'INJECT HOST';
