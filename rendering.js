@@ -71,7 +71,7 @@
   }
   function draw(ctx,canvas,world,player){
     const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);ctx.fillStyle='#071a20';ctx.fillRect(0,0,w,h);
-    const cx=player.x,cy=player.y;ctx.save();const zoom=world.clusterView?.58:1;ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-cx,-cy);
+    const cx=player.x,cy=player.y;ctx.save();const zoom=world.clusterView ? 0.58 : 1;ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-cx,-cy);
     const grid=100;ctx.strokeStyle='rgba(116,180,174,.055)';ctx.lineWidth=1;
     for(let x=Math.floor((cx-w/2)/grid)*grid;x<cx+w/2+grid;x+=grid){ctx.beginPath();ctx.moveTo(x,cy-h/2-100);ctx.lineTo(x,cy+h/2+100);ctx.stroke();}
     for(let y=Math.floor((cy-h/2)/grid)*grid;y<cy+h/2+grid;y+=grid){ctx.beginPath();ctx.moveTo(cx-w/2-100,y);ctx.lineTo(cx+w/2+100,y);ctx.stroke();}
