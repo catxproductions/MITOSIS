@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071d22">
+  <title>MITOSIS — Powerful Cells</title><link rel="stylesheet" href="style.css">
+  <style>
+    .power-wrap{max-width:1120px;margin:6vh auto;padding:0 26px 70px}
+    .power-wrap h1{font-size:clamp(46px,7vw,78px);letter-spacing:-.07em;margin:14px 0}
+    .power-intro{max-width:680px;color:#a8bfba;line-height:1.8}
+    .power-list{display:grid;gap:16px;margin-top:34px}
+    .power-card{display:grid;grid-template-columns:170px 1fr;gap:24px;align-items:center;padding:22px;background:rgba(13,41,47,.88);border:1px solid var(--line);border-radius:8px}
+    .power-card.featured{border-color:rgba(99,214,189,.65);box-shadow:0 0 35px rgba(69,180,157,.08)}
+    .power-art{height:145px;display:grid;place-items:center;position:relative;overflow:hidden;border-radius:6px;background:radial-gradient(circle,#174d4b,#09252b 70%)}
+    .power-art .core{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#f2fff8,#6edbc0 28%,#287f78 75%);box-shadow:0 0 25px #55cbb477;position:relative;z-index:2}
+    .power-art .sat{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#effff8,#69cbb5 60%,#286d69);box-shadow:0 0 12px #55cbb455}
+    .power-art .s1{transform:translate(-57px,-28px)}.power-art .s2{transform:translate(57px,-28px)}.power-art .s3{transform:translate(-57px,31px)}.power-art .s4{transform:translate(57px,31px)}
+    .power-art .ray{position:absolute;width:4px;height:54px;border-radius:4px;background:#e8c65d;transform:rotate(38deg);box-shadow:0 0 8px #e8c65d66}
+    .power-art .r1{left:35px;top:15px}.power-art .r2{right:35px;bottom:12px;transform:rotate(-38deg)}
+    .power-rank{font:11px 'DM Mono',monospace;letter-spacing:.16em;color:var(--teal)}
+    .power-card h2{margin:7px 0;font-size:24px}.power-card p{color:#a8bfba;line-height:1.65;margin:7px 0 12px}
+    .power-tags{display:flex;flex-wrap:wrap;gap:7px}.power-tags span{font:10px 'DM Mono',monospace;letter-spacing:.08em;padding:6px 8px;border:1px solid var(--line);border-radius:3px;color:#b9d2cc}
+    .power-meta{font-size:12px;color:var(--muted);margin-top:12px}
+    .power-footer{display:flex;justify-content:space-between;align-items:center;margin-top:30px;gap:20px;flex-wrap:wrap}
+    @media(max-width:620px){.power-card{grid-template-columns:1fr}.power-art{height:130px}.power-wrap{margin-top:4vh}}
+  </style>
+</head>
+<body>
+  <header class="game-topbar"><a class="brand" href="index.html">MITOSIS<span>.</span></a><div class="stage-label">FIRST STAGE / SPECIES ARCHIVE</div><a class="text-link" href="game-menu.html">Back to origins</a></header>
+  <main class="power-wrap">
+    <div class="eyebrow">FIELD GUIDE / BUILDABLE ORGANISMS</div>
+    <h1>Powerful <span style="color:var(--teal)">cells.</span></h1>
+    <p class="power-intro">A showcase of ambitious organisms that can be assembled with the parts, upgrades, and multicellular systems available in the First Stage. These are build concepts, not locked character classes—experiment and make your own versions.</p>
+    <section class="power-list" aria-label="Powerful buildable organisms">
+      <article class="power-card featured">
+        <div class="power-art" aria-label="Stylized multicellular colony illustration"><i class="sat s1"></i><i class="sat s2"></i><i class="sat s3"></i><i class="sat s4"></i><i class="core"></i><i class="ray r1"></i><i class="ray r2"></i></div>
+        <div><div class="power-rank">#01 · TOP RANK · PLAYER CREATION</div><h2>Virus Demolisher 3000</h2><p>A giant defensive colony built around a dominant central cell, supported by surrounding cells and long surface extensions. Inspired by the organism created in-game by a player.</p><div class="power-tags"><span>MULTICELLULAR</span><span>DEFENSIVE</span><span>EXTENDED REACH</span><span>VIRAL COUNTERPLAY</span></div><div class="power-meta">Build with: multicellularity · reinforced membrane · surface spikes · filopodia / pili · movement parts</div></div>
+      </article>
+      <article class="power-card">
+        <div class="power-art"><i class="core"></i><i class="ray r1"></i><i class="ray r2"></i></div>
+        <div><div class="power-rank">#02 · ARMORED SPECIALIST</div><h2>Ironclad Cell</h2><p>A compact survivor that prioritizes protection and staying power over speed.</p><div class="power-tags"><span>REINFORCED MEMBRANE</span><span>CELL WALL</span><span>CAPSULE</span><span>S-LAYER</span></div><div class="power-meta">Build with: armor · cell wall · protective capsule · S-layer</div></div>
+      </article>
+      <article class="power-card">
+        <div class="power-art"><i class="core"></i><i class="ray r1"></i></div>
+        <div><div class="power-rank">#03 · HIGH MOBILITY</div><h2>Velocity Swarm</h2><p>A fast-moving multicellular group that uses coordinated propulsion and flexible extensions to navigate the fluid environment.</p><div class="power-tags"><span>FLAGELLA</span><span>CILIA</span><span>CONTRACTILE FIBERS</span><span>MULTICELLULAR</span></div><div class="power-meta">Build with: flagellum · cilia · contractile fibers · cell-to-cell connections</div></div>
+      </article>
+      <article class="power-card">
+        <div class="power-art"><i class="core"></i><i class="sat s1"></i><i class="sat s2"></i></div>
+        <div><div class="power-rank">#04 · VIRAL ARCHITECT</div><h2>Phage Breaker</h2><p>A host-interaction specialist with a bacteriophage-inspired silhouette and recognition structures.</p><div class="power-tags"><span>CAPSID</span><span>TAIL TUBE</span><span>TAIL FIBERS</span><span>RECEPTORS</span></div><div class="power-meta">Build with: capsid · tail tube · baseplate · tail fibers · receptor proteins</div></div>
+      </article>
+      <article class="power-card">
+        <div class="power-art"><i class="core"></i><i class="sat s1"></i><i class="sat s2"></i><i class="sat s3"></i></div>
+        <div><div class="power-rank">#05 · COLONY ENGINEER</div><h2>Evergreen Network</h2><p>A nutrient-independent-leaning colony concept focused on efficient energy collection, storage, and cooperation.</p><div class="power-tags"><span>PHOTOSYSTEMS</span><span>CHLOROPLAST</span><span>VACUOLES</span><span>GAP JUNCTIONS</span></div><div class="power-meta">Build with: photosystems · chloroplast · vacuoles · gap junctions</div></div>
+      </article>
+    </section>
+    <div class="power-footer"><a class="text-link" href="game-menu.html">← Choose an origin</a><a class="primary-button" href="game-menu.html">Build your own <span aria-hidden="true">→</span></a></div>
+  </main>
+</body>
+</html>
