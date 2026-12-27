@@ -35,7 +35,7 @@
       
     }
   }catch(e){console.warn('Could not restore cell design',e);}
-  const canvas=document.getElementById('world'),ctx=canvas.getContext('2d'),world={boundary:1050,nutrients:[],npcs:[],daughters:restoredDaughters,time:0,clusterView:!!organism.clusterStage};
+  const canvas=document.getElementById('world'),ctx=canvas.getContext('2d'),world={boundary:1050,nutrients:[],npcs:[],daughters:restoredDaughters,time:0,clusterView:!!organism.clusterStage,biome:'reef'};
   world.daughters.forEach((d,i)=>{if(!d.id)d.id='daughter-restored-'+i;});
   const input={x:0,y:0,engulf:false};let paused=false,lastTime=0,toastTimer=0;let infectionCooldown=0,devMode=false,invincible=false,npcSizeScale=1;
   const $=id=>document.getElementById(id),keys=new Set();
@@ -122,7 +122,7 @@
       showToast('CLUSTER STAGE UNLOCKED · Tissue Foundry ready');
       location.href='micro-organism-editor.html';return;
     }
-    $('stageName').textContent=organism.clusterStage?'CLUSTER ECOSYSTEM':'CELLULAR STAGE';world.clusterView=!!organism.clusterStage;document.body.classList.toggle('cluster-stage-view',!!organism.clusterStage);const hint=$('worldHint');if(hint)hint.textContent=organism.clusterStage?'WASD / ARROWS TO MOVE · NAVIGATE THE FLUID HABITAT':'WASD / ARROW KEYS TO MOVE · COLLECT NUTRIENTS';
+    $('stageName').textContent=organism.clusterStage?'CLUSTER ECOSYSTEM':'CELLULAR STAGE';world.clusterView=!!organism.clusterStage;document.body.classList.toggle('cluster-stage-view',!!organism.clusterStage);const biome=window.MITOSIS_NPCS.biomeAt(organism.x,organism.y);world.biome=biome.id;const biomeLabel=$('biomeName');if(biomeLabel)biomeLabel.textContent=biome.name;const hint=$('worldHint');if(hint)hint.textContent=(organism.clusterStage?'FLUID HABITAT':'CELLULAR HABITAT')+' · '+biome.name.toUpperCase();
     $('daughterSection').hidden=world.daughters.length===0;
     $('daughterList').innerHTML=world.daughters.map((d,index)=>'<div class="daughter-row"><span>DAUGHTER '+(index+1)+' · '+(MITOSIS.SPECIES[d.species]?.name||d.species)+' · '+Math.round(d.radius)+' SIZE</span><div class="daughter-actions"><button type="button" data-evolve-daughter="'+d.id+'">CELL</button>'+(d.clusterStage?'<button type="button" data-organs-daughter="'+d.id+'">BODY</button>':'')+'</div></div>').join('');
     $('clusterStatus').hidden=!organism.clusterStage;
