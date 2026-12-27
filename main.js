@@ -3,7 +3,7 @@
   const params=new URLSearchParams(location.search),organism=new MITOSIS.Organism(params.get('species'));
   let restoredDaughters=[];let showDaughterReturnNotice=false;
   try{
-    const saved=JSON.parse(localStorage.getItem('mitosis-save')||sessionStorage.getItem('mitosis-save')||'null');
+    const saved=window.MITOSIS_SAVES.getActive()||JSON.parse(localStorage.getItem('mitosis-save')||sessionStorage.getItem('mitosis-save')||'null');
     if(saved&&!localStorage.getItem('mitosis-save'))localStorage.setItem('mitosis-save',JSON.stringify(saved));
     if(saved&&saved.daughterEditParent){
       const parent=saved.daughterEditParent;
@@ -40,7 +40,8 @@
   const input={x:0,y:0,engulf:false};let paused=false,lastTime=0,toastTimer=0;let infectionCooldown=0,devMode=false,invincible=false,npcSizeScale=1;
   const $=id=>document.getElementById(id),keys=new Set();
   const showToast=message=>{$('toast').textContent=message;$('toast').classList.add('visible');toastTimer=2.5;};
-  const saveState=()=>{try{localStorage.setItem('mitosis-save',JSON.stringify({species:organism.species,x:organism.x,y:organism.y,energy:organism.energy,growth:organism.growth,dna:organism.dna,sizeScale:organism.sizeScale,mitochondria:organism.mitochondria,multicellular:organism.multicellular,cells:organism.cells,parts:organism.parts,placements:organism.placements||[],alive:organism.alive,clusterStage:!!organism.clusterStage,microDNA:Number.isFinite(organism.microDNA)?organism.microDNA:150,microOrgans:organism.microOrgans||{},microTissues:organism.microTissues||[],microTissueCounts:organism.microTissueCounts||{},microOrganBuilds:organism.microOrganBuilds||{},daughters:world.daughters||[],savedAt:Date.now()}));}catch(error){console.warn('Mitosis autosave failed',error);}};
+  const snapshotState=()=>({species:organism.species,x:organism.x,y:organism.y,energy:organism.energy,growth:organism.growth,dna:organism.dna,sizeScale:organism.sizeScale,mitochondria:organism.mitochondria,multicellular:organism.multicellular,cells:organism.cells,parts:organism.parts,placements:organism.placements||[],alive:organism.alive,clusterStage:!!organism.clusterStage,microDNA:Number.isFinite(organism.microDNA)?organism.microDNA:150,microOrgans:organism.microOrgans||{},microTissues:organism.microTissues||[],microTissueCounts:organism.microTissueCounts||{},microOrganBuilds:organism.microOrganBuilds||{},daughters:world.daughters||[],savedAt:Date.now()});
+  const saveState=()=>{const data=snapshotState();try{localStorage.setItem('mitosis-save',JSON.stringify(data));window.MITOSIS_SAVES.save(data);}catch(error){console.warn('Mitosis autosave failed',error);}};
   window.addEventListener('pagehide',saveState);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveState();});setInterval(saveState,5000);
   const openEditor=evolution=>{saveState();location.href=(organism.clusterStage?'micro-organism-editor.html':'cell-editor.html')+(evolution?'?evolution='+encodeURIComponent(evolution):'');};
   const resize=()=>{const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);};
@@ -73,7 +74,26 @@
   $('mitosisButton').addEventListener('click',()=>{const before={energy:organism.energy,growth:organism.growth,dna:organism.dna};const result=organism.divide();if(!result){showToast(organism.growth<100?'Reach 100% growth before mitosis.':'You need at least 45 energy to divide.');return;}if(result.type==='daughter'){world.daughters.push(result);saveState();showToast('Mitosis complete: a daughter cell has separated.');updateUI();}else{saveState();const saved=JSON.parse(localStorage.getItem('mitosis-save')||'{}');saved.pendingCell=true;saved.pendingCellRollback=before;localStorage.setItem('mitosis-save',JSON.stringify(saved));location.href='cell-editor.html?evolution=place-cell';}});
   $('mitochondriaButton').addEventListener('click',()=>{if(!organism.mitochondria&&organism.dna>=4)openEditor('mitochondria');else showToast('Collect 4 DNA points before evolving.');});
   $('multicellularButton').addEventListener('click',()=>{if(organism.species!=='cell'){showToast('Only regular cells can evolve multicellularity.');return;}if(!organism.multicellular&&organism.dna>=8)openEditor('multicellular');else showToast('Collect 8 DNA points before evolving.');});
-  $('pauseButton').addEventListener('click',()=>{paused=!paused;$('pauseButton').textContent=paused?'Resume':'Pause';});
+  const pauseOverlay=$('pauseOverlay'),tutorialOverlay=$('tutorialOverlay'),gameOverOverlay=$('gameOverOverlay'),saveOverlay=$('saveOverlay');
+  const showOverlay=el=>{if(el)el.hidden=false;},hideOverlay=el=>{if(el)el.hidden=true;};
+  const openPause=()=>{if(!organism.alive)return;paused=true;showOverlay(pauseOverlay);$('pauseButton').textContent='Resume';};
+  const closePause=()=>{hideOverlay(pauseOverlay);if(organism.alive){paused=false;$('pauseButton').textContent='Pause';}};
+  $('pauseButton').addEventListener('click',()=>paused?closePause():openPause());
+  $('resumeGame').addEventListener('click',closePause);
+  $('pauseSaveNow').addEventListener('click',()=>{saveState();showToast('Progress saved.');});
+  $('pauseSaveSlots').addEventListener('click',()=>{renderSaveSlots();showOverlay(saveOverlay);});
+  $('closeSaveSlots').addEventListener('click',()=>hideOverlay(saveOverlay));
+  $('newSaveSlot').addEventListener('click',()=>{const name=window.prompt('Name this save slot:','New organism');if(name===null)return;const base=new MITOSIS.Organism('cell');const data={species:'cell',x:0,y:0,energy:base.energy,growth:0,dna:0,sizeScale:1,mitochondria:false,multicellular:false,cells:[{x:0,y:0,angle:0}],parts:{},placements:[],alive:true,clusterStage:false,microDNA:150,microOrgans:{},microTissues:[],microTissueCounts:{},microOrganBuilds:{},daughters:[]};const id=window.MITOSIS_SAVES.create(name,data);if(id){location.href='game-screen.html';}});
+  function renderSaveSlots(){const list=$('saveSlotList'),active=window.MITOSIS_SAVES.activeId();list.innerHTML=window.MITOSIS_SAVES.list().map(slot=>'<article class="save-slot '+(slot.id===active?'active':'')+'"><div><strong>'+escapeHTML(slot.name)+'</strong><small>'+ (slot.data?.species?MITOSIS.SPECIES[slot.data.species]?.name||slot.data.species:'Empty save') +' · '+new Date(slot.updatedAt).toLocaleString()+'</small></div><div><button type="button" data-load-save="'+slot.id+'">'+(slot.id===active?'ACTIVE':'LOAD')+'</button><button type="button" data-delete-save="'+slot.id+'" '+(window.MITOSIS_SAVES.list().length<=1?'disabled':'')+'>DELETE</button></div></article>').join('');}
+  const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  $('saveSlotList').addEventListener('click',event=>{const load=event.target.closest('[data-load-save]'),del=event.target.closest('[data-delete-save]');if(load){saveState();window.MITOSIS_SAVES.activate(load.dataset.loadSave);location.href='game-screen.html';}else if(del){if(window.confirm('Delete this save slot permanently?')){window.MITOSIS_SAVES.remove(del.dataset.deleteSave);renderSaveSlots();}}});
+  $('openSaveSlots').addEventListener('click',()=>{saveState();renderSaveSlots();showOverlay(saveOverlay);});
+  $('tutorialNext').addEventListener('click',()=>{const steps=[...document.querySelectorAll('[data-tutorial-step]')],index=steps.findIndex(s=>!s.hidden);if(index<steps.length-1){steps[index].hidden=true;steps[index+1].hidden=false;}else{hideOverlay(tutorialOverlay);localStorage.setItem('mitosis-tutorial-seen','1');}});
+  $('tutorialSkip').addEventListener('click',()=>{hideOverlay(tutorialOverlay);localStorage.setItem('mitosis-tutorial-seen','1');});
+  $('restartGame').addEventListener('click',()=>{const fresh=new MITOSIS.Organism(organism.species);window.MITOSIS_SAVES.create('Restarted '+organism.name,{species:organism.species,x:0,y:0,energy:fresh.energy,growth:0,dna:0,sizeScale:1,mitochondria:false,multicellular:false,cells:[{x:0,y:0,angle:0}],parts:{},placements:[],alive:true,clusterStage:false,microDNA:150,microOrgans:{},microTissues:[],microTissueCounts:{},microOrganBuilds:{},daughters:[]});location.href='game-screen.html';});
+  $('returnToMenu').addEventListener('click',()=>{saveState();location.href='game-menu.html';});
+  $('pauseTutorial').addEventListener('click',()=>{closePause();document.querySelectorAll('[data-tutorial-step]').forEach((s,i)=>s.hidden=i!==0);showOverlay(tutorialOverlay);});
+  if(!localStorage.getItem('mitosis-tutorial-seen')){paused=true;showOverlay(tutorialOverlay);}
   $('devToggle').addEventListener('click',()=>{devMode=!devMode;$('devPanel').hidden=!devMode;$('devToggle').textContent=devMode?'CLOSE DEV MODE':'DEV MODE';});
   $('devSpawn').addEventListener('click',devSpawnOrganism);
   $('devSwitch').addEventListener('click',devSwitchSpecies);
@@ -292,7 +312,7 @@
     }
     while(world.nutrients.length<95)world.nutrients.push({...randomPoint(),r:2.5+Math.random()*2.5,energy:4+Math.random()*3,phase:Math.random()*6.28});
     if(toastTimer>0&&(toastTimer-=dt)<=0)$('toast').classList.remove('visible');updateUI();
-    if(!organism.alive){paused=true;$('pauseButton').textContent='Restart';$('pauseButton').onclick=()=>location.reload();showToast('Your organism ran out of energy. Restart to try again.');}
+    if(!organism.alive&&!gameOverOverlay.dataset.shown){paused=true;saveState();gameOverOverlay.dataset.shown='1';$('gameOverMessage').textContent='Your '+organism.name.toLowerCase()+' ran out of energy. Your last saved progress is preserved.';showOverlay(gameOverOverlay);}
   }
   function frame(time){const dt=Math.min((time-lastTime)/1000||0,.04);lastTime=time;if(!paused)update(dt);window.MITOSIS_RENDER.draw(ctx,canvas,world,organism);requestAnimationFrame(frame);}
   updateUI();requestAnimationFrame(frame);
