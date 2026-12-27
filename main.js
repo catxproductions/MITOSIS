@@ -66,12 +66,12 @@
       clusterStage:!!daughter.clusterStage,microDNA:Number.isFinite(Number(daughter.microDNA))?Number(daughter.microDNA):150,
       microOrgans:{...(daughter.microOrgans||{})},microTissues:daughter.microTissues||[],microTissueCounts:daughter.microTissueCounts||{},microOrganBuilds:daughter.microOrganBuilds||{},daughterEditId:daughter.id,daughterEditParent:parent
     };
-    localStorage.setItem('mitosis-save',JSON.stringify(childSave));
+    localStorage.setItem('mitosis-save',JSON.stringify(childSave));window.MITOSIS_SAVES.save(childSave);
     location.href=button.hasAttribute('data-organs-daughter')?'micro-organism-editor.html':'cell-editor.html?evolution=daughter';
   });
   $('cellEditorButton').addEventListener('click',()=>openEditor(''));
   $('injectButton').addEventListener('click',injectHost);
-  $('mitosisButton').addEventListener('click',()=>{const before={energy:organism.energy,growth:organism.growth,dna:organism.dna};const result=organism.divide();if(!result){showToast(organism.growth<100?'Reach 100% growth before mitosis.':'You need at least 45 energy to divide.');return;}if(result.type==='daughter'){world.daughters.push(result);saveState();showToast('Mitosis complete: a daughter cell has separated.');updateUI();}else{saveState();const saved=JSON.parse(localStorage.getItem('mitosis-save')||'{}');saved.pendingCell=true;saved.pendingCellRollback=before;localStorage.setItem('mitosis-save',JSON.stringify(saved));location.href='cell-editor.html?evolution=place-cell';}});
+  $('mitosisButton').addEventListener('click',()=>{const before={energy:organism.energy,growth:organism.growth,dna:organism.dna};const result=organism.divide();if(!result){showToast(organism.growth<100?'Reach 100% growth before mitosis.':'You need at least 45 energy to divide.');return;}if(result.type==='daughter'){world.daughters.push(result);saveState();showToast('Mitosis complete: a daughter cell has separated.');updateUI();}else{saveState();const saved=JSON.parse(localStorage.getItem('mitosis-save')||'{}');saved.pendingCell=true;saved.pendingCellRollback=before;localStorage.setItem('mitosis-save',JSON.stringify(saved));window.MITOSIS_SAVES.save(saved);location.href='cell-editor.html?evolution=place-cell';}});
   $('mitochondriaButton').addEventListener('click',()=>{if(!organism.mitochondria&&organism.dna>=4)openEditor('mitochondria');else showToast('Collect 4 DNA points before evolving.');});
   $('multicellularButton').addEventListener('click',()=>{if(organism.species!=='cell'){showToast('Only regular cells can evolve multicellularity.');return;}if(!organism.multicellular&&organism.dna>=8)openEditor('multicellular');else showToast('Collect 8 DNA points before evolving.');});
   const pauseOverlay=$('pauseOverlay'),tutorialOverlay=$('tutorialOverlay'),gameOverOverlay=$('gameOverOverlay'),saveOverlay=$('saveOverlay');
