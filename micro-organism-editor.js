@@ -18,7 +18,7 @@
     {id:'matrixNetwork',name:'Adhesion matrix',needs:{connective:5,epithelial:2},effect:'Cell-to-cell attachment and colony stability'}
   ];
   const $=id=>document.getElementById(id);
-  let save;try{save=JSON.parse(sessionStorage.getItem('mitosis-save')||'null');}catch{save=null;}
+  let save;try{save=JSON.parse(localStorage.getItem('mitosis-save')||sessionStorage.getItem('mitosis-save')||'null');if(save&&!localStorage.getItem('mitosis-save'))localStorage.setItem('mitosis-save',JSON.stringify(save));}catch{save=null;}
   if(!save||!save.species||!save.multicellular){location.href='game-screen.html';return;}
   if(!save.clusterStage){save.clusterStage=true;save.microDNA=150;}
   let dna=Math.max(0,Number(save.microDNA)||0);
@@ -103,7 +103,7 @@
       channels:organs.channelNetwork||0,matrix:organs.matrixNetwork||0
     };
     save.clusterStage=true;save.microDNA=dna;save.microOrganBuilds=organs;save.sizeScale=sizeScale;
-    sessionStorage.setItem('mitosis-save',JSON.stringify(save));location.href=gameUrl;
+    localStorage.setItem('mitosis-save',JSON.stringify(save));location.href=gameUrl;
   });
   render();
 })();

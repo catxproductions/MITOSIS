@@ -20,14 +20,14 @@
       const organs=this.microOrgans||{};
       this.speed=SPECIES[this.species].speed*(1+(organs.muscles||0)*.12+(organs.nerves||0)*.025+(p.flagellum||0)*.12+(p.cilia||0)*.045+(p.pseudopodia||0)*.025+(p.pili||0)*.02+(p.fimbriae||0)*.01+(p.contractileFiber||0)*.025+(p.flagellarMotor||0)*.07+(p.flagellarRotor||0)*.04+(p.flagellarHook||0)*.015+(p.eyespot||0)*.015+(p.magnetosome||0)*.02);
       this.energyEfficiency=Math.min(.5,(p.mitochondrion||0)*.055+(p.peroxisome||0)*.015+(p.endospore||0)*.04);
-      this.contactResistance=Math.min(.7,(p.armor||0)*.08+(p.cellWall||0)*.06+(p.sLayer||0)*.05+(p.extracellularMatrix||0)*.025+(p.capsule||0)*.04+(p.sporeCoat||0)*.09+(organs.skeleton||0)*.08+(organs.skin||0)*.1);
+      this.contactResistance=Math.min(.7,(p.armor||0)*.08+(p.cellWall||0)*.06+(p.sLayer||0)*.05+(p.extracellularMatrix||0)*.025+(p.capsule||0)*.04+(p.sporeCoat||0)*.09+(organs.skeleton||0)*.08+(organs.skin||0)*.1+(organs.matrix||0)*.035);
       this.senseRange=1+(organs.senses||0)*.18+(organs.nerves||0)*.04+(p.filopodia||0)*.12+(p.eyespot||0)*.1+(p.membraneReceptor||0)*.08+(p.receptorProteins||0)*.08+(p.porin||0)*.02;
       this.storageBonus=(p.vacuole||0)*3+(p.plasmid||0)*.5;
       this.radius=SPECIES[this.species].size*this.sizeScale+(this.parts.armor||0)*.5+(this.species==='virus'?(this.parts.capsid||0)*.8:0);
     }
     collect(amount) {
       const organs=this.microOrgans||{};
-      const nutrientBonus=1+(organs.mouth||0)*.12+(organs.stomach||0)*.1+(organs.intestine||0)*.08+(this.parts.lysosome||0)*.08+(this.parts.vacuole||0)*.04+(this.parts.photosystem||0)*.12;
+      const nutrientBonus=1+(organs.channels||0)*.06+(organs.mouth||0)*.12+(organs.stomach||0)*.1+(organs.intestine||0)*.08+(this.parts.lysosome||0)*.08+(this.parts.vacuole||0)*.04+(this.parts.photosystem||0)*.12;
       this.energy=Math.min(150+(this.storageBonus||0),this.energy+amount*2.2*nutrientBonus);this.growth=Math.min(100,this.growth+amount*SPECIES[this.species].growthRate);
       this.divisionProgress+=amount;if(this.species==='virus')this.hostProgress+=amount;
       if(this.divisionProgress>=8){const earned=Math.floor(this.divisionProgress/8);if(this.clusterStage){this.microDNA=Math.max(0,Number(this.microDNA)||0)+earned;}else{this.dna+=earned;}this.divisionProgress%=8;}
@@ -42,7 +42,7 @@
       const armorReduction=Math.max(this.contactResistance||0,Math.min(.45,(this.parts.armor||0)*.08));
       const organs=this.microOrgans||{};
       const organEfficiency=Math.min(.35,(organs.heart||0)*.035+(organs.lungs||0)*.025+(organs.gills||0)*.025+(organs.kidneys||0)*.02);
-      this.energy=Math.max(0,this.energy-dt*(this.mitochondria ? .22 : .42)*(1-armorReduction)*(1-organEfficiency));
+      this.energy=Math.max(0,this.energy-dt*(this.mitochondria ? .22 : .42)*(1-armorReduction)*(1-organEfficiency)*(1-(this.energyEfficiency||0)));
       if(this.species==='virus')this.energy=Math.max(0,this.energy-dt*.08);
       if((this.parts.photosystem||0)>0)this.energy=Math.min(150+(this.storageBonus||0),this.energy+dt*(this.parts.photosystem||0)*.12);
       if((this.parts.contractileVacuole||0)>0)this.energy=Math.min(150+(this.storageBonus||0),this.energy+dt*(this.parts.contractileVacuole||0)*.025);
