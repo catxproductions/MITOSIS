@@ -37,8 +37,9 @@
     const population=Array.from({length:count},(_,i)=>{
       const p=randomPoint(),species=speciesMix[i%speciesMix.length];
       const radius=SPECIES_RADII[species]*(.9+Math.random()*.2);
-      const predator=species==='amoeba'&&i%9===2;
-      return {x:p.x,y:p.y,radius,baseRadius:radius,sizeScale:1,speed:12+Math.random()*22,baseSpeed:12+Math.random()*22,role:predator?'predator':'grazer',angle:Math.random()*Math.PI*2,turnTimer:Math.random()*2,
+      const predator=species==='amoeba'&&i%9===2,scavenger=!predator&&species==='bacteria'&&i%7===3;
+      const speed=12+Math.random()*22;
+      return {x:p.x,y:p.y,radius,baseRadius:radius,sizeScale:1,speed,baseSpeed:speed,role:predator?'predator':scavenger?'scavenger':'grazer',angle:Math.random()*Math.PI*2,turnTimer:Math.random()*2,
         color:predator?'#e56f79':scavenger?'#b6bd82':species==='virus'?'#d79aff':species==='bacteria'?'#e6c56e':species==='amoeba'?'#ff9e83':colors[i%colors.length],species,energy:75+Math.random()*35,growth:Math.random()*35,dna:0,
         cells:[{x:0,y:0}],parts:{},placements:[],multicellular:false,age:0,health:3,hosted:false,
         forageTimer:0,evolutionTier:0};
