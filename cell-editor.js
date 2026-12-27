@@ -86,7 +86,7 @@
   ];
   const $=id=>document.getElementById(id);
   let save;
-  try{save=JSON.parse(localStorage.getItem('mitosis-save')||sessionStorage.getItem('mitosis-save')||'null');if(save&&!localStorage.getItem('mitosis-save'))localStorage.setItem('mitosis-save',JSON.stringify(save));}catch{save=null;}
+  try{save=JSON.parse(localStorage.getItem('mitosis-save')||sessionStorage.getItem('mitosis-save')||'null');if(save&&!localStorage.getItem('mitosis-save'))localStorage.setItem('mitosis-save',JSON.stringify(save));window.MITOSIS_SAVES?.save(save);}catch{save=null;}
   if(!save||!save.species){location.href='game-screen.html';return;}
   const gameUrl='game-screen.html?species='+encodeURIComponent(save.species);
   $('returnGame').href=gameUrl;
@@ -212,7 +212,9 @@
   list.addEventListener('pointerdown',event=>{const card=event.target.closest('[data-part]');if(card)startDrag(card.dataset.part,event);});
   list.addEventListener('click',event=>{if(event.detail===0)return;if(suppressCardClick){suppressCardClick=false;return;}const card=event.target.closest('[data-part]');if(card&&!dragPart)addPart(card.dataset.part);});
   window.addEventListener('pointermove',moveGhost);window.addEventListener('pointerup',endDrag);
-  $('bodyCellSelect')?.addEventListener('change',event=>{activeBodyCell=Math.max(0,Math.min(bodyCells.length-1,Number(event.target.value)||0));activeContainer='cell';refreshInternalTargets();render();$('editorMessage').textContent='Editing '+(activeBodyCell===0?'the main cell':'attached cell '+activeBodyCell)+'.';});
+  list.addEventListener('keydown',event=>{const card=event.target.closest('[data-part]');if(!card||!['Enter',' '].includes(event.key))return;event.preventDefault();addPart(card.dataset.part);});
+  window.addEventListener('keydown',event=>{if(event.altKey||event.ctrlKey||event.metaKey)return;const tag=event.target?.tagName?.toLowerCase();if(['input','textarea','select'].includes(tag)||event.target?.isContentEditable)return;if(event.key.toLowerCase()==='r'){event.preventDefault();rotateSelected(event.shiftKey?-15:15);}else if(event.key==='Delete'||event.key==='Backspace'){if(selectedPlacement>=0){event.preventDefault();removePart(selectedPlacement);}}else if(event.key==='Escape'&&placingCell){placingCell=false;$('placeCellButton').textContent='Place expansion cell';$('editorMessage').textContent='Cell placement cancelled.';}});
+    $('bodyCellSelect')?.addEventListener('change',event=>{activeBodyCell=Math.max(0,Math.min(bodyCells.length-1,Number(event.target.value)||0));activeContainer='cell';refreshInternalTargets();render();$('editorMessage').textContent='Editing '+(activeBodyCell===0?'the main cell':'attached cell '+activeBodyCell)+'.';});
   $('removeBodyCell')?.addEventListener('click',()=>{if(activeBodyCell===0){$('editorMessage').textContent='The main cell cannot be removed.';return;}removeBodyCell(activeBodyCell);});
   $('placeCellButton').hidden=!(save.multicellular||evolution==='multicellular'||save.pendingCell);
   $('placeCellButton').addEventListener('click',()=>{placingCell=!placingCell;$('placeCellButton').textContent=placingCell?'Tap blueprint to place cell…':'Place expansion cell';$('editorMessage').textContent=placingCell?'Choose the position of the new body cell.':'Cell placement cancelled.';});
@@ -224,7 +226,7 @@
   $('rotateLeft').addEventListener('click',()=>rotateSelected(-15));
   $('rotateRight').addEventListener('click',()=>rotateSelected(15));
   $('removeSelected').addEventListener('click',()=>{if(selectedPlacement>=0)removePart(selectedPlacement);});
-  $('cancelEditor').addEventListener('click',()=>{if(save.pendingCellRollback){Object.assign(save,save.pendingCellRollback);delete save.pendingCellRollback;delete save.pendingCell;localStorage.setItem('mitosis-save',JSON.stringify(save));}location.href=gameUrl;});
+  $('cancelEditor').addEventListener('click',()=>{if(save.pendingCellRollback){Object.assign(save,save.pendingCellRollback);delete save.pendingCellRollback;delete save.pendingCell;localStorage.setItem('mitosis-save',JSON.stringify(save));window.MITOSIS_SAVES?.save(save);}location.href=gameUrl;});
   $('applyBuild').addEventListener('click',()=>{
     if(evoCost&&remaining<evoCost){$('editorMessage').textContent='You need '+evoCost+' DNA reserved for this evolution. Remove some structures or cancel.';return;}
     if(evolution==='mitochondria')save.mitochondria=true;
@@ -233,7 +235,7 @@
     remaining-=evoCost;
     save.dna=remaining;save.parts=counts();save.placements=placements;save.cells=bodyCells;
     save.multicellular=!!save.multicellular;delete save.pendingCell;delete save.pendingCellRollback;
-    localStorage.setItem('mitosis-save',JSON.stringify(save));location.href=gameUrl;
+    localStorage.setItem('mitosis-save',JSON.stringify(save));window.MITOSIS_SAVES?.save(save);location.href=gameUrl;
   });
   $('partSearch')?.addEventListener('input',render);
   render();
