@@ -64,7 +64,16 @@
     if(npc.dna>=8&&tier<4&&npc.species==='cell'){npc.multicellular=true;npc.cells.push({x:npc.radius*2.05,y:0});npc.evolutionTier=4;return 'multicellularity';}
     return null;
   }
-  function adaptToBiome(npc,biome){\n    if(npc.adaptedBiome===biome.id||npc.evolutionTier<2)return;\n    npc.adaptedBiome=biome.id;npc.parts=npc.parts||{};\n    if(biome.id==='reef'){npc.parts.photosystem=1;npc.energy=Math.min(140,npc.energy+8);npc.color='#83c98a';}\n    else if(biome.id==='acid'){npc.parts.cellWall=1;npc.parts.capsule=1;npc.health=Math.max(npc.health||3,4);npc.color='#c9d6a1';}\n    else if(biome.id==='thermal'){npc.parts.flagellum=1;npc.baseSpeed=(npc.baseSpeed||npc.speed)*1.12;npc.color='#e6a16f';}\n    else if(biome.id==='abyss'){npc.metabolismScale=.68;npc.color='#83a9c8';}\n    npc.lastEvolution='adapted to '+biome.name;\n  }\n  function canInject(npc){
+  function adaptToBiome(npc,biome){
+    if(npc.adaptedBiome===biome.id||npc.evolutionTier<2)return;
+    npc.adaptedBiome=biome.id;npc.parts=npc.parts||{};
+    if(biome.id==='reef'){npc.parts.photosystem=1;npc.energy=Math.min(140,npc.energy+8);npc.color='#83c98a';}
+    else if(biome.id==='acid'){npc.parts.cellWall=1;npc.parts.capsule=1;npc.health=Math.max(npc.health||3,4);npc.color='#c9d6a1';}
+    else if(biome.id==='thermal'){npc.parts.flagellum=1;npc.baseSpeed=(npc.baseSpeed||npc.speed)*1.12;npc.color='#e6a16f';}
+    else if(biome.id==='abyss'){npc.metabolismScale=.68;npc.color='#83a9c8';}
+    npc.lastEvolution='adapted to '+biome.name;
+  }
+  function canInject(npc){
     const p=npc.parts||{};
     return npc.species==='virus'||((p.tailTube||0)>0&&(p.baseplate||0)>0&&(p.tailFibers||0)>0)||npc.viralInjection===true;
   }
@@ -131,7 +140,8 @@
           }
         }
       }
-      if(npc.role==='scavenger'&&npc.energy<85){const remains=npcs.find(other=>other!==npc&&other.pendingRemoval&&Math.hypot(other.x-npc.x,other.y-npc.y)<240);if(remains){const a=Math.atan2(remains.y-npc.y,remains.x-npc.x),turn=Math.atan2(Math.sin(a-npc.angle),Math.cos(a-npc.angle));npc.angle+=clamp(turn,-2.2*dt,2.2*dt);npc.energy=Math.min(140,npc.energy+dt*1.8);}}\n      const propulsion=npc.parts.flagellum?1.2:1;
+      if(npc.role==='scavenger'&&npc.energy<85){const remains=npcs.find(other=>other!==npc&&other.pendingRemoval&&Math.hypot(other.x-npc.x,other.y-npc.y)<240);if(remains){const a=Math.atan2(remains.y-npc.y,remains.x-npc.x),turn=Math.atan2(Math.sin(a-npc.angle),Math.cos(a-npc.angle));npc.angle+=clamp(turn,-2.2*dt,2.2*dt);npc.energy=Math.min(140,npc.energy+dt*1.8);}}
+      const propulsion=npc.parts.flagellum?1.2:1;
       npc.x+=Math.cos(npc.angle)*npc.speed*propulsion*dt;npc.y+=Math.sin(npc.angle)*npc.speed*propulsion*dt;
       if(Math.abs(npc.x)>950||Math.abs(npc.y)>950)npc.angle=Math.atan2(-npc.y,-npc.x);
       npc.energy=Math.max(0,npc.energy-dt*.075*biome.drain*(npc.metabolismScale||1));if(biome.id==='reef'&&npc.parts.photosystem)npc.energy=Math.min(140,npc.energy+dt*.11);
