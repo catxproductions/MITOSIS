@@ -88,10 +88,11 @@
   const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   $('saveSlotList').addEventListener('click',event=>{const load=event.target.closest('[data-load-save]'),del=event.target.closest('[data-delete-save]');if(load){saveState();window.MITOSIS_SAVES.activate(load.dataset.loadSave);location.href='game-screen.html';}else if(del){if(window.confirm('Delete this save slot permanently?')){window.MITOSIS_SAVES.remove(del.dataset.deleteSave);renderSaveSlots();}}});
   $('openSaveSlots').addEventListener('click',()=>{saveState();renderSaveSlots();showOverlay(saveOverlay);});
-  $('tutorialNext').addEventListener('click',()=>{const steps=[...document.querySelectorAll('[data-tutorial-step]')],index=steps.findIndex(s=>!s.hidden);if(index<steps.length-1){steps[index].hidden=true;steps[index+1].hidden=false;}else{hideOverlay(tutorialOverlay);localStorage.setItem('mitosis-tutorial-seen','1');}});
-  $('tutorialSkip').addEventListener('click',()=>{hideOverlay(tutorialOverlay);localStorage.setItem('mitosis-tutorial-seen','1');});
+  const finishTutorial=()=>{hideOverlay(tutorialOverlay);localStorage.setItem('mitosis-tutorial-seen','1');if(organism.alive){paused=false;$('pauseButton').textContent='Pause';}};
+  $('tutorialNext').addEventListener('click',()=>{const steps=[...document.querySelectorAll('[data-tutorial-step]')],index=steps.findIndex(s=>!s.hidden);if(index<steps.length-1){steps[index].hidden=true;steps[index+1].hidden=false;}else finishTutorial();});
+  $('tutorialSkip').addEventListener('click',finishTutorial);
   $('restartGame').addEventListener('click',()=>{const fresh=new MITOSIS.Organism(organism.species);window.MITOSIS_SAVES.create('Restarted '+organism.name,{species:organism.species,x:0,y:0,energy:fresh.energy,growth:0,dna:0,sizeScale:1,mitochondria:false,multicellular:false,cells:[{x:0,y:0,angle:0}],parts:{},placements:[],alive:true,clusterStage:false,microDNA:150,microOrgans:{},microTissues:[],microTissueCounts:{},microOrganBuilds:{},daughters:[]});location.href='game-screen.html';});
-  $('returnToMenu').addEventListener('click',()=>{saveState();location.href='game-menu.html';});
+  const returnToMenu=()=>{saveState();location.href='game-menu.html';};$('returnToMenu').addEventListener('click',returnToMenu);$('gameOverMenu').addEventListener('click',returnToMenu);
   $('pauseTutorial').addEventListener('click',()=>{closePause();document.querySelectorAll('[data-tutorial-step]').forEach((s,i)=>s.hidden=i!==0);showOverlay(tutorialOverlay);});
   if(!localStorage.getItem('mitosis-tutorial-seen')){paused=true;showOverlay(tutorialOverlay);}
   $('devToggle').addEventListener('click',()=>{devMode=!devMode;$('devPanel').hidden=!devMode;$('devToggle').textContent=devMode?'CLOSE DEV MODE':'DEV MODE';});
