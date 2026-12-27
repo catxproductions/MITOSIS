@@ -86,7 +86,7 @@
   ];
   const $=id=>document.getElementById(id);
   let save;
-  try{save=JSON.parse(sessionStorage.getItem('mitosis-save')||'null');}catch{save=null;}
+  try{save=JSON.parse(localStorage.getItem('mitosis-save')||sessionStorage.getItem('mitosis-save')||'null');if(save&&!localStorage.getItem('mitosis-save'))localStorage.setItem('mitosis-save',JSON.stringify(save));}catch{save=null;}
   if(!save||!save.species){location.href='game-screen.html';return;}
   const gameUrl='game-screen.html?species='+encodeURIComponent(save.species);
   $('returnGame').href=gameUrl;
@@ -158,6 +158,7 @@
     const placed=placements[index],part=PARTS.find(p=>p.id===placed.id);if(!part)return;
     const removed=placements[index];remaining+=part.cost;placements.splice(index,1);placements=placements.map(p=>p.compartment==='inside:'+removed.uid?{...p,compartment:'cell'}:p);if(selectedPlacement>=placements.length)selectedPlacement=placements.length-1;refreshInternalTargets();render();
   }
+  function removeBodyCell(index){if(index<=0||index>=bodyCells.length)return false;if(save.pendingCell&&bodyCells.length<=Number(save.cells?.length||1)+1){$('editorMessage').textContent='Apply or cancel the pending mitosis cell first.';return false;}const removedPlacements=placements.filter(p=>Number(p.cellIndex||0)===index);remaining+=removedPlacements.reduce((sum,p)=>sum+(PARTS.find(part=>part.id===p.id)?.cost||0),0);bodyCells.splice(index,1);placements=placements.filter(p=>Number(p.cellIndex||0)!==index).map(p=>({...p,cellIndex:Number(p.cellIndex||0)>index?Number(p.cellIndex||0)-1:Number(p.cellIndex||0)}));activeBodyCell=0;selectedPlacement=-1;render();$('editorMessage').textContent='Attached cell and its structures removed. DNA refunded.';return true;}
   function rotateSelected(degrees){if(selectedPlacement<0||!placements[selectedPlacement]){$('editorMessage').textContent='Select a placed structure first.';return;}const item=placements[selectedPlacement];item.rotation=((Number(item.rotation)||0)+degrees+360)%360;render();$('editorMessage').textContent='Structure rotated to '+item.rotation+'°.';}
   function render(){
     const byId=counts(),total=placements.length;
@@ -167,7 +168,7 @@
     const visibleParts=PARTS.filter(p=>(p.name+' '+p.kind+' '+p.desc).toLowerCase().includes(query));
     list.innerHTML=visibleParts.map(p=>'<article class="part-card" data-part="'+p.id+'" tabindex="0" role="button" aria-label="Drag or tap to place '+p.name+'"><div class="part-info"><span class="part-kind">'+p.kind+'</span><strong>'+p.name+'</strong><p>'+p.desc+'</p><small>'+p.cost+' DNA EACH · DRAG TO PLACE</small></div><div class="part-controls"><b>'+Number(byId[p.id]||0)+'</b><span class="drag-grip" aria-hidden="true">⠿</span></div></article>').join('');
     blueprint.querySelectorAll('.blueprint-part,.blueprint-body-cell').forEach(node=>node.remove());
-    bodyCells.forEach((c,index)=>{if(index===0)return;const node=document.createElement('button');node.type='button';node.className='blueprint-body-cell';node.style.left=(50+c.x*38)+'%';node.style.top=(50+c.y*38)+'%';node.title='Remove expansion cell';node.setAttribute('aria-label','Remove expansion cell');node.textContent='+';node.addEventListener('click',()=>{if(save.pendingCell&&bodyCells.length<=Number(save.cells?.length||1))return;bodyCells.splice(index,1);render();});blueprint.appendChild(node);});
+    bodyCells.forEach((c,index)=>{if(index===0)return;const node=document.createElement('button');node.type='button';node.className='blueprint-body-cell';node.style.left=(50+c.x*38)+'%';node.style.top=(50+c.y*38)+'%';node.title='Remove expansion cell';node.setAttribute('aria-label','Remove expansion cell');node.textContent='+';node.addEventListener('click',()=>removeBodyCell(index));blueprint.appendChild(node);});
     placements.forEach((p,index)=>{
       const node=document.createElement('button');node.type='button';node.className='blueprint-part part-'+p.id;const owner=bodyCells[Number(p.cellIndex)||0]||bodyCells[0];node.style.left=(50+(owner.x+p.x)*38)+'%';node.style.top=(50+(owner.y+p.y)*38)+'%';node.style.transform='translate(-50%,-50%) rotate('+(Number(p.rotation)||0)+'deg)';node.title='Select '+p.id+' · '+Math.round(Number(p.rotation)||0)+'°';node.dataset.compartment=p.compartment||'external';node.setAttribute('aria-label','Select '+p.id);if(index===selectedPlacement)node.classList.add('selected');node.addEventListener('click',event=>{event.stopPropagation();selectedPlacement=index;render();$('editorMessage').textContent='Selected '+p.id+'. Rotate it with the controls below the blueprint.';});blueprint.appendChild(node);
     });
@@ -212,7 +213,7 @@
   list.addEventListener('click',event=>{if(event.detail===0)return;if(suppressCardClick){suppressCardClick=false;return;}const card=event.target.closest('[data-part]');if(card&&!dragPart)addPart(card.dataset.part);});
   window.addEventListener('pointermove',moveGhost);window.addEventListener('pointerup',endDrag);
   $('bodyCellSelect')?.addEventListener('change',event=>{activeBodyCell=Math.max(0,Math.min(bodyCells.length-1,Number(event.target.value)||0));activeContainer='cell';refreshInternalTargets();render();$('editorMessage').textContent='Editing '+(activeBodyCell===0?'the main cell':'attached cell '+activeBodyCell)+'.';});
-  $('removeBodyCell')?.addEventListener('click',()=>{if(activeBodyCell===0){$('editorMessage').textContent='The main cell cannot be removed.';return;}if(save.pendingCell&&bodyCells.length<=Number(save.cells?.length||1)+1){$('editorMessage').textContent='Apply or cancel the pending mitosis cell first.';return;}bodyCells.splice(activeBodyCell,1);placements=placements.filter(p=>Number(p.cellIndex||0)!==activeBodyCell).map(p=>({...p,cellIndex:Number(p.cellIndex||0)>activeBodyCell?Number(p.cellIndex||0)-1:Number(p.cellIndex||0)}));activeBodyCell=0;render();$('editorMessage').textContent='Attached cell removed with its structures.';});
+  $('removeBodyCell')?.addEventListener('click',()=>{if(activeBodyCell===0){$('editorMessage').textContent='The main cell cannot be removed.';return;}removeBodyCell(activeBodyCell);});
   $('placeCellButton').hidden=!(save.multicellular||evolution==='multicellular'||save.pendingCell);
   $('placeCellButton').addEventListener('click',()=>{placingCell=!placingCell;$('placeCellButton').textContent=placingCell?'Tap blueprint to place cell…':'Place expansion cell';$('editorMessage').textContent=placingCell?'Choose the position of the new body cell.':'Cell placement cancelled.';});
   blueprint.addEventListener('click',event=>{if(!placingCell||event.target.closest('.blueprint-part,.blueprint-body-cell'))return;if(save.pendingCell&&bodyCells.length>=(Number(save.cells?.length||1)+1))return;const rect=blueprint.getBoundingClientRect();const x=Math.max(-.95,Math.min(.95,(event.clientX-(rect.left+rect.width/2))/(rect.width*.38)));const y=Math.max(-.95,Math.min(.95,(event.clientY-(rect.top+rect.height/2))/(rect.height*.38)));if(!validCellPosition(x,y)){ $('editorMessage').textContent='That position overlaps another cell. Place it farther away.';return;}bodyCells.push({x,y});placingCell=false;$('placeCellButton').textContent='Place expansion cell';$('editorMessage').textContent='Expansion cell placed. You control its exact position.';render();});
@@ -223,7 +224,7 @@
   $('rotateLeft').addEventListener('click',()=>rotateSelected(-15));
   $('rotateRight').addEventListener('click',()=>rotateSelected(15));
   $('removeSelected').addEventListener('click',()=>{if(selectedPlacement>=0)removePart(selectedPlacement);});
-  $('cancelEditor').addEventListener('click',()=>location.href=gameUrl);
+  $('cancelEditor').addEventListener('click',()=>{if(save.pendingCellRollback){Object.assign(save,save.pendingCellRollback);delete save.pendingCellRollback;delete save.pendingCell;localStorage.setItem('mitosis-save',JSON.stringify(save));}location.href=gameUrl;});
   $('applyBuild').addEventListener('click',()=>{
     if(evoCost&&remaining<evoCost){$('editorMessage').textContent='You need '+evoCost+' DNA reserved for this evolution. Remove some structures or cancel.';return;}
     if(evolution==='mitochondria')save.mitochondria=true;
@@ -231,8 +232,8 @@
     if(save.pendingCell&&bodyCells.length<Number(save.cells?.length||1)+1){$('editorMessage').textContent='Place the new cell before applying mitosis.';return;}
     remaining-=evoCost;
     save.dna=remaining;save.parts=counts();save.placements=placements;save.cells=bodyCells;
-    save.multicellular=!!save.multicellular;delete save.pendingCell;
-    sessionStorage.setItem('mitosis-save',JSON.stringify(save));location.href=gameUrl;
+    save.multicellular=!!save.multicellular;delete save.pendingCell;delete save.pendingCellRollback;
+    localStorage.setItem('mitosis-save',JSON.stringify(save));location.href=gameUrl;
   });
   $('partSearch')?.addEventListener('input',render);
   render();
