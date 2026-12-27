@@ -86,7 +86,7 @@
   ];
   const $=id=>document.getElementById(id);
   let save;
-  try{save=JSON.parse(localStorage.getItem('mitosis-save')||sessionStorage.getItem('mitosis-save')||'null');if(save&&!localStorage.getItem('mitosis-save'))localStorage.setItem('mitosis-save',JSON.stringify(save));}catch{save=null;}
+  try{save=JSON.parse(localStorage.getItem('mitosis-save')||sessionStorage.getItem('mitosis-save')||'null');if(save&&!localStorage.getItem('mitosis-save'))localStorage.setItem('mitosis-save',JSON.stringify(save));window.MITOSIS_SAVES?.save(save);}catch{save=null;}
   if(!save||!save.species){location.href='game-screen.html';return;}
   const gameUrl='game-screen.html?species='+encodeURIComponent(save.species);
   $('returnGame').href=gameUrl;
@@ -226,7 +226,7 @@
   $('rotateLeft').addEventListener('click',()=>rotateSelected(-15));
   $('rotateRight').addEventListener('click',()=>rotateSelected(15));
   $('removeSelected').addEventListener('click',()=>{if(selectedPlacement>=0)removePart(selectedPlacement);});
-  $('cancelEditor').addEventListener('click',()=>{if(save.pendingCellRollback){Object.assign(save,save.pendingCellRollback);delete save.pendingCellRollback;delete save.pendingCell;localStorage.setItem('mitosis-save',JSON.stringify(save));}location.href=gameUrl;});
+  $('cancelEditor').addEventListener('click',()=>{if(save.pendingCellRollback){Object.assign(save,save.pendingCellRollback);delete save.pendingCellRollback;delete save.pendingCell;localStorage.setItem('mitosis-save',JSON.stringify(save));window.MITOSIS_SAVES?.save(save);}location.href=gameUrl;});
   $('applyBuild').addEventListener('click',()=>{
     if(evoCost&&remaining<evoCost){$('editorMessage').textContent='You need '+evoCost+' DNA reserved for this evolution. Remove some structures or cancel.';return;}
     if(evolution==='mitochondria')save.mitochondria=true;
@@ -235,7 +235,7 @@
     remaining-=evoCost;
     save.dna=remaining;save.parts=counts();save.placements=placements;save.cells=bodyCells;
     save.multicellular=!!save.multicellular;delete save.pendingCell;delete save.pendingCellRollback;
-    localStorage.setItem('mitosis-save',JSON.stringify(save));location.href=gameUrl;
+    localStorage.setItem('mitosis-save',JSON.stringify(save));window.MITOSIS_SAVES?.save(save);location.href=gameUrl;
   });
   $('partSearch')?.addEventListener('input',render);
   render();
