@@ -91,7 +91,10 @@
   window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&!e.repeat){e.preventDefault();injectHost();}});
   window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys.add(e.key.toLowerCase());});
   window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-  const updateInput=()=>{input.x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);input.y=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);input.engulf=keys.has(' ');};
+  const joystick=$('touchJoystick'),joystickKnob=$('touchJoystickKnob');let joystickPointer=null,joystickVector={x:0,y:0};
+  const setJoystick=(event)=>{const rect=joystick.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,dx=event.clientX-cx,dy=event.clientY-cy,max=Math.max(1,rect.width*.34),length=Math.hypot(dx,dy),scale=length>max?max/length:1;joystickVector={x:dx*scale/max,y:dy*scale/max};joystickKnob.style.transform='translate('+joystickVector.x*34+'px,'+joystickVector.y*34+'px)';};
+  if(joystick&&joystickKnob&&navigator.maxTouchPoints>0){joystick.hidden=false;joystick.addEventListener('pointerdown',event=>{if(joystickPointer!==null)return;joystickPointer=event.pointerId;joystick.setPointerCapture(event.pointerId);setJoystick(event);});joystick.addEventListener('pointermove',event=>{if(event.pointerId===joystickPointer)setJoystick(event);});const releaseJoystick=event=>{if(event.pointerId!==joystickPointer)return;joystickPointer=null;joystickVector={x:0,y:0};joystickKnob.style.transform='translate(0,0)';};joystick.addEventListener('pointerup',releaseJoystick);joystick.addEventListener('pointercancel',releaseJoystick);joystick.addEventListener('lostpointercapture',()=>{joystickPointer=null;joystickVector={x:0,y:0};joystickKnob.style.transform='translate(0,0)';});}
+  const updateInput=()=>{const keyX=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),keyY=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);input.x=keyX||joystickVector.x;input.y=keyY||joystickVector.y;const magnitude=Math.hypot(input.x,input.y);if(magnitude>1){input.x/=magnitude;input.y/=magnitude;}input.engulf=keys.has(' ');};
   function updateUI(){
     if(organism.multicellular&&!organism.clusterStage&&organism.cellCount>=8){
       organism.clusterStage=true;organism.microDNA=150;organism.microOrgans={};saveState();
@@ -204,23 +207,25 @@
     }
   }
   function resolveCellCollisions(){
-    // Cells occupy physical space: the player, attached cells, ambient cells, and daughters cannot overlap.
+    // Spatial hashing limits NPC collision checks to nearby grid cells.
     for(let pass=0;pass<3;pass++){
       if(organism.multicellular)resolveAttachedCellCollisions();
+      const maxNpcRadius=world.npcs.reduce((max,npc)=>Math.max(max,npc.radius||0),0);
+      const cellSize=Math.max(96,(maxNpcRadius+organism.radius)*2),grid=new Map();
+      const cellKey=(x,y)=>Math.floor(x/cellSize)+','+Math.floor(y/cellSize);
+      world.npcs.forEach((npc,index)=>{const key=cellKey(npc.x,npc.y);if(!grid.has(key))grid.set(key,[]);grid.get(key).push(index);});
+      const nearbyNPCs=(x,y)=>{const gx=Math.floor(x/cellSize),gy=Math.floor(y/cellSize),found=[];for(let ox=-1;ox<=1;ox++)for(let oy=-1;oy<=1;oy++){const bucket=grid.get((gx+ox)+','+(gy+oy));if(bucket)for(const index of bucket)found.push(index);}return found;};
       for(let i=0;i<world.npcs.length;i++){
         const npc=world.npcs[i];
         resolveCollision(organism,npc,organism.radius+npc.radius,0.28);
-        for(let j=i+1;j<world.npcs.length;j++)resolveCollision(npc,world.npcs[j],npc.radius+world.npcs[j].radius,0.5);
+        for(const j of nearbyNPCs(npc.x,npc.y)){if(j<=i)continue;const other=world.npcs[j];resolveCollision(npc,other,npc.radius+other.radius,0.5);}
       }
       if(organism.multicellular){
-        // Attached cells are fixed relative to the parent. Collisions move the NPC,
-        // never the attached cell, so outside forces cannot tear the colony apart.
         for(let i=1;i<organism.cells.length;i++){
           const c=organism.cells[i],body={x:organism.x+c.x*organism.radius*2.5,y:organism.y+c.y*organism.radius*2.5};
-          for(const npc of world.npcs){
-            const attached={x:body.x,y:body.y},other={x:npc.x,y:npc.y};
-            resolveCollision(other,attached,organism.radius*.72+npc.radius,1);
-            npc.x=other.x;npc.y=other.y;
+          for(const index of nearbyNPCs(body.x,body.y)){
+            const npc=world.npcs[index],attached={x:body.x,y:body.y},other={x:npc.x,y:npc.y};
+            resolveCollision(other,attached,organism.radius*.72+npc.radius,1);npc.x=other.x;npc.y=other.y;
           }
         }
       }
