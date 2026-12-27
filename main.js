@@ -3,7 +3,7 @@
   const params=new URLSearchParams(location.search),organism=new MITOSIS.Organism(params.get('species'));
   let restoredDaughters=[];let showDaughterReturnNotice=false;
   try{
-    const saved=JSON.parse(localStorage.getItem('mitosis-save')||localStorage.getItem('mitosis-save')||'null');
+    const saved=JSON.parse(localStorage.getItem('mitosis-save')||sessionStorage.getItem('mitosis-save')||'null');
     if(saved&&!localStorage.getItem('mitosis-save'))localStorage.setItem('mitosis-save',JSON.stringify(saved));
     if(saved&&saved.daughterEditParent){
       const parent=saved.daughterEditParent;
