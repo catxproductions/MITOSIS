@@ -35,7 +35,7 @@
       
     }
   }catch(e){console.warn('Could not restore cell design',e);}
-  const canvas=document.getElementById('world'),ctx=canvas.getContext('2d'),world={boundary:1050,nutrients:[],npcs:[],daughters:restoredDaughters,time:0,clusterView:!!organism.clusterStage};
+  const canvas=document.getElementById('world'),ctx=canvas.getContext('2d'),world={boundary:1050,nutrients:[],npcs:[],daughters:restoredDaughters,time:0,clusterView:!!organism.clusterStage,biome:'reef'};
   world.daughters.forEach((d,i)=>{if(!d.id)d.id='daughter-restored-'+i;});
   const input={x:0,y:0,engulf:false};let paused=false,lastTime=0,toastTimer=0;let infectionCooldown=0,devMode=false,invincible=false,npcSizeScale=1;
   const $=id=>document.getElementById(id),keys=new Set();
@@ -47,7 +47,8 @@
   const resize=()=>{const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);};
   window.addEventListener('resize',resize);resize();
   const randomPoint=()=>({x:(Math.random()-.5)*world.boundary*1.8,y:(Math.random()-.5)*world.boundary*1.8});
-  for(let i=0;i<95;i++)world.nutrients.push({...randomPoint(),r:2.5+Math.random()*2.5,energy:4+Math.random()*3,phase:Math.random()*6.28});
+  const createNutrient=()=>{const p=randomPoint(),biome=window.MITOSIS_NPCS.biomeAt(p.x,p.y);return {...p,r:2.5+Math.random()*2.5,energy:(4+Math.random()*3)*biome.nutrient,phase:Math.random()*6.28,biome:biome.id};};
+  for(let i=0;i<95;i++)world.nutrients.push(createNutrient());
   world.npcs=window.MITOSIS_NPCS.createPopulation(organism.clusterStage?28:18,randomPoint,{clusterStage:!!organism.clusterStage});
   $('organismName').textContent=organism.name;$('organismDescription').textContent=organism.description;
   $('cellEditorButton').textContent=organism.clusterStage?'Micro Organism Editor':'Cell editor';
@@ -122,7 +123,7 @@
       showToast('CLUSTER STAGE UNLOCKED · Tissue Foundry ready');
       location.href='micro-organism-editor.html';return;
     }
-    $('stageName').textContent=organism.clusterStage?'CLUSTER ECOSYSTEM':'CELLULAR STAGE';world.clusterView=!!organism.clusterStage;document.body.classList.toggle('cluster-stage-view',!!organism.clusterStage);const hint=$('worldHint');if(hint)hint.textContent=organism.clusterStage?'WASD / ARROWS TO MOVE · NAVIGATE THE FLUID HABITAT':'WASD / ARROW KEYS TO MOVE · COLLECT NUTRIENTS';
+    $('stageName').textContent=organism.clusterStage?'CLUSTER ECOSYSTEM':'CELLULAR STAGE';world.clusterView=!!organism.clusterStage;document.body.classList.toggle('cluster-stage-view',!!organism.clusterStage);const biome=window.MITOSIS_NPCS.biomeAt(organism.x,organism.y);world.biome=biome.id;const biomeLabel=$('biomeName');if(biomeLabel)biomeLabel.textContent=biome.name;const hint=$('worldHint');if(hint)hint.textContent=(organism.clusterStage?'FLUID HABITAT':'CELLULAR HABITAT')+' · '+biome.name.toUpperCase();
     $('daughterSection').hidden=world.daughters.length===0;
     $('daughterList').innerHTML=world.daughters.map((d,index)=>'<div class="daughter-row"><span>DAUGHTER '+(index+1)+' · '+(MITOSIS.SPECIES[d.species]?.name||d.species)+' · '+Math.round(d.radius)+' SIZE</span><div class="daughter-actions"><button type="button" data-evolve-daughter="'+d.id+'">CELL</button>'+(d.clusterStage?'<button type="button" data-organs-daughter="'+d.id+'">BODY</button>':'')+'</div></div>').join('');
     $('clusterStatus').hidden=!organism.clusterStage;
@@ -289,6 +290,7 @@
       }
       if(infection.elapsed>=infection.duration||infection.copies>=24)burstHost();
     }else{organism.update(dt,input,world);}
+    if(!world.infection){const biome=window.MITOSIS_NPCS.biomeAt(organism.x,organism.y);if(biome.id==='acid')organism.energy=Math.max(0,organism.energy-dt*.055);else if(biome.id==='reef')organism.energy=Math.min(150,organism.energy+dt*.018);else if(biome.id==='thermal')organism.energy=Math.max(0,organism.energy-dt*.025);}
     if(invincible){organism.energy=Math.max(organism.energy,100);organism.alive=true;}
     if(!world.infection){window.MITOSIS_NPCS.update(world.npcs,dt,organism,world.nutrients);resolveCellCollisions();}
     world.daughters.forEach(d=>{d.age+=dt;d.x+=Math.sin(d.age*1.7)*dt*5;d.y+=Math.cos(d.age*1.3)*dt*4;});world.time+=dt;
@@ -311,7 +313,7 @@
         }
       }
     }
-    while(world.nutrients.length<95)world.nutrients.push({...randomPoint(),r:2.5+Math.random()*2.5,energy:4+Math.random()*3,phase:Math.random()*6.28});
+    while(world.nutrients.length<95)world.nutrients.push(createNutrient());
     if(toastTimer>0&&(toastTimer-=dt)<=0)$('toast').classList.remove('visible');updateUI();
     if(!organism.alive&&!gameOverOverlay.dataset.shown){paused=true;saveState();gameOverOverlay.dataset.shown='1';$('gameOverMessage').textContent='Your '+organism.name.toLowerCase()+' ran out of energy. Your last saved progress is preserved.';showOverlay(gameOverOverlay);}
   }

@@ -2,6 +2,8 @@
 (() => {
   const colors=['#8db5a6','#b5a4cf','#d1ad78','#7eabb9','#d18f83','#8ca9d4'];
   const SPECIES_RADII={cell:30,bacteria:32,amoeba:36,virus:7};
+  const BIOMES=[{id:'reef',name:'Nutrient Reef',speed:1.08,drain:.8,nutrient:1.25,adaptation:'photosynthesis'},{id:'acid',name:'Acidic Flats',speed:.92,drain:1.35,nutrient:.8,adaptation:'acidShield'},{id:'thermal',name:'Thermal Vents',speed:1.2,drain:1.2,nutrient:1.05,adaptation:'heatFlagella'},{id:'abyss',name:'Deep Basin',speed:.82,drain:.72,nutrient:1.45,adaptation:'slowMetabolism'}];
+  function biomeAt(x,y){const angle=Math.atan2(y,x),distance=Math.hypot(x,y);if(distance<300)return BIOMES[0];if(angle>-.78&&angle<=.78)return BIOMES[2];if(angle>.78&&angle<=2.35)return BIOMES[1];if(angle<-.78&&angle>=-2.35)return BIOMES[3];return BIOMES[0];}
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   function makeColony(x,y,kind){
     const palettes={
@@ -35,8 +37,10 @@
     const population=Array.from({length:count},(_,i)=>{
       const p=randomPoint(),species=speciesMix[i%speciesMix.length];
       const radius=SPECIES_RADII[species]*(.9+Math.random()*.2);
-      return {x:p.x,y:p.y,radius,baseRadius:radius,sizeScale:1,speed:12+Math.random()*22,angle:Math.random()*Math.PI*2,turnTimer:Math.random()*2,
-        color:species==='virus'?'#d79aff':species==='bacteria'?'#e6c56e':species==='amoeba'?'#ff9e83':colors[i%colors.length],species,energy:75+Math.random()*35,growth:Math.random()*35,dna:0,
+      const predator=species==='amoeba'&&i%9===2,scavenger=!predator&&species==='bacteria'&&i%7===3;
+      const speed=12+Math.random()*22;
+      return {x:p.x,y:p.y,radius,baseRadius:radius,sizeScale:1,speed,baseSpeed:speed,role:predator?'predator':scavenger?'scavenger':'grazer',angle:Math.random()*Math.PI*2,turnTimer:Math.random()*2,
+        color:predator?'#e56f79':scavenger?'#b6bd82':species==='virus'?'#d79aff':species==='bacteria'?'#e6c56e':species==='amoeba'?'#ff9e83':colors[i%colors.length],species,energy:75+Math.random()*35,growth:Math.random()*35,dna:0,
         cells:[{x:0,y:0}],parts:{},placements:[],multicellular:false,age:0,health:3,hosted:false,
         forageTimer:0,evolutionTier:0};
     });
@@ -61,6 +65,15 @@
     if(npc.dna>=8&&tier<4&&npc.species==='cell'){npc.multicellular=true;npc.cells.push({x:npc.radius*2.05,y:0});npc.evolutionTier=4;return 'multicellularity';}
     return null;
   }
+  function adaptToBiome(npc,biome){
+    if(npc.adaptedBiome===biome.id||npc.evolutionTier<2)return;
+    npc.adaptedBiome=biome.id;npc.parts=npc.parts||{};
+    if(biome.id==='reef'){npc.parts.photosystem=1;npc.energy=Math.min(140,npc.energy+8);npc.color='#83c98a';}
+    else if(biome.id==='acid'){npc.parts.cellWall=1;npc.parts.capsule=1;npc.health=Math.max(npc.health||3,4);npc.color='#c9d6a1';}
+    else if(biome.id==='thermal'){npc.parts.flagellum=1;npc.baseSpeed=(npc.baseSpeed||npc.speed)*1.12;npc.color='#e6a16f';}
+    else if(biome.id==='abyss'){npc.metabolismScale=.68;npc.color='#83a9c8';}
+    npc.lastEvolution='adapted to '+biome.name;
+  }
   function canInject(npc){
     const p=npc.parts||{};
     return npc.species==='virus'||((p.tailTube||0)>0&&(p.baseplate||0)>0&&(p.tailFibers||0)>0)||npc.viralInjection===true;
@@ -81,6 +94,7 @@
     const frameCount=npcs.length;
     for(let index=0;index<frameCount;index++){
       const npc=npcs[index];npc.age+=dt;npc.turnTimer-=dt;
+      const biome=biomeAt(npc.x,npc.y);npc.biome=biome.id;const baseSpeed=npc.baseSpeed||npc.speed;npc.speed=baseSpeed*biome.speed;adaptToBiome(npc,biome);
       npc.forageTimer=(npc.forageTimer||0)-dt;
       if(npc.forageTimer<=0){forage(npc,nutrients,dt);npc.forageTimer=.35;}
       if(npc.turnTimer<=0){npc.angle+=(Math.random()-.5)*1.2;npc.turnTimer=1.5+Math.random()*2.5;}
@@ -97,6 +111,15 @@
       }
       npc.infectionCooldown=Math.max(0,(npc.infectionCooldown||0)-dt);
       const dx=player.x-npc.x,dy=player.y-npc.y,dist=Math.hypot(dx,dy);
+      // Predatory amoebae pursue smaller NPCs; prey flee when a predator closes in.
+      if(npc.role==='predator'){
+        let prey=null,nearest=360;
+        for(const candidate of npcs){if(candidate===npc||candidate.pendingRemoval||candidate.infected||candidate.species==='virus'||candidate.radius>=npc.radius*.92)continue;const d=Math.hypot(candidate.x-npc.x,candidate.y-npc.y);if(d<nearest){nearest=d;prey=candidate;}}
+        if(prey){const desired=Math.atan2(prey.y-npc.y,prey.x-npc.x),turn=Math.atan2(Math.sin(desired-npc.angle),Math.cos(desired-npc.angle));npc.angle+=clamp(turn,-3.1*dt,3.1*dt);if(nearest<npc.radius+prey.radius+4){prey.health=(prey.health??3)-1.5*dt;if(prey.health<=0){prey.pendingRemoval=true;npc.energy=Math.min(140,npc.energy+24);npc.growth=Math.min(100,npc.growth+18);npc.lastHunt='successful';}}}
+      }else{
+        const hunter=npcs.find(other=>other!==npc&&other.role==='predator'&&Math.hypot(other.x-npc.x,other.y-npc.y)<150);
+        if(hunter){const away=Math.atan2(npc.y-hunter.y,npc.x-hunter.x),turn=Math.atan2(Math.sin(away-npc.angle),Math.cos(away-npc.angle));npc.angle+=clamp(turn,-2.8*dt,2.8*dt);}
+      }
       if(dist<145&&dist>0){const away=Math.atan2(-dy,-dx);let diff=Math.atan2(Math.sin(away-npc.angle),Math.cos(away-npc.angle));npc.angle+=clamp(diff,-1.8*dt,1.8*dt);}
       // Autonomous injectors seek nearby uninfected host organisms and infect on contact.
       if(canInject(npc)&&npc.infectionCooldown<=0){
@@ -118,10 +141,11 @@
           }
         }
       }
+      if(npc.role==='scavenger'&&npc.energy<85){const remains=npcs.find(other=>other!==npc&&other.pendingRemoval&&Math.hypot(other.x-npc.x,other.y-npc.y)<240);if(remains){const a=Math.atan2(remains.y-npc.y,remains.x-npc.x),turn=Math.atan2(Math.sin(a-npc.angle),Math.cos(a-npc.angle));npc.angle+=clamp(turn,-2.2*dt,2.2*dt);npc.energy=Math.min(140,npc.energy+dt*1.8);}}
       const propulsion=npc.parts.flagellum?1.2:1;
       npc.x+=Math.cos(npc.angle)*npc.speed*propulsion*dt;npc.y+=Math.sin(npc.angle)*npc.speed*propulsion*dt;
       if(Math.abs(npc.x)>950||Math.abs(npc.y)>950)npc.angle=Math.atan2(-npc.y,-npc.x);
-      npc.energy=Math.max(0,npc.energy-dt*.075);
+      npc.energy=Math.max(0,npc.energy-dt*.075*biome.drain*(npc.metabolismScale||1));if(biome.id==='reef'&&npc.parts.photosystem)npc.energy=Math.min(140,npc.energy+dt*.11);
       npc.growth=Math.min(100,npc.growth+dt*(npc.species==='bacteria'?1.5:1.1));
       for(let i=nutrients.length-1;i>=0;i--){const n=nutrients[i];if(Math.hypot(n.x-npc.x,n.y-npc.y)<npc.radius+n.r+7){
         npc.energy=Math.min(140,npc.energy+n.energy*2.1);npc.growth=Math.min(100,npc.growth+n.energy*1.35);nutrients.splice(i,1);break;
@@ -146,5 +170,5 @@
     }
     for(let i=npcs.length-1;i>=0;i--)if(npcs[i].pendingRemoval)npcs.splice(i,1);
   }
-  window.MITOSIS_NPCS={createPopulation,update};
+  window.MITOSIS_NPCS={createPopulation,update,biomeAt,BIOMES};
 })();

@@ -103,7 +103,7 @@
     // Cluster Stage is a separate habitat scene, not a filter over the cellular world.
     const backdrop=ctx.createLinearGradient(0,0,0,h);
     backdrop.addColorStop(0,'#102b3b');backdrop.addColorStop(.48,'#0a2630');backdrop.addColorStop(1,'#061920');
-    ctx.fillStyle=backdrop;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle=backdrop;ctx.fillRect(0,0,w,h);drawBiomeAtmosphere(ctx,w,h,world,player);
     const glow=(x,y,r,color)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'rgba(20,90,100,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);};
     glow(w*.18,h*.22,Math.max(w,h)*.42,'rgba(41,142,151,.18)');
     glow(w*.82,h*.72,Math.max(w,h)*.48,'rgba(63,118,156,.14)');
@@ -149,9 +149,21 @@
     ctx.fillStyle='rgba(197,236,226,.7)';ctx.font='11px sans-serif';
     ctx.fillText('CLUSTER ECOSYSTEM  /  FLUID HABITAT',18,24);
   }
+  function drawBiomeAtmosphere(ctx,w,h,world,player){
+    const biome=window.MITOSIS_NPCS?.biomeAt(player.x,player.y);if(!biome)return;
+    const colors={reef:['rgba(45,150,125,.16)','rgba(17,68,72,.02)'],acid:['rgba(160,157,76,.17)','rgba(92,111,54,.025)'],thermal:['rgba(197,91,53,.2)','rgba(95,38,31,.025)'],abyss:['rgba(51,83,145,.2)','rgba(17,31,68,.025)']};
+    const pair=colors[biome.id]||colors.reef,g=ctx.createRadialGradient(w*.5,h*.5,10,w*.5,h*.5,Math.max(w,h)*.78);
+    g.addColorStop(0,pair[0]);g.addColorStop(1,pair[1]);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+    ctx.save();ctx.globalAlpha=.22;
+    if(biome.id==='reef'){for(let i=0;i<9;i++){const x=(i*137+53)%w,y=(i*83+31)%h;ctx.strokeStyle='#69d9c0';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,12+(i%3)*7,0,Math.PI*1.45);ctx.stroke();}}
+    else if(biome.id==='acid'){for(let i=0;i<18;i++){const x=(i*97+world.time*3)%w,y=(i*61+Math.sin(world.time+i)*12)%h;ctx.fillStyle='#c5d16e';ctx.beginPath();ctx.arc(x,y,2+i%3,0,Math.PI*2);ctx.fill();}}
+    else if(biome.id==='thermal'){for(let i=0;i<12;i++){const x=(i*113+41)%w,y=(h-(world.time*13+i*71)%(h+30));ctx.strokeStyle='#ff9b66';ctx.beginPath();ctx.arc(x,y,3+i%4,0,Math.PI*2);ctx.stroke();}}
+    else{for(let i=0;i<22;i++){const x=(i*79+17)%w,y=(i*53+29)%h;ctx.fillStyle='#a9c7ff';ctx.fillRect(x,y,1.5,1.5);}}
+    ctx.restore();
+  }
   function draw(ctx,canvas,world,player){
     if(world.clusterView||player.clusterStage){drawClusterEnvironment(ctx,canvas,world,player);return;}
-    const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);ctx.fillStyle='#071a20';ctx.fillRect(0,0,w,h);
+    const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);ctx.fillStyle='#071a20';ctx.fillRect(0,0,w,h);drawBiomeAtmosphere(ctx,w,h,world,player);
     const cx=player.x,cy=player.y;ctx.save();ctx.translate(w/2,h/2);ctx.translate(-cx,-cy);
     const grid=100;ctx.strokeStyle='rgba(116,180,174,.055)';ctx.lineWidth=1;
     for(let x=Math.floor((cx-w/2)/grid)*grid;x<cx+w/2+grid;x+=grid){ctx.beginPath();ctx.moveTo(x,cy-h/2-100);ctx.lineTo(x,cy+h/2+100);ctx.stroke();}
